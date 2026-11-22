@@ -304,23 +304,24 @@ export class ResultPage extends Page {
       .to(0.1, { scale: new Vec3(0.95, 1.06, 1) })
       .to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
       .start();
+    // 篮子先藏着，到点再显示（藏着的节点上的 tween 不会播，所以用 fx.delay 到点再开始）
     rack.items.forEach((n, i) => {
       const home = itemHome[i];
-      tween(n)
-        .delay(heroAt + 0.3 + i * 0.07)
-        .call(() => {
-          n.active = true;
-          n.setPosition(home.x, home.y + 150, 0);
-        })
-        .to(0.2, { position: home }, { easing: 'quadIn' })
-        .call(() => {
-          if (!live()) return;
-          sfx('pop');
-          fx.squash(n, 0.8);
-          fx.sparkle(c, home.x, baseY + home.y + 30, 5, 70, COLOR.yellow, 22);
-          fx.bob(n, 3, 2.2, i * 0.35);
-        })
-        .start();
+      fx.delay(c, heroAt + 0.3 + i * 0.07, () => {
+        if (!live() || !n.isValid) return;
+        n.active = true;
+        n.setPosition(home.x, home.y + 150, 0);
+        tween(n)
+          .to(0.2, { position: home }, { easing: 'quadIn' })
+          .call(() => {
+            if (!live()) return;
+            sfx('pop');
+            fx.squash(n, 0.8);
+            fx.sparkle(c, home.x, baseY + home.y + 30, 5, 70, COLOR.yellow, 22);
+            fx.bob(n, 3, 2.2, i * 0.35);
+          })
+          .start();
+      });
     });
 
     // 3. 三颗星：灰色星位先在，金星从宝箱处转着飞上去依次落位
