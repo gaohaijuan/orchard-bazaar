@@ -326,9 +326,12 @@ export class GamePage extends Page {
     this.badge = badge;
     this.progress = text(badge, `${this.total}/${this.total}`, 40, { color: COLOR.white, outline: hex('#2A6A2A'), outlineWidth: 5 });
     fit(this.progress, 92, 40, 24);
-    const bx0 = -rowW / 2 + 152;
-    const step = (rowW / 2 - 28 - bx0) / this.total;
-    const bs = Math.min(64, step - 4);
+    // 篮子少的时候不摊开：间距最多 96，整排在圆牌右边居中
+    const left = -rowW / 2 + 152;
+    const span = rowW / 2 - 28 - left;
+    const step = Math.min(96, span / this.total);
+    const bx0 = left + (span - step * this.total) / 2;
+    const bs = Math.min(72, step - 4);
     const baseY = rowY - rowH / 2 + 28;
     this.baskets = [];
     for (let i = 0; i < this.total; i++) {
@@ -336,7 +339,6 @@ export class GamePage extends Page {
       const got = i < this.s.done;
       const node = drawBasket(this.stage, bs, fc, got ? this.s.collected[i] : -1);
       at(node, x, baseY);
-      if (!got) opacity(node).opacity = 120;
       this.baskets.push({ node, x, y: baseY + bs * 0.5, s: bs, got });
     }
 
@@ -365,7 +367,7 @@ export class GamePage extends Page {
     this.captionNode = null;
     const cap = this.arg.daily || this.arg.demo ? undefined : App.config.ui.captions[String(this.arg.level)];
     if (cap && this.s.done === 0) {
-      const l = text(this.stage, tr(cap), 34, { color: COLOR.white, outline: COLOR.navy, outlineWidth: 5, width: 620, lineHeight: 44 });
+      const l = text(this.stage, tr(cap), 34, { color: COLOR.white, outline: COLOR.navy, outlineWidth: 3, width: 620, lineHeight: 44 });
       at(l.node, 0, this.fieldBottom + 70);
       this.captionNode = l.node;
       if (intro) fx.fadeIn(l.node, 0.3, 0.5);
@@ -535,7 +537,6 @@ export class GamePage extends Page {
     if (!b || b.got) return;
     b.got = true;
     drawBasket(null, b.s, App.config.ui.flowers, color, b.node);
-    opacity(b.node).opacity = 255;
     fx.squash(b.node, 0.78);
     fx.sparkle(this.fly, b.x, b.y, 8, b.s * 1.3, COLOR.yellow, 26);
     fx.ring(this.fly, b.x, b.y, b.s * 0.6, b.s * 2.2, COLOR.yellow, 0.35);

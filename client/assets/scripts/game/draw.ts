@@ -7,6 +7,10 @@ import { at, box, hex, text } from '../ui/kit';
 
 type FlowerCfg = GameUiConfig['flowers'];
 
+function mixTo(a: Color, b: Color, t: number): Color {
+  return new Color(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 255);
+}
+
 /** 颜色混白：k = 0 原色，1 纯白 */
 export function lighten(c: Color, k: number): Color {
   return new Color(c.r + (255 - c.r) * k, c.g + (255 - c.g) * k, c.b + (255 - c.b) * k, c.a);
@@ -332,9 +336,11 @@ function paintBouquet(p: Pen, kind: FlowerKind, fc: FlowerCfg): void {
   paintFlower(p.sub(0, -50), kind, 30);
 }
 
-function paintBasket(p: Pen, fc: FlowerCfg, filled: FlowerKind | null): void {
-  const c = hex(fc.basket);
-  const dark = darken(c, 0.32);
+function paintBasket(p: Pen, fc: FlowerCfg, filled: FlowerKind | null, ghost = false): void {
+  // ghost = 还没收到的空篮：颜色往底板的奶白色靠，淡淡的一个影子
+  const pale = hex('#F4FBE8');
+  const c = ghost ? mixTo(hex(fc.basket), pale, 0.55) : hex(fc.basket);
+  const dark = ghost ? mixTo(darken(hex(fc.basket), 0.32), pale, 0.55) : darken(c, 0.32);
   p.M(-20, -30).C(-20, -60, 20, -60, 20, -30).stroke(dark, 6);
   p.M(-20, -30).C(-20, -60, 20, -60, 20, -30).stroke(lighten(c, 0.25), 2.5);
   if (filled) paintBouquet(p, filled, fc);
@@ -352,13 +358,13 @@ function paintBasket(p: Pen, fc: FlowerCfg, filled: FlowerKind | null): void {
 }
 
 /**
- * 小藤篮（篮底在节点原点，宽约 s）。filled = 颜色号：篮里插着一束那种花；-1 = 空篮。
+ * 小藤篮（篮底在节点原点，宽约 s）。filled = 颜色号：篮里插着一束那种花；-1 = 还没收到的空篮（画得很淡）。
  * 传 into 就在已有的节点上重画（篮子收到花时原地换画）
  */
 export function drawBasket(parent: Node | null, s: number, fc: FlowerCfg, filled = -1, into: Node | null = null): Node {
   const g = into ? (into.getComponent(Graphics) as Graphics) : pen(parent, 'basket', s, s);
   g.clear();
-  paintBasket(new Pen(g, 0, 0, s / 60), fc, filled >= 0 ? kindOf(fc, filled) : null);
+  paintBasket(new Pen(g, 0, 0, s / 60), fc, filled >= 0 ? kindOf(fc, filled) : null, filled < 0);
   return g.node;
 }
 
@@ -449,10 +455,6 @@ export function drawOutline(parent: Node | null, w: number, h: number, c: Color,
 
 // ---------------------------------------------------------------- 背景
 
-function mix(a: Color, b: Color, t: number): Color {
-  return new Color(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 255);
-}
-
 /**
  * 局内和结算的背景（中心在节点原点，铺满 w × h）：天蓝到奶油色的渐变、几朵云，底部两层小山坡和一排白篱笆。
  * 颜色淡、对比低，让花跳出来
@@ -463,7 +465,7 @@ export function drawBackdrop(parent: Node | null, w: number, h: number, name = '
   const bands = 48;
   for (let i = 0; i < bands; i++) {
     const t = i / (bands - 1);
-    g.fillColor = t < 0.45 ? mix(stops[0], stops[1], t / 0.45) : mix(stops[1], stops[2], (t - 0.45) / 0.55);
+    g.fillColor = t < 0.45 ? mixTo(stops[0], stops[1], t / 0.45) : mixTo(stops[1], stops[2], (t - 0.45) / 0.55);
     g.rect(-w / 2, h / 2 - ((i + 1) * h) / bands - 1, w, h / bands + 2);
     g.fill();
   }
@@ -514,7 +516,7 @@ export function drawHarvest(parent: Node | null, colors: number[], s: number, fc
   const count = got.length === 0 ? 0 : Math.max(3, Math.min(7, got.length));
   const spots: [number, number, number, number][] =
     count <= 3
-      ? [[-104, -230, 150, -10], [0, -292, 160, 0], [104, -230, 150, 10]]
+      ? [[-112, -252, 172, -12], [0, -326, 180, 0], [112, -252, 172, 12]]
       : [[-150, -280, 136, -18], [-52, -338, 136, -6], [56, -338, 136, 6], [152, -280, 136, 18], [-104, -208, 146, -10], [0, -236, 146, 0], [104, -208, 146, 10]];
   const order = count <= 3 ? [0, 1, 2] : count === 4 ? [1, 2, 4, 6] : count === 5 ? [0, 1, 2, 3, 5] : count === 6 ? [0, 1, 2, 3, 4, 6] : [0, 1, 2, 3, 4, 5, 6];
   const flowers: Node[] = [];
