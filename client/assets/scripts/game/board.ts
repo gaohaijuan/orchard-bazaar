@@ -1,13 +1,14 @@
 // 花串串的场地（docs/01 第 3 节）：横梁、盆、绳、花，拖动 / 点选，按规则事件播动画。
 // 只管画和手势，不管规则：手势决定「从哪根绳第几朵拿到哪根绳」，交给 onMove；能不能拿、能不能放问 core/flower/rules.ts，
-// 走完由 GamePage 拿事件回来调 animate()。轨道、核心和充能舱由局面驱动，保留各颜色的独立标记。
-import { Color, EventTouch, Graphics, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
+// 走完由 GamePage 拿事件回来调 animate()。花、盆、花架都是程序画的占位（game/draw.ts；docs/01：出图前用程序画）。版式和演出见 docs/ux/game.md。
+import { Color, EventTouch, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
 import type { GameUiConfig } from '../core/config';
 import * as Rules from '../core/flower/rules';
 import type { GameEvent, GameState } from '../core/flower/rules';
 import { Move, PARK, Rope } from '../core/flower/types';
 import * as fx from '../ui/fx';
-import { at, box, hex, img, opacity, slice, text, TAP_SLOP, tint } from '../ui/kit';
+import { at, box, hex, img, opacity, slice, TAP_SLOP } from '../ui/kit';
+import { drawBeam, drawBouquet, drawCloche, drawFlower, drawOutline, drawPot, drawRope, drawSpot, drawTag, lighten } from './draw';
 
 type BoardCfg = GameUiConfig['board'];
 type FlowerCfg = GameUiConfig['flowers'];
@@ -33,89 +34,26 @@ interface Grab {
   dragging: boolean;
   /** 点一下拿起、等着点目标（点选模式） */
   picked: boolean;
+  /** 拖动：手指离按下的点多远（花串一朵跟着一朵，后面的慢半拍） */
+  dx: number;
+  dy: number;
 }
 
 export interface BoardHooks {
   /** 玩家要走这一步（能不能走由调用方问规则）；走不了返回 false，花弹回去 */
   onMove: (from: number, first: number, to: number) => boolean;
-  /** 收了一盆：盆在 board 里的位置、颜色、这是第几盆（GamePage 飞到顶栏、连击、音效） */
-  onCollect: (x: number, y: number, color: number, count: number) => void;
+  /** 收了一盆：盆口冒出的那束花在 board 里的位置和大小、颜色、这是第几盆（GamePage 让花束飞进收花篮、夸一句、算连击） */
+  onCollect: (x: number, y: number, color: number, count: number, size: number) => void;
+  /** 玩家拿起了一段花（收掉正在演示的提示） */
+  onGrab: () => void;
   /** 能不能操作（暂停、结束、演示时不能） */
   canTouch: () => boolean;
   sound: (name: string) => void;
 }
 
-/** 颜色混白：k = 0 原色，1 纯白 */
-function lighten(c: Color, k: number): Color {
-  return new Color(c.r + (255 - c.r) * k, c.g + (255 - c.g) * k, c.b + (255 - c.b) * k, c.a);
-}
-
-function darken(c: Color, k: number): Color {
-  return new Color(c.r * (1 - k), c.g * (1 - k), c.b * (1 - k), c.a);
-}
-
 function setColor(n: Node, c: Color): void {
   const sp = n.getComponent(Sprite) ?? n.getChildByName('skin')?.getComponent(Sprite);
   if (sp) sp.color = c;
-}
-
-/** 染了色的圆角块（盆、牌子） */
-function roundBox(parent: Node, w: number, h: number, c: Color, name: string): Node {
-  const n = slice(parent, 'kit/round_white', w, h, name);
-  setColor(n, c);
-  return n;
-}
-
-function dot(parent: Node, s: number, c: Color, name: string): Node {
-  const n = img(parent, 'kit/circle_white', s, s, name);
-  (n.getComponent(Sprite) as Sprite).color = c;
-  return n;
-}
-
-/** 规则颜色映射到亮色和符号，充能舱和能量锁用同一标记。 */
-export function drawCore(parent: Node, color: number, size: number, fc: FlowerCfg, name = 'core'): Node {
-  const node = box(name, parent, size, size);
-  const index = color >= 0 ? color % fc.kinds.length : 0;
-  const kind = color >= 0 ? fc.kinds[index] : fc.hidden;
-  const shell = hex(kind.petal);
-  const g = node.addComponent(Graphics);
-  const polygon = (sides: number, radius: number, y = 0): void => {
-    for (let i = 0; i < sides; i++) {
-      const angle = Math.PI / 2 + i * Math.PI * 2 / sides;
-      const x = Math.cos(angle) * radius;
-      const py = y + Math.sin(angle) * radius;
-      if (i === 0) g.moveTo(x, py);
-      else g.lineTo(x, py);
-    }
-    g.close();
-  };
-  g.fillColor = hex('#101C36');
-  polygon(6, size * 0.51);
-  g.fill();
-  g.fillColor = darken(shell, 0.16);
-  g.strokeColor = lighten(shell, 0.66);
-  g.lineWidth = Math.max(1, size * 0.042);
-  polygon(6, size * 0.45);
-  g.fill();
-  polygon(6, size * 0.45);
-  g.stroke();
-
-  g.fillColor = hex('#172645');
-  g.circle(0, size * 0.02, size * 0.275);
-  g.fill();
-  if (color < 0) {
-    text(node, '?', Math.round(size * 0.42), { color: hex('#F2F5FF') });
-    return node;
-  }
-  g.fillColor = lighten(shell, 0.7);
-  polygon(3 + index % 3, size * 0.17, size * 0.04);
-  g.fill();
-  const marks = 1 + Math.floor(index / 3);
-  for (let i = 0; i < marks; i++) {
-    g.circle((i - (marks - 1) / 2) * size * 0.12, -size * 0.32, size * 0.036);
-  }
-  g.fill();
-  return node;
 }
 
 export class Board {
@@ -129,8 +67,13 @@ export class Board {
   potH = 64;
   beamY = 0;
   topCellY = 0;
+  /** 绳尾比最后一格长出多少 */
+  tail = 0;
   private lift: Node;
   private layer: Node;
+  /** 落点圈那一层：在绳上面、手里的花下面 */
+  private marks: Node;
+  private spots: { rope: number; node: Node }[] = [];
   private grab: Grab | null = null;
   /** 正在播动画：先不收手势 */
   private busyUntil = 0;
@@ -149,6 +92,7 @@ export class Board {
     this.s = s;
     this.node = box('board', parent, w, h);
     this.layer = box('ropes', this.node, w, h);
+    this.marks = box('marks', this.node, w, h);
     this.lift = box('lift', this.node, w, h);
     this.node.on(Node.EventType.TOUCH_START, (e: EventTouch) => this.touchStart(e));
     this.node.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => this.touchMove(e));
@@ -159,10 +103,29 @@ export class Board {
   /** 每帧推进（busy 计时） */
   tick(dt: number): void {
     this.now += dt;
+    this.follow(Math.min(1, dt * 14));
+  }
+
+  /** 拖动时花串后面的几朵追着各自的位置走：越靠后越慢，像一串花被拎着甩过去 */
+  private follow(k: number): void {
+    const g = this.grab;
+    if (!g || !g.dragging) return;
+    for (let i = 1; i < g.nodes.length; i++) {
+      const n = g.nodes[i];
+      const tx = g.base[i].x + g.dx;
+      const ty = g.base[i].y + g.dy + this.cfg.dragLift;
+      const f = Math.min(1, k / (1 + i * 0.35));
+      n.setPosition(n.position.x + (tx - n.position.x) * f, n.position.y + (ty - n.position.y) * f, 0);
+    }
   }
 
   get busy(): boolean {
     return this.now < this.busyUntil;
+  }
+
+  /** 玩家手里正拿着一段花（拖着，或点选后悬着） */
+  get holding(): boolean {
+    return this.grab !== null;
   }
 
   // ---------------------------------------------------------------- 布局
@@ -173,13 +136,17 @@ export class Board {
     const maxCap = Math.max(1, Rules.maxCap(s));
     this.colW = Math.min(c.maxColW, (this.w - 16) / n);
     this.flower = Math.min(c.maxFlower, this.colW * c.flowerOfCol);
-    this.potW = Math.min(this.colW * 0.86, this.flower * 1.15);
-    this.potH = this.potW * 0.62;
-    const room = this.h - this.potH - c.beamH - c.ropeTop - 24;
-    this.cellH = Math.min(this.flower * c.cellOfFlower, room / maxCap);
+    this.potW = this.colW * 0.88;
+    this.potH = this.potW * 0.94;
+    // 绳尾比最后一格再长出一截（tailOfCell 格），流苏结还要 24
+    const fixed = this.potH + c.beamH + c.ropeTop + 24;
+    this.cellH = Math.min(this.flower * c.cellOfFlower, (this.h - fixed - 16) / (maxCap + c.tailOfCell));
     this.flower = Math.min(this.flower, this.cellH / c.cellOfFlower);
-    const total = this.potH + c.beamH + c.ropeTop + this.cellH * maxCap;
-    const top = Math.min(this.h / 2 - 8, total / 2 + this.h * 0.04);
+    this.tail = this.cellH * c.tailOfCell;
+    const total = fixed + this.cellH * maxCap + this.tail;
+    // 场地贴在收成花廊下面，中间留一段空（最多 topGap；放不下就少留）
+    const margin = Math.max(8, Math.min(c.topGap, (this.h - total) * 0.4));
+    const top = this.h / 2 - margin;
     this.beamY = top - this.potH - c.beamH / 2;
     this.topCellY = this.beamY - c.beamH / 2 - c.ropeTop - this.cellH / 2;
   }
@@ -194,48 +161,58 @@ export class Board {
   }
 
   potY(): number {
-    return this.beamY + this.cfg.beamH / 2 + this.potH / 2 - 4;
+    return this.beamY + this.cfg.beamH / 2 + this.potH / 2 - 6;
   }
 
   private colorOf(c: number): Color {
     return c === PARK ? hex(this.fc.park) : hex(this.fc.kinds[c % this.fc.kinds.length].petal);
   }
 
-  /** 整个重画（开局、撤销、加绳、复活）。intro = 开局的进场：横梁先出，盆和花从左到右落下 */
+  /** 整个重画（开局、撤销、加绳、复活）。intro = 开局的进场：花架先出，盆和花从左到右落下 */
   build(s: GameState, intro = false): void {
-    this.s = s;
     this.cancelGrab(false);
-    this.layer.destroyAllChildren();
     this.lift.destroyAllChildren();
-    this.measure(s);
-    const n = s.ropes.length;
-    const beam = roundBox(this.layer, this.colW * n + 24, this.cfg.beamH, hex(this.fc.beam), 'beam');
-    at(beam, 0, this.beamY);
-    const beamTop = tint(beam, this.colW * n + 24, 4, lighten(hex(this.fc.beam), 0.3), 'hi');
-    at(beamTop, 0, this.cfg.beamH / 2 - 2);
-    this.views = s.ropes.map((r, i) => (r ? this.buildRope(i, r) : null));
+    const beam = this.redraw(s);
     if (intro) {
+      const n = s.ropes.length;
       fx.fadeIn(beam, 0.2);
-      this.views.forEach((v, i) => v && this.dropIn(v.root, 0.15 + i * this.cfg.introStagger));
+      this.views.forEach((v, i) => {
+        if (!v) return;
+        const d = 0.15 + i * this.cfg.introStagger;
+        this.dropIn(v.root, d);
+        fx.delay(this.node, d + 0.26, () => this.hooks.sound('land'));
+      });
       this.busyUntil = this.now + 0.3 + n * this.cfg.introStagger;
     }
+  }
+
+  /** 照局面把花架、盆、绳、花重画一遍（lift 层里正在飞的不动）。返回花架节点 */
+  private redraw(s: GameState): Node {
+    this.s = s;
+    this.clearSpots();
+    this.layer.destroyAllChildren();
+    this.measure(s);
+    const n = s.ropes.length;
+    this.views = s.ropes.map((r, i) => (r ? this.buildRope(i, r) : null));
+    // 竹竿压在绳头上面：竹节在绳和绳之间，每根绳挂的地方缠一圈麻绳（退场的绳位不缠）
+    const nodes: number[] = [];
+    for (let i = 0; i <= n; i++) nodes.push((i - n / 2) * this.colW);
+    const xs: number[] = [];
+    s.ropes.forEach((r, i) => r && xs.push(this.ropeX(i)));
+    const beam = drawBeam(this.layer, this.colW * n + 44, this.cfg.beamH, this.fc, xs, nodes);
+    at(beam, 0, this.beamY);
+    return beam;
   }
 
   private buildRope(i: number, r: Rope): RopeView {
     const root = box(`rope${i}`, this.layer, this.colW, this.h);
     at(root, this.ropeX(i), 0);
     const len = this.cellH * r.cap + this.cfg.ropeTop;
-    const glow = tint(root, this.colW - 6, len + this.potH + this.cfg.beamH + 10, hex('#FFFFFF'), 'glow');
-    at(glow, 0, this.beamY - len / 2 + (this.potH + this.cfg.beamH) / 2);
+    const glow = slice(root, 'kit/round_white', this.colW - 8, len + 14, 'glow');
+    at(glow, 0, this.beamY - this.cfg.beamH / 2 - len / 2 - 4);
     opacity(glow).opacity = 0;
-    const col = this.colorOf(r.pot);
-    const railColor = r.pot === PARK ? hex(this.fc.parkLine) : lighten(col, 0.25);
-    const line = roundBox(root, this.cfg.lineW * 1.65, len, darken(railColor, 0.39), 'rail');
-    const spine = tint(line, Math.max(2, this.cfg.lineW * 0.32), len - 8, railColor, 'rail-inset');
-    opacity(spine).opacity = 175;
-    at(line, 0, this.beamY - this.cfg.beamH / 2 - len / 2);
-    const knot = dot(line, this.cfg.lineW * 2.4, r.pot === PARK ? hex(this.fc.parkLine) : lighten(col, 0.25), 'knot');
-    at(knot, 0, -len / 2);
+    const line = drawRope(root, len + this.cfg.beamH / 2 + this.tail, r.pot, this.fc);
+    at(line, 0, this.beamY);
     const pot = this.buildPot(root, r.pot);
     at(pot, 0, this.potY());
     const flowers = r.f.map((c, k) => this.buildFlower(root, r.hid[k] ? -1 : c, k));
@@ -244,46 +221,24 @@ export class Board {
     return { root, glow, pot, line, flowers, lock };
   }
 
+  /** 圆肚花盆，肚子上的小白牌画着要收的花（不靠颜色也认得出是哪种）；白盆是暂存绳 */
   private buildPot(parent: Node, c: number): Node {
-    const col = this.colorOf(c);
-    const pot = box('pot', parent, this.potW, this.potH);
-    const body = roundBox(pot, this.potW * 0.94, this.potH * 0.85, hex('#182840'), 'chamber');
-    at(body, 0, -this.potH * 0.03);
-    const panel = roundBox(body, this.potW * 0.80, this.potH * 0.61, darken(col, 0.51), 'chamber-panel');
-    at(panel, 0, -this.potH * 0.03);
-    const rim = roundBox(pot, this.potW * 0.84, this.potH * 0.14, lighten(col, 0.23), 'chamber-rim');
-    at(rim, 0, this.potH * 0.31);
-    if (c !== PARK) {
-      const mark = drawCore(body, c, this.potH * 0.51, this.fc, 'mark');
-      at(mark, 0, -this.potH * 0.03);
-    } else {
-      tint(body, this.potW * 0.4, 4, hex(this.fc.parkLine), 'buffer-mark');
-    }
-    return pot;
+    return drawPot(parent, this.potW, c === PARK ? -1 : c, this.fc);
   }
 
   private buildFlower(parent: Node, c: number, k: number): Node {
-    const n = drawCore(parent, c, this.flower, this.fc, `f${k}`);
+    const n = drawFlower(parent, c, this.flower, this.fc, `f${k}`);
     at(n, 0, this.cellY(k));
     return n;
   }
 
-  /** 能量锁：轨道隔离条和可解锁的核心标识。 */
+  /** 锁住的绳（docs/01 的「藤蔓锁」，画成玻璃罩）：罩住整根绳，腰上一张纸签画着「收一盆这种花就打开」 */
   private buildLock(parent: Node, r: Rope, len: number): Node {
-    const lock = box('lock', parent, this.colW, len);
-    at(lock, 0, this.beamY - this.cfg.beamH / 2 - len / 2);
-    const barrier = roundBox(lock, this.colW * 0.76, len, hex(this.fc.vine), 'energy-barrier');
-    opacity(barrier).opacity = 156;
-    const segments = Math.max(3, Math.round(len / 54));
-    for (let i = 0; i < segments; i++) {
-      const stripe = tint(lock, this.colW * 0.63, 4, hex('#B9CBFF'), `barrier-${i}`);
-      at(stripe, 0, len / 2 - 16 - i * (len - 32) / (segments - 1));
-      stripe.angle = -24;
-      opacity(stripe).opacity = 165;
-    }
-    const plaque = dot(lock, this.flower * 0.9, hex(this.fc.plaque), 'plaque');
-    dot(plaque, this.flower * 0.76, lighten(hex(this.fc.plaque), 0.35), 'face');
-    drawCore(plaque, r.lock, this.flower * 0.56, this.fc, 'need');
+    const lock = drawCloche(parent, this.colW - 12, len + 6, 'lock');
+    const cy = this.beamY - this.cfg.beamH / 2 - len / 2 - 8;
+    at(lock, 0, cy);
+    const tag = drawTag(lock, this.flower * 0.98, r.lock, this.fc);
+    at(tag, this.colW * 0.04, this.cellY(Math.min(r.f.length, r.cap - 1)) - cy);
     return lock;
   }
 
@@ -364,9 +319,10 @@ export class Board {
       Tween.stopAllByTarget(n);
       tween(n).to(0.08, { scale: new Vec3(this.cfg.liftScale, this.cfg.liftScale, 1) }).start();
     }
-    this.grab = { from, first, nodes, base, start, dragging: false, picked: false };
+    this.grab = { from, first, nodes, base, start, dragging: false, picked: false, dx: 0, dy: 0 };
     this.showTargets(from, first);
-    this.hooks.sound('tap');
+    this.hooks.onGrab();
+    this.hooks.sound('bo');
   }
 
   private touchMove(e: EventTouch): void {
@@ -377,8 +333,11 @@ export class Board {
     const dy = p.y - g.start.y;
     if (!g.dragging && Math.hypot(dx, dy) > TAP_SLOP) g.dragging = true;
     if (!g.dragging) return;
-    // 花串的头跟着手指（往上提一点，不被手指挡住）
-    g.nodes.forEach((n, k) => n.setPosition(g.base[k].x + dx, g.base[k].y + dy + this.cfg.dragLift, 0));
+    // 按住的那朵跟着手指（往上提一点，不被手指挡住），下面的几朵慢半拍追上来
+    g.dx = dx;
+    g.dy = dy;
+    g.nodes[0].setPosition(g.base[0].x + dx, g.base[0].y + dy + this.cfg.dragLift, 0);
+    this.follow(0.5);
     this.hover(this.ropeAt(p.x));
   }
 
@@ -386,8 +345,11 @@ export class Board {
     const g = this.grab;
     if (!g || g.picked) return;
     if (!g.dragging) {
-      // 点了一下：拿起来悬着，等着点目标绳
+      // 点了一下：拿起来悬着，等着点目标绳（每根能放的绳上出落点圈）
       g.picked = true;
+      this.views.forEach((_v, i) => {
+        if (i !== g.from && Rules.canDrop(this.s, g.from, g.first, i)) this.addSpots(i, g.nodes.length);
+      });
       g.nodes.forEach((n, k) => {
         Tween.stopAllByTarget(n);
         tween(n)
@@ -447,25 +409,53 @@ export class Board {
       Tween.stopAllByTarget(op);
       if (i === from) {
         setColor(v.glow, hex(this.fc.glowFrom));
-        op.opacity = 90;
+        op.opacity = 70;
       } else if (Rules.canDrop(this.s, from, first, i)) {
         setColor(v.glow, hex(this.fc.glowOk));
-        op.opacity = 110;
+        op.opacity = 80;
       } else op.opacity = 0;
     });
   }
 
+  /** 拖到哪根绳上面：能放的那根更亮，下一个空位上出落点圈（docs/ux/game.md） */
   private hover(rope: number): void {
     const g = this.grab;
     if (!g) return;
+    let target = -1;
     this.views.forEach((v, i) => {
       if (!v || i === g.from) return;
       const ok = Rules.canDrop(this.s, g.from, g.first, i);
-      opacity(v.glow).opacity = ok ? (i === rope ? 190 : 110) : 0;
+      opacity(v.glow).opacity = ok ? (i === rope ? 150 : 80) : 0;
+      if (ok && i === rope) target = i;
     });
+    if (this.spots.length > 0 && this.spots[0].rope === target) return;
+    this.clearSpots();
+    if (target >= 0) this.addSpots(target, g.nodes.length);
+  }
+
+  /** 在第 rope 根绳接下来的 count 个空位上各画一个落点圈 */
+  private addSpots(rope: number, count: number): void {
+    const r = this.s.ropes[rope];
+    if (!r) return;
+    for (let k = 0; k < count; k++) {
+      const n = drawSpot(this.marks, this.flower * 0.94, hex(this.fc.glowOk));
+      at(n, this.ropeX(rope), this.cellY(r.f.length + k));
+      fx.popIn(n, k * 0.03, 0.16);
+      tween(n).repeatForever(tween(n).by(6, { angle: -360 })).start();
+      this.spots.push({ rope, node: n });
+    }
+  }
+
+  private clearSpots(): void {
+    for (const sp of this.spots) {
+      Tween.stopAllByTarget(sp.node);
+      sp.node.destroy();
+    }
+    this.spots = [];
   }
 
   private clearTargets(): void {
+    this.clearSpots();
     for (const v of this.views) {
       if (!v) continue;
       Tween.stopAllByTarget(opacity(v.glow));
@@ -510,16 +500,9 @@ export class Board {
     const destLen = mv ? (collected.has(mv.to) ? (this.s.ropes[mv.to]?.f.length ?? 0) : (s.ropes[mv.to]?.f.length ?? 0) - mv.count) : 0;
     const destX = mv ? this.ropeX(mv.to) : 0;
     // 4. 照新局面重画（收盆的绳、刚落下的花先藏着）
-    this.s = s;
-    this.layer.destroyAllChildren();
-    this.measure(s);
-    const n = s.ropes.length;
-    const beam = tint(this.layer, this.colW * n + 24, c.beamH, hex(this.fc.beam), 'beam');
-    at(beam, 0, this.beamY);
-    at(tint(beam, this.colW * n + 24, 4, lighten(hex(this.fc.beam), 0.3), 'hi'), 0, c.beamH / 2 - 2);
-    this.views = s.ropes.map((r, i) => (r ? this.buildRope(i, r) : null));
+    this.redraw(s);
     let t = 0;
-    // 5. 落花
+    // 5. 落花：一朵接一朵落到空位上，落地压一下、响一声
     if (mv) {
       const dv = this.views[mv.to];
       const landing = !collected.has(mv.to) && dv ? dv.flowers.slice(destLen) : [];
@@ -528,59 +511,83 @@ export class Board {
         Tween.stopAllByTarget(m);
         const to = new Vec3(destX, this.cellY(destLen + k), 0);
         tween(m)
-          .delay(k * 0.02)
+          .delay(k * 0.03)
           .to(c.flySec, { position: to, scale: new Vec3(1, 1, 1) }, { easing: 'quadOut' })
           .call(() => {
+            if (k === 0) this.hooks.sound('bowl');
             const real = landing[k];
             if (real && real.isValid) {
               real.active = true;
-              fx.squash(real, 0.86);
+              fx.squash(real, 0.82);
               m.destroy();
             } else if (!collected.has(mv.to)) m.destroy();
+            else fx.squash(m, 0.82);
           })
           .start();
       });
-      if (collected.has(mv.to)) {
-        const g = ghosts.get(mv.to) ?? { pot: null as unknown as Node, flowers: [] };
-        g.flowers = g.flowers.concat(movers);
-        ghosts.set(mv.to, g);
-      }
-      t = c.flySec + movers.length * 0.02;
-      this.hooks.sound('tap');
+      t = c.flySec + movers.length * 0.03 + (collects.length > 0 ? 0.2 : 0);
     }
-    // 6. 收盆：花从下往上缩进盆里，盆弹一下飞走；新绳落下
+    // 6. 收盆（docs/ux/game.md）：花从下往上依次缩进盆里 → 盆弹一下、盆口冒出一束花 → 交给 onCollect（花束飞进收花篮）→ 盆收走，新绳落下
+    let free = t;
     collects.forEach((e, ci) => {
       const g = ghosts.get(e.rope);
-      const t0 = t + ci * 0.15;
+      if (!g) return;
+      const t0 = t + ci * 0.18;
       const x = this.ropeX(e.rope);
       const py = this.potY();
-      if (g) {
-        const fl = g.flowers.slice().sort((a, b) => a.position.y - b.position.y);
-        fl.forEach((f, k) => {
-          tween(f)
-            .delay(t0 + k * c.collectStep)
-            .to(0.16, { position: new Vec3(x, py, 0), scale: new Vec3(0.2, 0.2, 1) }, { easing: 'quadIn' })
-            .call(() => f.destroy())
-            .start();
-        });
-        const tp = t0 + fl.length * c.collectStep + 0.16;
-        if (g.pot) {
-          tween(g.pot)
-            .delay(tp)
-            .to(0.1, { scale: new Vec3(1.25, 1.25, 1) })
-            .to(0.1, { scale: new Vec3(1, 1, 1) })
-            .call(() => {
-              this.hooks.onCollect(x, py, e.color, e.count);
-              fx.sparkle(this.lift, x, py, 10, 100, this.colorOf(e.color), 28);
-            })
-            .to(0.2, { scale: new Vec3(0, 0, 1) }, { easing: 'quadIn' })
-            .call(() => g.pot.destroy())
-            .start();
-        }
-        const nv = this.views[e.rope];
-        if (nv) this.dropIn(nv.root, tp + 0.25);
-        t = Math.max(t, tp + 0.55);
+      const mouth = py + this.potH * 0.36;
+      // 从绳尾往上：刚落下的那一段在最下面，然后是绳上原有的
+      const own = g.flowers.slice().sort((a, b) => a.position.y - b.position.y);
+      const fl = mv && mv.to === e.rope ? movers.slice().reverse().concat(own) : own;
+      fl.forEach((f, k) => {
+        tween(f)
+          .delay(t0 + k * c.collectStep)
+          .to(0.14, { position: new Vec3(x, py, 0), scale: new Vec3(0.25, 0.25, 1) }, { easing: 'quadIn' })
+          .call(() => {
+            this.hooks.sound('pop');
+            if (g.pot?.isValid) fx.squash(g.pot, 0.9);
+            f.destroy();
+          })
+          .start();
+      });
+      const tp = t0 + fl.length * c.collectStep + 0.14;
+      const size = this.potW * 1.05;
+      fx.delay(this.node, tp, () => {
+        this.hooks.sound('bowlDone');
+        const col = this.colorOf(e.color);
+        fx.sparkle(this.lift, x, mouth, 10, this.potW, col, 30);
+        fx.ring(this.lift, x, mouth, this.potW * 0.6, this.potW * 2, lighten(col, 0.3), 0.4);
+        const bq = drawBouquet(this.lift, e.color, size, this.fc);
+        at(bq, x, mouth - 6);
+        bq.setScale(0.2, 0.2, 1);
+        tween(bq)
+          .to(0.2, { scale: new Vec3(1.12, 1.12, 1) }, { easing: 'backOut' })
+          .to(0.1, { scale: new Vec3(1, 1, 1) })
+          .delay(0.08)
+          .call(() => {
+            bq.destroy();
+            this.hooks.onCollect(x, mouth - 6, e.color, e.count, size);
+          })
+          .start();
+      });
+      if (g.pot) {
+        tween(g.pot)
+          .delay(tp)
+          .to(0.1, { scale: new Vec3(1.22, 0.86, 1) })
+          .to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
+          .delay(0.16)
+          .to(0.18, { scale: new Vec3(0, 0, 1) }, { easing: 'backIn' })
+          .call(() => g.pot.destroy())
+          .start();
       }
+      const nv = this.views[e.rope];
+      if (nv) {
+        this.dropIn(nv.root, tp + 0.42);
+        fx.delay(this.node, tp + 0.42 + 0.26, () => this.hooks.sound('land'));
+      }
+      // 花束冒出来以后就能接着走（新绳还在往下落，不挡操作）
+      free = Math.max(free, tp + (nv ? 0.5 : 0.3));
+      t = Math.max(t, tp + (nv ? 0.74 : 0.4));
     });
     // 7. 翻花、解锁
     for (const e of events) {
@@ -588,14 +595,21 @@ export class Board {
         const f = this.views[e.rope]?.flowers[e.cell];
         if (f) {
           f.setScale(0, 1, 1);
-          tween(f).delay(t).to(0.18, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+          tween(f).delay(free).to(0.18, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+          fx.delay(this.node, free, () => {
+            this.hooks.sound('card');
+            fx.sparkle(this.lift, this.ropeX(e.rope), this.cellY(e.cell), 6, this.flower * 0.8, lighten(this.colorOf(e.color), 0.3), 24);
+          });
         }
       } else if (e.type === 'unlock') {
         const x = this.ropeX(e.rope);
-        fx.delay(this.node, t, () => fx.sparkle(this.lift, x, this.cellY(2), 14, 140, hex(this.fc.vine), 30));
+        fx.delay(this.node, free, () => {
+          this.hooks.sound('unlock');
+          for (let k = 0; k < 3; k++) fx.sparkle(this.lift, x, this.cellY(k * 2), 10, 130, hex('#D4F0FA'), 30);
+        });
       }
     }
-    this.busyUntil = this.now + t;
+    this.busyUntil = this.now + free;
     return t;
   }
 
@@ -612,40 +626,54 @@ export class Board {
     this.build(s);
     const v = this.views[rope];
     if (v) this.dropIn(v.root, 0.05);
+    fx.delay(this.node, 0.3, () => this.hooks.sound('land'));
     this.busyUntil = this.now + 0.4;
   }
 
   // ---------------------------------------------------------------- 提示
 
-  /** 提示一步：圈出要拿的那一段，目标绳亮起，一只手从这一段划到目标绳。返回提示节点（调用方负责销毁） */
+  /**
+   * 提示一步（闲着不点、提示技能、第一关的引导）：描边框圈出要拿的那一段，目标绳的空位上出落点圈，
+   * 一只手按住这一段拖到目标绳、松开，反复演示。返回提示节点（调用方负责销毁）
+   */
   hint(m: Move): Node | null {
     const [from, first, to] = m;
     const r = this.s.ropes[from];
-    if (!r || !this.views[to]) return null;
-    const n = box('hint', this.lift, this.w, this.h);
+    const dest = this.s.ropes[to];
+    if (!r || !dest || !this.views[to]) return null;
+    const n = box('hint', this.marks, this.w, this.h);
     const count = r.f.length - first;
     const x = this.ropeX(from);
+    const tx = this.ropeX(to);
     const y0 = this.cellY(first);
     const y1 = this.cellY(r.f.length - 1);
-    const ring = slice(n, 'kit/round_white', this.colW * 0.96, Math.abs(y0 - y1) + this.cellH, 'ring');
-    setColor(ring, hex(this.fc.glowOk, 120));
-    at(ring, x, (y0 + y1) / 2);
-    fx.breathe(ring, 0.05, 0.8);
-    const tv = this.views[to] as RopeView;
-    const tr = this.s.ropes[to] as Rope;
-    const glow = tint(n, this.colW - 6, this.cellH * Math.max(1, count), hex(this.fc.glowOk), 'target');
-    opacity(glow).opacity = 120;
-    at(glow, tv.root.position.x, this.cellY(tr.f.length + (count - 1) / 2));
-    fx.breathe(glow, 0.06, 0.8);
+    const pad = this.flower * 1.08;
+    const frame = drawOutline(n, pad, y0 - y1 + pad, hex(this.fc.hint));
+    at(frame, x, (y0 + y1) / 2);
+    fx.breathe(frame, 0.04, 0.9);
+    for (let k = 0; k < count; k++) {
+      const sp = drawSpot(n, this.flower * 0.94, hex(this.fc.hint));
+      at(sp, tx, this.cellY(dest.f.length + k));
+      tween(sp).repeatForever(tween(sp).by(6, { angle: -360 })).start();
+    }
+    // 手：指尖在图的左上（按在这一段最上面那朵上），按下 → 拖过去 → 松开淡出 → 回到起点
     const hand = img(n, 'skin/j_finger', 84, 120, 'finger');
-    const ay = (y0 + y1) / 2;
-    at(hand, x + 20, ay - 50);
+    const op = opacity(hand);
+    const p0 = new Vec3(x + 17, y0 - 60, 0);
+    const p1 = new Vec3(tx + 17, this.cellY(dest.f.length) - 60, 0);
     const loop = (): void => {
       if (!hand.isValid) return;
-      hand.setPosition(x + 20, ay - 50, 0);
+      hand.setPosition(p0);
+      hand.setScale(1.12, 1.12, 1);
+      op.opacity = 0;
+      tween(op).to(0.15, { opacity: 255 }).delay(1.05).to(0.2, { opacity: 0 }).start();
       tween(hand)
-        .to(0.7, { position: new Vec3(tv.root.position.x + 20, this.cellY(tr.f.length) - 50, 0) }, { easing: 'quadInOut' })
-        .delay(0.35)
+        .to(0.2, { scale: new Vec3(0.94, 0.94, 1) }, { easing: 'quadOut' })
+        .delay(0.12)
+        .to(0.7, { position: p1 }, { easing: 'quadInOut' })
+        .delay(0.12)
+        .to(0.2, { scale: new Vec3(1.12, 1.12, 1) })
+        .delay(0.3)
         .call(loop)
         .start();
     };

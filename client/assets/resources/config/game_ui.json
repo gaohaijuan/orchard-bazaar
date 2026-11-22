@@ -47,13 +47,16 @@
  },
  "hint": {
   "tutorialLevels": 2,
-  "tutorialSeconds": 2.0,
-  "seconds": 8.0
+  "tutorialSeconds": 2.5,
+  "seconds": 8.0,
+  "firstSeconds": 0.6
  },
  "tips": {
-  "1": "TIP_RULE",
   "6": "TIP_HIDDEN",
   "12": "TIP_LOCK"
+ },
+ "captions": {
+  "1": "TIP_DRAG"
  },
  "tutorial": {
   "delay": 0.4
@@ -97,111 +100,79 @@
   ]
  },
  "board": {
-  "_comment": "场地布局和手感（game/board.ts）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，横梁厚、绳线粗、横梁到第一朵花的距离，拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
-  "maxColW": 128,
-  "maxFlower": 96,
-  "flowerOfCol": 0.82,
-  "cellOfFlower": 1.04,
-  "beamH": 22,
+  "_comment": "场地布局和手感（game/board.ts；比例见 docs/ux/game.md）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，竹竿粗、lineW（不用了，绳由 draw.ts 画）、竹竿到第一朵花的距离，绳尾比最后一格长出几格（tailOfCell），场地和收成花廊之间最多留多少（topGap），拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
+  "maxColW": 106,
+  "maxFlower": 90,
+  "flowerOfCol": 0.84,
+  "cellOfFlower": 1.24,
+  "beamH": 34,
   "lineW": 6,
-  "ropeTop": 18,
+  "ropeTop": 26,
   "liftScale": 1.08,
   "dragLift": 40,
   "pickLift": 24,
-  "flySec": 0.16,
-  "collectStep": 0.05,
-  "introStagger": 0.06
+  "flySec": 0.17,
+  "collectStep": 0.045,
+  "introStagger": 0.06,
+  "tailOfCell": 0.4,
+  "topGap": 84
  },
  "flowers": {
-  "_comment": "保留原排序规则的颜色 ID。hidden 是未知核心；park 和 parkLine 是中转舱及其轨道；beam 是横梁；vine 和 plaque 是能量锁；glowOk 和 glowFrom 指示合法目标与起点",
+  "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；规格 docs/ux/game.md）。kinds[颜色号]：花瓣颜色、花心颜色、是哪种花（梅花 plum、金盏花 marigold、向日葵 sunflower、四叶草 clover、勿忘我 forgetmenot、樱花 sakura、紫罗兰 violet、桔梗 bellflower、翠菊 aster）——九种花同一套卡通画法：一圈花瓣加一个花心，颜色鲜亮、浅边、一样大。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
   "kinds": [
    {
-    "petal": "#F2464E",
-    "center": "#FFD54A",
-    "petals": 5,
-    "size": 0.46,
-    "reach": 0.27,
-    "core": 0.34
+    "petal": "#FF4D5E",
+    "center": "#FFE066",
+    "shape": "plum"
    },
    {
-    "petal": "#FF9A2E",
-    "center": "#7A3F10",
-    "petals": 8,
-    "size": 0.34,
-    "reach": 0.31,
-    "core": 0.36
+    "petal": "#FFA01F",
+    "center": "#FFE680",
+    "shape": "marigold"
    },
    {
-    "petal": "#FFD43B",
-    "center": "#9A4E12",
-    "petals": 12,
-    "size": 0.26,
-    "reach": 0.34,
-    "core": 0.42
+    "petal": "#FFD93B",
+    "center": "#B9722E",
+    "shape": "sunflower"
    },
    {
-    "petal": "#43BF63",
-    "center": "#FFF3A0",
-    "petals": 4,
-    "size": 0.52,
-    "reach": 0.24,
-    "core": 0.3
+    "petal": "#4FD46E",
+    "center": "#C9F7A8",
+    "shape": "clover"
    },
    {
-    "petal": "#45BDF5",
+    "petal": "#45B8FF",
     "center": "#FFFFFF",
-    "petals": 6,
-    "size": 0.42,
-    "reach": 0.29,
-    "core": 0.3
+    "shape": "forgetmenot"
    },
    {
-    "petal": "#3A5FDB",
-    "center": "#FFD54A",
-    "petals": 5,
-    "size": 0.5,
-    "reach": 0.25,
-    "core": 0.26
+    "petal": "#FF85BE",
+    "center": "#FFE066",
+    "shape": "sakura"
    },
    {
-    "petal": "#A55BE0",
-    "center": "#FFE68A",
-    "petals": 7,
-    "size": 0.38,
-    "reach": 0.3,
-    "core": 0.32
+    "petal": "#B670FF",
+    "center": "#FFE066",
+    "shape": "violet"
    },
    {
-    "petal": "#FF6FB5",
-    "center": "#FFFFFF",
-    "petals": 4,
-    "size": 0.48,
-    "reach": 0.26,
-    "core": 0.24
+    "petal": "#5577FF",
+    "center": "#FFF3A8",
+    "shape": "bellflower"
    },
    {
-    "petal": "#17B3A3",
-    "center": "#FFE08A",
-    "petals": 9,
-    "size": 0.3,
-    "reach": 0.33,
-    "core": 0.38
+    "petal": "#22D1C2",
+    "center": "#FFF3A8",
+    "shape": "aster"
    }
   ],
-  "hidden": {
-   "petal": "#B7BCC6",
-   "center": "#9097A3",
-   "petals": 6,
-   "size": 0.42,
-   "reach": 0.29,
-   "core": 0.46
-  },
-  "park": "#E2EDFF",
-  "parkLine": "#9CADCF",
-  "beam": "#2A4777",
-  "vine": "#394C8E",
-  "plaque": "#637CCB",
-  "glowOk": "#63F3DA",
-  "glowFrom": "#E5E7EB"
+  "park": "#F6F1E6",
+  "parkLine": "#C2B7A0",
+  "beam": "#A9CC55",
+  "vine": "#3E9A4A",
+  "glowOk": "#8BE879",
+  "glowFrom": "#8FA3B8",
+  "basket": "#DDA55C",
+  "hint": "#FFE45C"
  }
 }

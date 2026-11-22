@@ -284,14 +284,14 @@ export interface LevelsConfig {
   pace: { tapSec: number; doneSec: number; normal: number; hard: number; boss: number };
 }
 
-/** 一种花的画法（花瓣数、各部分占花直径的比例） */
+/**
+ * 一种花的画法：花瓣颜色、花心颜色、是哪种花（plum 梅花 / marigold 金盏花 / sunflower 向日葵 / clover 四叶草 /
+ * forgetmenot 勿忘我 / sakura 樱花 / violet 紫罗兰 / bellflower 桔梗 / aster 翠菊；画法在 game/draw.ts 的 SHAPES）
+ */
 export interface FlowerKind {
   petal: string;
   center: string;
-  petals: number;
-  size: number;
-  reach: number;
-  core: number;
+  shape: string;
 }
 
 /** 界面数值（动画时长、提示、教学），assets/resources/config/game_ui.json */
@@ -310,10 +310,12 @@ export interface GameUiConfig {
   clock: { warn: number };
   /** 暂存槽：剩几格时变红闪；剩几格时提醒用道具（rescueSkills 里的发光，nudgeHand 第一个能用的放小手） */
   tray: { warnFree: number; skillNudgeFree: number; rescueSkills: string[]; nudgeHand: string[] };
-  /** 闲着不点几秒后亮提示；前 tutorialLevels 关等 tutorialSeconds 秒 */
-  hint: { tutorialLevels: number; tutorialSeconds: number; seconds: number };
+  /** 闲着不点几秒后亮提示；前 tutorialLevels 关等 tutorialSeconds 秒；第一关一步没走时等 firstSeconds 秒（开局引导） */
+  hint: { tutorialLevels: number; tutorialSeconds: number; firstSeconds: number; seconds: number };
   /** 第几关开局弹哪几条说明（文案键，逗号隔开） */
   tips: Record<string, string>;
+  /** 第几关开局在场地下面写一行说明（文案键）：不弹窗，收了第一盆就收掉（docs/ux/game.md） */
+  captions: Record<string, string>;
   tutorial: { delay: number };
   unlockGuide: { delay: number; lockSeconds: number; sparks: number };
   /** 结算页的演出时间点（秒）：celebrate、starAt、starGap、coinsAt、coinsRoll、chestAt、chestShake、buttonsAt */
@@ -333,18 +335,21 @@ export interface GameUiConfig {
     flySec: number;
     collectStep: number;
     introStagger: number;
+    /** 绳尾比最后一格再长出几格；场地和收成花廊之间最多留多少 */
+    tailOfCell: number;
+    topGap: number;
   };
-  /** 花的样子（出图前的占位花）：kinds[颜色号] 是这种颜色的花形 */
+  /** 花和场地的样子（出图前的程序画，game/draw.ts）：kinds[颜色号] 是这种颜色的花形，其余是各处的颜色 */
   flowers: {
     kinds: FlowerKind[];
-    hidden: FlowerKind;
     park: string;
     parkLine: string;
     beam: string;
+    basket: string;
     vine: string;
-    plaque: string;
     glowOk: string;
     glowFrom: string;
+    hint: string;
   };
   /** 技能、数量角标最多显示到几 */
   badgeCap: number;

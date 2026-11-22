@@ -26,3 +26,6 @@ google-services.json
 i18n/*.translation
 
 client/build-config/.android.local.json
+
+# 本机浏览器自动化留下的截图和日志
+.playwright-mcp/
