@@ -1,17 +1,17 @@
 // 过关结算页。横幅砸下 → 三颗星依次点亮 → 金币数字滚动 → 宝箱晃动、弹开亮出奖品 → 按钮出现、
 // 「下一关」呼吸；点任意处跳到最终状态；全程 ≤ 3 秒（docs/09）。
 // 三颗星按成绩亮（docs/01）：一个道具都没用三颗；没拿到的星位留着、是灰的。第一次三星在奖励条里多一格。
-import { Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
+import { Color, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
 import * as Settle from '../core/meta/settle';
 import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, Btn, button, COLOR, fit, hex, img, lazyImg, onTap, opacity, plate, setImg, slice, text, textWidth } from '../ui/kit';
+import { at, box, Btn, button, COLOR, fit, img, onTap, opacity, plate, slice, text, textWidth, tint } from '../ui/kit';
 import { cardItem, prizeCell, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page } from '../ui/shell';
-import { drawHarvest } from './draw';
+import { drawBackdrop, drawHarvest } from './draw';
 import * as Flow from './flow';
 import { kindTag, levelKind } from './levelKind';
 
@@ -44,7 +44,9 @@ export class ResultPage extends Page {
   }
 
   build(root: Node): void {
-    lazyImg(root, 'bg/home', Screen.W * 1.02, Math.max(Screen.H, Screen.W * 1.5));
+    // 背景和局内一样的小花园，上面压一层深蓝（设计稿：结算像是盖在场地上面）
+    drawBackdrop(root, Screen.W, Screen.H);
+    opacity(tint(root, Screen.W, Screen.H, new Color(14, 42, 92, 255), 'dim')).opacity = 190;
     this.content = box('content', root, Screen.W, Screen.H);
     onTap(root, () => this.skipTo?.(), { press: 0, sound: null });
   }
@@ -77,10 +79,11 @@ export class ResultPage extends Page {
     const ribbonY = top - 270;
     // 横幅下面一行小字说星级（三星「完美」，没到三星告诉怎么拿），宝箱让出这一行
     const noteY = ribbonY - 122;
-    const chestY = (noteY - 22 + rowY + 85) / 2;
-    const chestS = Math.min(260, noteY - 22 - (rowY + 85) - 10);
-    // 宝箱图是箱底对齐的（开盖后盖子往上长），节点往上挪一点，箱体才在正中
-    const chestC = chestY + chestS * 0.09;
+    // 中间的主角：这一关的收成（一只大藤篮）。hero* 是它的位置：heroY 是光芒和星星起飞的中心，baseY 是篮底
+    const room = noteY - 30 - (rowY + 95);
+    const hs = Math.min(360, room / 1.12);
+    const heroY = (noteY - 30 + rowY + 95) / 2;
+    const baseY = heroY - hs * 0.54;
 
     // 横幅与星星
     const ribbon = plate(c, 'skin/f_ribbon', 700, 200, 'ribbon');
@@ -99,21 +102,13 @@ export class ResultPage extends Page {
       at(st, starPos[i][0], starPos[i][1]);
       stars.push(st);
     }
-    // 两张开心的角色（吉祥物，换成自己游戏的）+ 宝箱
-    const left = img(c, 'card/c01', 210, 210, 'heroL');
-    at(left, -240, chestY);
-    // 右边：这一关的收成（docs/ux/result.md）——一只篮子插着这一关收到的花，程序画
-    const hs = 190;
-    const harvest = drawHarvest(c, d.harvest ?? [], hs, App.config.ui.flowers, hex(App.config.ui.flowers.basket));
-    const right = harvest.node;
-    const rightY = chestY - hs * 0.62;
-    at(right, 240, rightY);
-    const rays = fx.rays(c, 420);
-    at(rays, 0, chestY);
+    // 这一关的收成（docs/ux/result.md）：大藤篮插满这一关收到的花，后面一圈转着的光芒
+    const rays = fx.rays(c, hs * 1.7);
+    at(rays, 0, heroY);
     opacity(rays).opacity = 0;
-    const chestIcon = d.chest ? 'icon/chest' : 'icon/chest_open';
-    const chest = img(c, chestIcon, chestS, chestS, 'chest');
-    at(chest, 0, chestC);
+    const harvest = drawHarvest(c, d.harvest ?? [], hs, App.config.ui.flowers);
+    const hero = harvest.node;
+    at(hero, 0, baseY);
 
     // 奖励一排：金币总数、技能、收藏卡、首胜（docs/01：图标 + 数字，不写明细）
     const pill = slice(c, 'kit/panel_glass', 660, 170, 'rewards');
@@ -221,7 +216,7 @@ export class ResultPage extends Page {
     // 按钮从下往上升起，「下一关」呼吸。全程约 2 秒，点任意处跳到最终状态
     const finalState = () => {
       this.skipTo = null;
-      for (const n of [ribbon, ...stars, chest, pill, rays, left, right, ...buttons, ...extras]) {
+      for (const n of [ribbon, ...stars, hero, pill, rays, ...buttons, ...extras]) {
         Tween.stopAllByTarget(n);
         Tween.stopAllByTarget(opacity(n));
       }
@@ -234,12 +229,15 @@ export class ResultPage extends Page {
         at(st, starPos[i][0], starPos[i][1]);
         opacity(st).opacity = i < got ? 255 : 0;
       });
-      at(chest, 0, chestC);
-      chest.setScale(1, 1, 1);
-      chest.angle = 0;
-      // 淡入没播完就跳过的话宝箱会停在半透明
-      opacity(chest).opacity = 255;
-      if (d.chest) setImg(chest, 'icon/chest_open', chestS, chestS);
+      at(hero, 0, baseY);
+      hero.setScale(1, 1, 1);
+      hero.angle = 0;
+      opacity(hero).opacity = 255;
+      for (const f of harvest.flowers) {
+        Tween.stopAllByTarget(f);
+        f.setScale(1, 1, 1);
+      }
+      sway(hero);
       opacity(rays).opacity = 255;
       rays.setScale(1, 1, 1);
       tween(rays).repeatForever(tween(rays).by(6, { angle: 360 })).start();
@@ -257,17 +255,6 @@ export class ResultPage extends Page {
         at(b, b.position.x, btnHome[i]);
         opacity(b).opacity = 255;
       });
-      at(left, -240, chestY);
-      at(right, 240, rightY);
-      left.setScale(1, 1, 1);
-      right.setScale(1, 1, 1);
-      opacity(right).opacity = 255;
-      for (const f of harvest.flowers) {
-        Tween.stopAllByTarget(f);
-        f.setScale(1, 1, 1);
-      }
-      fx.bob(left, 10, 1.8);
-      sway(right);
       fx.breathe(next.node, 0.04, 1.2);
       this.reveal();
     };
@@ -296,17 +283,25 @@ export class ResultPage extends Page {
       .start();
     sfx('win');
 
-    // 2. 宝箱弹出来：压扁、拉长、回弹
-    at(chest, 0, chestC);
-    chest.setScale(0.2, 0.2, 1);
-    opacity(chest).opacity = 0;
-    tween(opacity(chest)).delay(0.15).to(0.1, { opacity: 255 }).start();
-    tween(chest)
-      .delay(0.15)
-      .to(0.2, { scale: new Vec3(1.18, 0.86, 1) }, { easing: 'quadOut' })
-      .to(0.1, { scale: new Vec3(0.92, 1.1, 1) })
+    // 2. 大花篮弹出来（压扁、拉长、回弹），花一朵朵冒出来（每朵 0.05 秒、各响一声），之后左右轻晃
+    const heroAt = 0.15;
+    hero.setScale(0.2, 0.2, 1);
+    opacity(hero).opacity = 0;
+    for (const f of harvest.flowers) f.setScale(0, 0, 1);
+    tween(opacity(hero)).delay(heroAt).to(0.1, { opacity: 255 }).start();
+    tween(hero)
+      .delay(heroAt)
+      .to(0.2, { scale: new Vec3(1.14, 0.88, 1) }, { easing: 'quadOut' })
+      .to(0.1, { scale: new Vec3(0.94, 1.08, 1) })
       .to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
       .start();
+    harvest.flowers.forEach((f, i) => {
+      tween(f)
+        .delay(heroAt + 0.25 + i * 0.05)
+        .call(() => live() && sfx('pop'))
+        .to(0.22, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
+        .start();
+    });
 
     // 3. 三颗星：灰色星位先在，金星从宝箱处转着飞上去依次落位
     stars.forEach((st, i) => {
@@ -322,7 +317,7 @@ export class ResultPage extends Page {
       if (i >= got) return;
       fx.delay(c, at0('starAt') + i * at0('starGap'), () => {
         if (!live()) return;
-        at(st, 0, chestY);
+        at(st, 0, heroY);
         st.setScale(0.3, 0.3, 1);
         st.angle = -200;
         opacity(st).opacity = 255;
@@ -344,77 +339,33 @@ export class ResultPage extends Page {
       });
     });
 
-    // 4. 宝箱越晃越大，弹开：白光一闪、光芒放大、火花、两边的角色跳一下
-    const shakeAt = at0('chestAt');
-    const openAt = shakeAt + at0('chestShake');
-    if (d.chest) {
-      tween(chest)
-        .delay(shakeAt)
-        .to(0.06, { angle: 5, scale: new Vec3(1.03, 1.03, 1) })
-        .to(0.07, { angle: -7, scale: new Vec3(1.06, 1.06, 1) })
-        .to(0.07, { angle: 9, scale: new Vec3(1.09, 1.09, 1) })
-        .to(0.08, { angle: -11, scale: new Vec3(1.12, 1.12, 1) })
-        .to(0.06, { angle: 0, scale: new Vec3(1.16, 1.16, 1) })
-        .call(() => {
-          if (!live()) return;
-          setImg(chest, 'icon/chest_open', chestS, chestS);
-          fx.flash(c, Screen.W, Screen.H, 150);
-          fx.rayBurst(c, 0, chestY, Math.hypot(Screen.W, Screen.H), COLOR.yellow, 0.6, 170);
-          fx.sparkle(c, 0, chestY, 18, 240, COLOR.yellow, 44);
-          fx.ring(c, 0, chestY, 100, 480, COLOR.yellow);
-          fx.ring(c, 0, chestY, 140, 1100, COLOR.white, 0.5);
-          fx.trauma(c, 0.45, 16);
-          buzz('heavy');
-          sfx('chest');
-          extras.forEach((e, i) => {
-            e.active = true;
-            fx.popIn(e, 0.25 + i * 0.08, 0.25, rowK);
-          });
-        })
-        .to(0.2, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
-        .start();
-    } else {
-      fx.delay(c, openAt, () => {
+    // 4. 花都插好以后花篮一颤：白光一闪、光芒放大转起来、火花；过关宝箱开出的东西这时弹进奖励条
+    const openAt = at0('chestAt') + at0('chestShake');
+    tween(hero)
+      .delay(openAt - 0.12)
+      .to(0.06, { angle: 5 })
+      .to(0.06, { angle: -5 })
+      .call(() => {
         if (!live()) return;
+        fx.flash(c, Screen.W, Screen.H, 120);
+        fx.rayBurst(c, 0, heroY, Math.hypot(Screen.W, Screen.H), COLOR.yellow, 0.6, 150);
+        fx.sparkle(c, 0, heroY, 18, 260, COLOR.yellow, 44);
+        fx.ring(c, 0, heroY, 100, 520, COLOR.yellow);
+        fx.trauma(c, 0.35, 14);
+        buzz('heavy');
+        sfx('chest');
         extras.forEach((e, i) => {
           e.active = true;
-          fx.popIn(e, i * 0.08, 0.25, rowK);
+          fx.popIn(e, 0.2 + i * 0.08, 0.25, rowK);
         });
-      });
-    }
-    opacity(rays).opacity = 0;
+      })
+      .to(0.1, { angle: 0 })
+      .call(() => live() && sway(hero))
+      .start();
     rays.setScale(0.4, 0.4, 1);
     tween(opacity(rays)).delay(openAt).to(0.25, { opacity: 255 }).start();
     tween(rays).delay(openAt).to(0.35, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
-    fx.delay(c, openAt, () => {
-      if (!live()) return;
-      const p = left.position.clone();
-      tween(left)
-        .to(0.14, { position: new Vec3(p.x, p.y + 50, 0), scale: new Vec3(0.9, 1.12, 1) }, { easing: 'quadOut' })
-        .to(0.18, { position: p, scale: new Vec3(1.1, 0.9, 1) }, { easing: 'quadIn' })
-        .to(0.12, { scale: new Vec3(1, 1, 1) })
-        .call(() => fx.bob(left, 10, 1.8))
-        .start();
-    });
-    // 收成花篮：横幅砸下后 0.2 秒弹出，花一朵朵冒出来（每朵 0.05 秒、各响一声），之后左右轻晃
-    const basketAt = 0.24 + 0.2;
-    right.setScale(0.2, 0.2, 1);
-    opacity(right).opacity = 0;
-    for (const f of harvest.flowers) f.setScale(0, 0, 1);
-    tween(opacity(right)).delay(basketAt).to(0.1, { opacity: 255 }).start();
-    tween(right)
-      .delay(basketAt)
-      .to(0.2, { scale: new Vec3(1.14, 0.9, 1) }, { easing: 'quadOut' })
-      .to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
-      .call(() => live() && sway(right))
-      .start();
-    harvest.flowers.forEach((f, i) => {
-      tween(f)
-        .delay(basketAt + 0.2 + i * 0.05)
-        .call(() => live() && sfx('pop'))
-        .to(0.2, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
-        .start();
-    });
+    tween(rays).delay(openAt).call(() => tween(rays).repeatForever(tween(rays).by(6, { angle: 360 })).start()).start();
 
     // 5. 奖励条从下面滑上来；金币从星星那里撒下来飞进金币图标，数字滚动，滚完弹一下
     const pillY0 = rowY;

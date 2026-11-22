@@ -100,14 +100,14 @@
   ]
  },
  "board": {
-  "_comment": "场地布局和手感（game/board.ts）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，横梁厚、绳线粗、横梁到第一朵花的距离，拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
+  "_comment": "场地布局和手感（game/board.ts）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，竹竿粗、绳线粗（不用了，绳由 draw.ts 画）、竹竿到第一朵花的距离，拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
   "maxColW": 176,
   "maxFlower": 132,
-  "flowerOfCol": 0.82,
-  "cellOfFlower": 1.04,
-  "beamH": 28,
+  "flowerOfCol": 0.9,
+  "cellOfFlower": 1.1,
+  "beamH": 34,
   "lineW": 6,
-  "ropeTop": 18,
+  "ropeTop": 26,
   "liftScale": 1.08,
   "dragLift": 40,
   "pickLift": 24,
@@ -116,97 +116,70 @@
   "introStagger": 0.06
  },
  "flowers": {
-  "_comment": "花的样子（出图前的占位花，docs/01 第 3 节）：每种颜色一种花形（花瓣颜色、花心颜色、几瓣、花瓣大小、花瓣离中心多远、花心大小，都是花直径的比例）。hidden 是问号花；park 白盆、parkLine 白绳；beam 花架的藤条；basket 收花篮；vine 藤蔓、plaque 锁牌；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
+  "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；设计稿 docs/ux/design-v1.jpg）。kinds[颜色号]：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / point 尖瓣 / thin 细长瓣 / heart 瓣尖带缺口）——每种颜色的花形都不同，不只靠颜色认。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
   "kinds": [
    {
-    "petal": "#F2464E",
-    "center": "#FFD54A",
+    "petal": "#F0424F",
+    "center": "#FFD34D",
     "petals": 5,
-    "size": 0.46,
-    "reach": 0.27,
-    "core": 0.34
+    "shape": "round"
    },
    {
-    "petal": "#FF9A2E",
-    "center": "#7A3F10",
+    "petal": "#FF8F1F",
+    "center": "#7A3F12",
     "petals": 8,
-    "size": 0.34,
-    "reach": 0.31,
-    "core": 0.36
+    "shape": "point"
    },
    {
-    "petal": "#FFD43B",
-    "center": "#9A4E12",
-    "petals": 12,
-    "size": 0.26,
-    "reach": 0.34,
-    "core": 0.42
+    "petal": "#FFCF2E",
+    "center": "#8A4B14",
+    "petals": 13,
+    "shape": "thin"
    },
    {
-    "petal": "#43BF63",
-    "center": "#FFF3A0",
+    "petal": "#3FBF62",
+    "center": "#FFF1A0",
     "petals": 4,
-    "size": 0.52,
-    "reach": 0.24,
-    "core": 0.3
+    "shape": "heart"
    },
    {
-    "petal": "#45BDF5",
-    "center": "#FFFFFF",
+    "petal": "#37A6F2",
+    "center": "#FFF6D8",
     "petals": 6,
-    "size": 0.42,
-    "reach": 0.29,
-    "core": 0.3
+    "shape": "round"
    },
    {
-    "petal": "#3A5FDB",
-    "center": "#FFD54A",
+    "petal": "#FF6FB0",
+    "center": "#FFE27A",
     "petals": 5,
-    "size": 0.5,
-    "reach": 0.25,
-    "core": 0.26
+    "shape": "heart"
    },
    {
     "petal": "#A55BE0",
-    "center": "#FFE68A",
-    "petals": 7,
-    "size": 0.38,
-    "reach": 0.3,
-    "core": 0.32
+    "center": "#FFD34D",
+    "petals": 5,
+    "shape": "point"
    },
    {
-    "petal": "#FF6FB5",
-    "center": "#FFFFFF",
-    "petals": 4,
-    "size": 0.48,
-    "reach": 0.26,
-    "core": 0.24
+    "petal": "#3A5FDB",
+    "center": "#FFE08A",
+    "petals": 8,
+    "shape": "round"
    },
    {
     "petal": "#17B3A3",
-    "center": "#FFE08A",
+    "center": "#FFF6D8",
     "petals": 9,
-    "size": 0.3,
-    "reach": 0.33,
-    "core": 0.38
+    "shape": "thin"
    }
   ],
-  "hidden": {
-   "petal": "#B7BCC6",
-   "center": "#9097A3",
-   "petals": 6,
-   "size": 0.42,
-   "reach": 0.29,
-   "core": 0.46
-  },
-  "park": "#F5F1E8",
-  "parkLine": "#CFC6B4",
-  "beam": "#5FAE4E",
+  "park": "#F6F1E6",
+  "parkLine": "#C2B7A0",
+  "beam": "#A9CC55",
   "vine": "#3E9A4A",
-  "plaque": "#C8925A",
-  "glowOk": "#B8FF9E",
-  "glowFrom": "#E5E7EB",
-  "basket": "#D9A45B",
+  "glowOk": "#8BE879",
+  "glowFrom": "#8FA3B8",
+  "basket": "#DDA55C",
   "hint": "#FFE45C"
  }
 }

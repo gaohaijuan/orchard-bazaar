@@ -284,14 +284,12 @@ export interface LevelsConfig {
   pace: { tapSec: number; doneSec: number; normal: number; hard: number; boss: number };
 }
 
-/** 一种花的画法（花瓣数、各部分占花直径的比例） */
+/** 一种花的画法：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / point 尖瓣 / thin 细长瓣 / heart 瓣尖带缺口） */
 export interface FlowerKind {
   petal: string;
   center: string;
   petals: number;
-  size: number;
-  reach: number;
-  core: number;
+  shape: string;
 }
 
 /** 界面数值（动画时长、提示、教学），assets/resources/config/game_ui.json */
@@ -336,19 +334,17 @@ export interface GameUiConfig {
     collectStep: number;
     introStagger: number;
   };
-  /** 花的样子（出图前的占位花）：kinds[颜色号] 是这种颜色的花形 */
+  /** 花和场地的样子（出图前的程序画，game/draw.ts）：kinds[颜色号] 是这种颜色的花形，其余是各处的颜色 */
   flowers: {
     kinds: FlowerKind[];
-    hidden: FlowerKind;
     park: string;
     parkLine: string;
     beam: string;
     basket: string;
-    hint: string;
     vine: string;
-    plaque: string;
     glowOk: string;
     glowFrom: string;
+    hint: string;
   };
   /** 技能、数量角标最多显示到几 */
   badgeCap: number;

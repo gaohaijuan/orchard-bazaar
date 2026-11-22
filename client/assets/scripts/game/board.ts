@@ -7,8 +7,8 @@ import * as Rules from '../core/flower/rules';
 import type { GameEvent, GameState } from '../core/flower/rules';
 import { Move, PARK, Rope } from '../core/flower/types';
 import * as fx from '../ui/fx';
-import { at, box, hex, img, opacity, slice, TAP_SLOP, tint } from '../ui/kit';
-import { darken, drawBouquet, drawFlower, drawOutline, drawPot, drawSpot, drawTrellis, lighten } from './draw';
+import { at, box, hex, img, opacity, slice, TAP_SLOP } from '../ui/kit';
+import { drawBeam, drawBouquet, drawCloche, drawFlower, drawOutline, drawPot, drawRope, drawSpot, drawTag, lighten } from './draw';
 
 type BoardCfg = GameUiConfig['board'];
 type FlowerCfg = GameUiConfig['flowers'];
@@ -54,12 +54,6 @@ export interface BoardHooks {
 function setColor(n: Node, c: Color): void {
   const sp = n.getComponent(Sprite) ?? n.getChildByName('skin')?.getComponent(Sprite);
   if (sp) sp.color = c;
-}
-
-function dot(parent: Node, s: number, c: Color, name: string): Node {
-  const n = img(parent, 'kit/circle_white', s, s, name);
-  (n.getComponent(Sprite) as Sprite).color = c;
-  return n;
 }
 
 export class Board {
@@ -127,6 +121,11 @@ export class Board {
     return this.now < this.busyUntil;
   }
 
+  /** 玩家手里正拿着一段花（拖着，或点选后悬着） */
+  get holding(): boolean {
+    return this.grab !== null;
+  }
+
   // ---------------------------------------------------------------- 布局
 
   private measure(s: GameState): void {
@@ -135,8 +134,8 @@ export class Board {
     const maxCap = Math.max(1, Rules.maxCap(s));
     this.colW = Math.min(c.maxColW, (this.w - 16) / n);
     this.flower = Math.min(c.maxFlower, this.colW * c.flowerOfCol);
-    this.potW = Math.min(this.colW * 0.86, this.flower * 1.15);
-    this.potH = this.potW * 0.7;
+    this.potW = this.colW * 0.88;
+    this.potH = this.potW * 0.94;
     const room = this.h - this.potH - c.beamH - c.ropeTop - 24;
     this.cellH = Math.min(this.flower * c.cellOfFlower, room / maxCap);
     this.flower = Math.min(this.flower, this.cellH / c.cellOfFlower);
@@ -156,7 +155,7 @@ export class Board {
   }
 
   potY(): number {
-    return this.beamY + this.cfg.beamH / 2 + this.potH / 2 - 4;
+    return this.beamY + this.cfg.beamH / 2 + this.potH / 2 - 6;
   }
 
   private colorOf(c: number): Color {
@@ -188,11 +187,14 @@ export class Board {
     this.layer.destroyAllChildren();
     this.measure(s);
     const n = s.ropes.length;
-    const xs: number[] = [];
-    for (let i = 0; i <= n; i++) xs.push((i - n / 2) * this.colW);
-    const beam = drawTrellis(this.layer, this.colW * n + 20, this.cfg.beamH, hex(this.fc.beam), xs);
-    at(beam, 0, this.beamY);
     this.views = s.ropes.map((r, i) => (r ? this.buildRope(i, r) : null));
+    // 竹竿压在绳头上面：竹节在绳和绳之间，每根绳挂的地方缠一圈麻绳（退场的绳位不缠）
+    const nodes: number[] = [];
+    for (let i = 0; i <= n; i++) nodes.push((i - n / 2) * this.colW);
+    const xs: number[] = [];
+    s.ropes.forEach((r, i) => r && xs.push(this.ropeX(i)));
+    const beam = drawBeam(this.layer, this.colW * n + 44, this.cfg.beamH, this.fc, xs, nodes);
+    at(beam, 0, this.beamY);
     return beam;
   }
 
@@ -203,11 +205,8 @@ export class Board {
     const glow = slice(root, 'kit/round_white', this.colW - 8, len + 14, 'glow');
     at(glow, 0, this.beamY - this.cfg.beamH / 2 - len / 2 - 4);
     opacity(glow).opacity = 0;
-    const col = this.colorOf(r.pot);
-    const line = tint(root, this.cfg.lineW, len, r.pot === PARK ? hex(this.fc.parkLine) : lighten(col, 0.25), 'line');
-    at(line, 0, this.beamY - this.cfg.beamH / 2 - len / 2);
-    const knot = dot(line, this.cfg.lineW * 2.4, r.pot === PARK ? hex(this.fc.parkLine) : lighten(col, 0.25), 'knot');
-    at(knot, 0, -len / 2);
+    const line = drawRope(root, len + this.cfg.beamH / 2 + 14, r.pot, this.fc);
+    at(line, 0, this.beamY);
     const pot = this.buildPot(root, r.pot);
     at(pot, 0, this.potY());
     const flowers = r.f.map((c, k) => this.buildFlower(root, r.hid[k] ? -1 : c, k));
@@ -216,11 +215,9 @@ export class Board {
     return { root, glow, pot, line, flowers, lock };
   }
 
+  /** 圆肚花盆，肚子上的小白牌画着要收的花（不靠颜色也认得出是哪种）；白盆是暂存绳 */
   private buildPot(parent: Node, c: number): Node {
-    const pot = drawPot(parent, this.potW, this.potH, this.colorOf(c), c === PARK);
-    // 盆上画一朵小花：不靠颜色也认得出是哪种
-    if (c !== PARK) at(drawFlower(pot, c, this.potH * 0.5, this.fc, 'mark'), 0, -this.potH * 0.16);
-    return pot;
+    return drawPot(parent, this.potW, c === PARK ? -1 : c, this.fc);
   }
 
   private buildFlower(parent: Node, c: number, k: number): Node {
@@ -229,20 +226,13 @@ export class Board {
     return n;
   }
 
-  /** 藤蔓锁：整列压一层绿，中间一块圆牌画要收的那种花 */
+  /** 锁住的绳（docs/01 的「藤蔓锁」，画成玻璃罩）：罩住整根绳，腰上一张纸签画着「收一盆这种花就打开」 */
   private buildLock(parent: Node, r: Rope, len: number): Node {
-    const lock = box('lock', parent, this.colW, len);
-    at(lock, 0, this.beamY - this.cfg.beamH / 2 - len / 2);
-    const vine = tint(lock, this.colW * 0.7, len, hex(this.fc.vine), 'vine');
-    opacity(vine).opacity = 200;
-    const leaves = Math.max(3, Math.round(len / 46));
-    for (let i = 0; i < leaves; i++) {
-      const lf = dot(lock, this.colW * 0.34, darken(hex(this.fc.vine), i % 2 ? 0.1 : -0.1), `leaf${i}`);
-      at(lf, (i % 2 ? 1 : -1) * this.colW * 0.24, len / 2 - 20 - (i * (len - 40)) / Math.max(1, leaves - 1));
-    }
-    const plaque = dot(lock, this.flower * 0.9, hex(this.fc.plaque), 'plaque');
-    dot(plaque, this.flower * 0.76, lighten(hex(this.fc.plaque), 0.35), 'face');
-    drawFlower(plaque, r.lock, this.flower * 0.56, this.fc, 'need');
+    const lock = drawCloche(parent, this.colW - 12, len + 6, 'lock');
+    const cy = this.beamY - this.cfg.beamH / 2 - len / 2 - 8;
+    at(lock, 0, cy);
+    const tag = drawTag(lock, this.flower * 0.98, r.lock, this.fc);
+    at(tag, this.colW * 0.04, this.cellY(Math.min(r.f.length, r.cap - 1)) - cy);
     return lock;
   }
 
@@ -609,7 +599,7 @@ export class Board {
         const x = this.ropeX(e.rope);
         fx.delay(this.node, free, () => {
           this.hooks.sound('unlock');
-          for (let k = 0; k < 3; k++) fx.sparkle(this.lift, x, this.cellY(k * 2), 10, 130, lighten(hex(this.fc.vine), 0.2), 30);
+          for (let k = 0; k < 3; k++) fx.sparkle(this.lift, x, this.cellY(k * 2), 10, 130, hex('#D4F0FA'), 30);
         });
       }
     }
