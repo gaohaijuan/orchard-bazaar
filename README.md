@@ -22,6 +22,8 @@ Cocos Creator 3.8.8 + TypeScript，一个仓库出微信小游戏、iOS、Androi
 ### 参考资料（只用来弄清规则和难度量级，不照搬）
 
 - [同品类游戏的截图、录像与玩法整理](docs/reference/sort-streak.md)
+- [原版主页、升级解锁与奖励](docs/sort-streak-progression.md)
+- [原版求解器与逐局搜索结果](docs/sort-streak-solver.md)
 - [玩法与代码模块研究](docs/sort-streak-code-study.md)
 - [关卡加载与难度](docs/sort-streak-level-analysis.md)
 - [主线 125 关难度速查](docs/reference-mainline-profiles.md)、[主线逐关指标](docs/reference-level-catalog.csv)、[其他题库指标](docs/reference-side-catalog.csv)
