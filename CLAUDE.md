@@ -5,6 +5,7 @@
 > - 游戏名：星环充能站 / Star Ring Charge Station（各语言的名字在 `game.json` 的 `name`）
 > - 代号：`starringcharge`（`game.json` 的 `codeName`）
 > - 一句话玩法：把挂在绳上的花按颜色挪到对应的盆下面，一根绳挂满自己颜色的花就收成一盆，收够目标盆数过关（规则见 `docs/01` 第 1–3 节）
+> - 画面主题：纽扣小铺（2026-11-22 用户选定，替换星环充能站主题；只换画面，规则、关卡和难度数据不变；第一原则是干净好认；总需求 `art/briefs/button-shop-theme.md`）。「纽扣小铺 / Button Shop」是工作名，用户确认前 `game.json` 的名字和包名不改
 > - 参考资料：同品类游戏的玩法和关卡统计在 `docs/reference/`、`docs/sort-streak-*.md`、`docs/reference-*.csv|md`，**只用来弄清规则和难度量级**；那里的截图和录像不得当出图参考、不得放进游戏（硬性约束 1）
 > - 规则原型：`reference/godot/`（Godot 版的规则核心和 8 道原创题，只作对照，不参与构建）
 
