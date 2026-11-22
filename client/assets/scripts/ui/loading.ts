@@ -77,9 +77,9 @@ export class LoadingView {
   constructor(canvas: Node) {
     const root = node('loading', canvas, Screen.W, Screen.H);
     this.root = root;
-    // 底色先用蓝色，背景图读到再铺上
+    // 用启动背景的深靛色过渡，等贴图读到再铺上。
     const g0 = node('fill', root).addComponent(Graphics);
-    g0.fillColor = new Color(40, 150, 210, 255);
+    g0.fillColor = new Color(10, 15, 36, 255);
     g0.rect(-Screen.W / 2, -Screen.H / 2, Screen.W, Screen.H);
     g0.fill();
 

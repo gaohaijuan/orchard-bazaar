@@ -12,6 +12,7 @@ import * as Wheel from '../core/meta/wheel';
 import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
 import { today } from '../services/clock';
+import { drawCore } from '../game/board';
 import * as Flow from '../game/flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
@@ -121,17 +122,17 @@ export class HomePage extends Page {
     const zoneTop = Screen.headTop - TOP_H;
     const zoneBottom = btnY + START_H / 2;
     const k = Math.max(1, Math.min(1.3, (zoneTop - zoneBottom) / ZONE_H));
-    // 展示区：位置和大小在 game_ui.json 的 homeDeco.hero（[卡 id, x, y, 尺寸]），摆在两列入口之间
+    // 展示区：homeDeco.hero 用局内核心颜色 ID、位置和尺寸配置光球。
     const ks = Math.min(1.12, k);
     const midY = (zoneTop + zoneBottom) / 2;
-    for (const [id, x, y, s] of App.config.ui.homeDeco.hero) {
+    for (const [color, x, y, s] of App.config.ui.homeDeco.hero) {
       // 主角在里面轻轻动；球膜（kit/orb + 一层慢慢转的流光）盖在上面，像果冻一样软软地鼓、扁
       const d = s * ks;
       const D = d * ORB_K;
-      const b = box(`orb_${id}`, root, D, D);
+      const b = box(`orb_${color}`, root, D, D);
       at(b, x, midY + y * k);
       const drift = box('drift', b);
-      const f = img(drift, `card/${id}`, d, d, 'hero');
+      const f = drawCore(drift, color, d, App.config.ui.flowers, 'hero');
       const dir = x > 0 ? -1 : 1;
       f.setScale(dir, 1, 1);
       const shell = box('shell', b, D, D);

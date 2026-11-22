@@ -58,7 +58,7 @@ tools/  store/  art/                # 工具、上架文案、出图需求
 
 ## 还是占位的
 
-卡面、背景、logo、应用图标是底座的占位图；包名是 `com.example.starringcharge`；广告位是 Google 官方测试 ID。按 `docs/00` 第 1、5、8 步换。
+收藏册卡面沿用底座占位图。包名为 `com.example.starringcharge`，广告位为 Google 官方测试 ID。按 `docs/00` 第 1、5、8 步替换。
 
 ## 许可
 

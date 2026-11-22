@@ -145,12 +145,10 @@ export class Boot extends Component {
     });
   }
 
-  /** 首页出来之前读好的卡面：主页中间展示的、头像（其余卡面在首页出来后后台读） */
+  /** 首页出来之前只读头像，其余卡面在首页出来后后台读。 */
   private startupCards(): string[] {
-    const { config, save } = App;
-    const ids = config.ui.homeDeco.hero.map(([id]) => id);
-    if (save.data.avatar) ids.push(save.data.avatar);
-    return ids.map((id) => `card/${id}`);
+    const avatar = App.save.data.avatar;
+    return avatar ? [`card/${avatar}`] : [];
   }
 
   private async boot(canvas: Node): Promise<void> {

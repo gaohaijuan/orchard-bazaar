@@ -349,5 +349,5 @@ export interface GameUiConfig {
   /** 技能、数量角标最多显示到几 */
   badgeCap: number;
   /** 主页中间的展示：[收藏卡 id, x, y, 尺寸]（换成自己的吉祥物、主角） */
-  homeDeco: { hero: [string, number, number, number][] };
+  homeDeco: { hero: [color: number, x: number, y: number, size: number][] };
 }

@@ -11,6 +11,7 @@ import { at, box, Btn, button, COLOR, fit, img, lazyImg, onTap, opacity, plate, 
 import { cardItem, prizeCell, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page } from '../ui/shell';
+import { drawCore } from './board';
 import * as Flow from './flow';
 import { kindTag, levelKind } from './levelKind';
 
@@ -84,10 +85,11 @@ export class ResultPage extends Page {
       at(st, starPos[i][0], starPos[i][1]);
       stars.push(st);
     }
-    // 两张开心的角色（吉祥物，换成自己游戏的）+ 宝箱
-    const left = img(c, 'card/c01', 210, 210, 'heroL');
+    // 宝箱两侧沿用棋盘上的能量核心。
+    const flowers = App.config.ui.flowers;
+    const left = drawCore(c, 1, 210, flowers, 'heroL');
     at(left, -240, chestY);
-    const right = img(c, 'card/c02', 190, 190, 'heroR');
+    const right = drawCore(c, 4, 190, flowers, 'heroR');
     at(right, 240, chestY + 20);
     right.setScale(-1, 1, 1);
     const rays = fx.rays(c, 420);
