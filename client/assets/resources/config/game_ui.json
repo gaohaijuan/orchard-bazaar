@@ -118,52 +118,52 @@
   "topGap": 84
  },
  "flowers": {
-  "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；规格 docs/ux/game.md）。kinds[颜色号]：花瓣颜色、花心颜色、是哪种花（玫瑰 rose、非洲菊 gerbera、向日葵 sunflower、四叶草 clover、勿忘我 forgetmenot、樱花 sakura、牵牛花 morningglory、桔梗 bellflower、多肉 succulent）——九种花同一套卡通画法、一样大。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
+  "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；规格 docs/ux/game.md）。kinds[颜色号]：花瓣颜色、花心颜色、是哪种花（梅花 plum、金盏花 marigold、向日葵 sunflower、四叶草 clover、勿忘我 forgetmenot、樱花 sakura、紫罗兰 violet、桔梗 bellflower、翠菊 aster）——九种花同一套卡通画法：一圈花瓣加一个花心，颜色鲜亮、浅边、一样大。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
   "kinds": [
    {
-    "petal": "#F0424F",
-    "center": "#FFD34D",
-    "shape": "rose"
+    "petal": "#FF4D5E",
+    "center": "#FFE066",
+    "shape": "plum"
    },
    {
-    "petal": "#FF8F1F",
-    "center": "#6B3A12",
-    "shape": "gerbera"
+    "petal": "#FFA01F",
+    "center": "#FFE680",
+    "shape": "marigold"
    },
    {
-    "petal": "#FFCF2E",
-    "center": "#8A4B14",
+    "petal": "#FFD93B",
+    "center": "#B9722E",
     "shape": "sunflower"
    },
    {
-    "petal": "#3FBF62",
-    "center": "#FFF1A0",
+    "petal": "#4FD46E",
+    "center": "#C9F7A8",
     "shape": "clover"
    },
    {
-    "petal": "#37A6F2",
-    "center": "#FFD34D",
+    "petal": "#45B8FF",
+    "center": "#FFFFFF",
     "shape": "forgetmenot"
    },
    {
-    "petal": "#FF8FC2",
-    "center": "#E0367F",
+    "petal": "#FF85BE",
+    "center": "#FFE066",
     "shape": "sakura"
    },
    {
-    "petal": "#A55BE0",
-    "center": "#FFD34D",
-    "shape": "morningglory"
+    "petal": "#B670FF",
+    "center": "#FFE066",
+    "shape": "violet"
    },
    {
-    "petal": "#3A5FDB",
-    "center": "#FFE08A",
+    "petal": "#5577FF",
+    "center": "#FFF3A8",
     "shape": "bellflower"
    },
    {
-    "petal": "#17B3A3",
-    "center": "#FFF6D8",
-    "shape": "succulent"
+    "petal": "#22D1C2",
+    "center": "#FFF3A8",
+    "shape": "aster"
    }
   ],
   "park": "#F6F1E6",

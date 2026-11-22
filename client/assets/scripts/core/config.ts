@@ -285,8 +285,8 @@ export interface LevelsConfig {
 }
 
 /**
- * 一种花的画法：花瓣颜色、花心颜色、是哪种花（rose 玫瑰 / gerbera 非洲菊 / sunflower 向日葵 / clover 四叶草 /
- * forgetmenot 勿忘我 / sakura 樱花 / morningglory 牵牛花 / bellflower 桔梗 / succulent 多肉；画法在 game/draw.ts）
+ * 一种花的画法：花瓣颜色、花心颜色、是哪种花（plum 梅花 / marigold 金盏花 / sunflower 向日葵 / clover 四叶草 /
+ * forgetmenot 勿忘我 / sakura 樱花 / violet 紫罗兰 / bellflower 桔梗 / aster 翠菊；画法在 game/draw.ts 的 SHAPES）
  */
 export interface FlowerKind {
   petal: string;
