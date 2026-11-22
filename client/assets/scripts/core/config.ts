@@ -284,13 +284,14 @@ export interface LevelsConfig {
   pace: { tapSec: number; doneSec: number; normal: number; hard: number; boss: number };
 }
 
-/** 一种花的画法：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / heart 瓣尖带缺口 / drop 水滴瓣）、花心占花半径的比例 */
+/**
+ * 一种花的画法：花瓣颜色、花心颜色、是哪种花（rose 玫瑰 / gerbera 非洲菊 / sunflower 向日葵 / clover 四叶草 /
+ * forgetmenot 勿忘我 / sakura 樱花 / morningglory 牵牛花 / bellflower 桔梗 / succulent 多肉；画法在 game/draw.ts）
+ */
 export interface FlowerKind {
   petal: string;
   center: string;
-  petals: number;
   shape: string;
-  core: number;
 }
 
 /** 界面数值（动画时长、提示、教学），assets/resources/config/game_ui.json */

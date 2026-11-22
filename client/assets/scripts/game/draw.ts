@@ -134,60 +134,161 @@ function pen(parent: Node | null, name: string, w = 0, h = 0): Graphics {
 
 // ---------------------------------------------------------------- 花
 
-/**
- * 一片花瓣（根在原点，尖朝上，长 r）。九种花是同一套画法：都是圆润的花瓣，只有三种瓣形——
- * round 圆瓣、heart 瓣尖带缺口、drop 水滴瓣；靠瓣形、瓣数、花心大小和颜色区分
- */
-function petal(p: Pen, shape: string, r: number, n: number): void {
-  if (shape === 'heart') {
-    const w = r * (n <= 4 ? 0.62 : n <= 5 ? 0.52 : 0.44);
-    p.M(0, 0)
-      .C(w * 1.25, -r * 0.18, w * 1.15, -r * 1.12, 0, -r * 0.78)
-      .C(-w * 1.15, -r * 1.12, -w * 1.25, -r * 0.18, 0, 0)
-      .Z();
-  } else if (shape === 'drop') {
-    const w = r * (n <= 5 ? 0.46 : 0.38);
-    p.M(0, 0).C(w, -r * 0.2, w * 1.35, -r * 0.96, 0, -r).C(-w * 1.35, -r * 0.96, -w, -r * 0.2, 0, 0).Z();
-  } else {
-    p.ellipse(0, -r * 0.56, r * (n <= 5 ? 0.5 : n <= 6 ? 0.42 : n <= 8 ? 0.34 : 0.28), r * 0.46);
+// 九种花是同一套卡通画法（docs/ux/game.md）：一圈深色勾边、平涂、里面一层浅色、左上一处白色高光，外径完全一样；
+// 每种是一眼认得出的花：玫瑰、非洲菊、向日葵、四叶草、勿忘我、樱花、牵牛花、桔梗、多肉。
+
+type PetalFn = (p: Pen, r: number) => void;
+
+/** 圆瓣（根在原点，尖朝上，长约 1.02 r）；w 是半宽占 r 的比例 */
+const roundPetal = (w: number): PetalFn => (p, r) => {
+  p.ellipse(0, -r * 0.56, r * w, r * 0.46);
+};
+/** 尖瓣（长 r） */
+const pointPetal = (w: number): PetalFn => (p, r) => {
+  p.M(0, 0).C(r * w, -r * 0.25, r * w, -r * 0.72, 0, -r).C(-r * w, -r * 0.72, -r * w, -r * 0.25, 0, 0).Z();
+};
+/** 瓣尖带缺口的瓣（长约 0.97 r） */
+const heartPetal = (w: number): PetalFn => (p, r) => {
+  p.M(0, 0)
+    .C(r * w * 1.25, -r * 0.18, r * w * 1.15, -r * 1.12, 0, -r * 0.78)
+    .C(-r * w * 1.15, -r * 1.12, -r * w * 1.25, -r * 0.18, 0, 0)
+    .Z();
+};
+
+/** 勾边比花瓣大多少 */
+const EDGE = 1.09;
+
+/** 一圈 n 片花瓣：先画深色勾边（edge），再平涂（fill）。rot 是整圈转多少度 */
+function ring(p: Pen, n: number, r: number, fn: PetalFn, fill: Color, edge: Color | null, rot = 0): void {
+  if (edge) {
+    for (let i = 0; i < n; i++) fn(p.sub(0, 0, EDGE, rot + (360 * i) / n), r);
+    p.fill(edge);
   }
+  for (let i = 0; i < n; i++) fn(p.sub(0, 0, 1, rot + (360 * i) / n), r);
+  p.fill(fill);
 }
 
-/** 各种瓣形画出来的外径不一样，这里换算成一样大：连同深色衬边，花的最外沿正好是直径 d */
-const PETAL_REACH: Record<string, number> = { round: 1.02, heart: 0.97, drop: 1.0 };
-const EDGE = 1.07;
+/** 花心：深色勾边的圆 */
+function core(p: Pen, r: number, fill: Color, edge: Color): void {
+  p.circle(0, 0, r + 2.2).fill(edge);
+  p.circle(0, 0, r).fill(fill);
+}
 
-/** 在画笔的原点画一朵直径 d 的花：深色衬边 → 花瓣 → 瓣尖一层浅色 → 高光 → 花心 */
+/**
+ * 在画笔的原点画一朵直径 d 的花。shape 决定是哪种花；所有花连勾边的最外沿都正好是 d
+ */
 function paintFlower(p: Pen, kind: FlowerKind, d: number): void {
-  const full = d / 2;
-  const r = full / ((PETAL_REACH[kind.shape] ?? 1.02) * EDGE);
-  const n = kind.petals;
+  const R = d / 2;
   const base = hex(kind.petal);
+  const edge = darken(base, 0.42);
+  const light = lighten(base, 0.3);
   const center = hex(kind.center);
-  for (let i = 0; i < n; i++) petal(p.sub(0, 0, EDGE, (360 * i) / n), kind.shape, r, n);
-  p.fill(darken(base, 0.3));
-  for (let i = 0; i < n; i++) petal(p.sub(0, 0, 1, (360 * i) / n), kind.shape, r, n);
-  p.fill(base);
-  for (let i = 0; i < n; i++) petal(p.sub(0, 0, 1, (360 * i) / n).sub(0, -r * 0.36, 0.6), kind.shape, r, n);
-  p.fill(alpha(lighten(base, 0.5), 150));
-  for (let i = 0; i < n; i++) p.sub(0, 0, 1, (360 * i) / n).sub(-r * 0.1, -r * 0.74, 1, -25).ellipse(0, 0, r * 0.1, r * 0.055);
-  p.fill(alpha(WHITE, 140));
-  const cr = full * kind.core;
-  if (cr <= 0) return;
-  p.circle(0, 0, cr * 1.13).fill(darken(center, 0.32));
-  p.circle(0, 0, cr).fill(center);
-  p.ellipse(-cr * 0.3, -cr * 0.35, cr * 0.32, cr * 0.2).fill(alpha(WHITE, 165));
+  const cEdge = darken(center, 0.4);
+  // 外圈花瓣的长度：圆瓣画出来到 1.02 r，带缺口的到 0.97 r，尖瓣到 r；再除掉勾边
+  const rRound = R / (1.02 * EDGE);
+  const rHeart = R / (0.97 * EDGE);
+  const rPoint = R / EDGE;
+  switch (kind.shape) {
+    case 'rose': {
+      // 玫瑰：外面五片大圆瓣，里面一圈小瓣，中心一个卷起来的花心
+      ring(p, 5, rRound, roundPetal(0.56), base, edge);
+      ring(p, 5, rRound * 0.7, roundPetal(0.56), light, edge, 36);
+      core(p, R * 0.3, base, edge);
+      p.M(-R * 0.16, R * 0.04).C(-R * 0.18, -R * 0.2, R * 0.2, -R * 0.2, R * 0.16, R * 0.02).C(R * 0.12, R * 0.16, -R * 0.06, R * 0.14, -R * 0.04, 0);
+      p.stroke(edge, Math.max(1.5, R * 0.07));
+      break;
+    }
+    case 'gerbera': {
+      // 非洲菊：两层细长的瓣，深色的大花心
+      ring(p, 12, rRound, roundPetal(0.2), base, edge, 15);
+      ring(p, 12, rRound * 0.94, roundPetal(0.2), light, edge);
+      core(p, R * 0.34, center, cEdge);
+      p.circle(0, 0, R * 0.17).fill(lighten(center, 0.25));
+      break;
+    }
+    case 'sunflower': {
+      // 向日葵：两层尖瓣，褐色的大花盘上几粒籽
+      ring(p, 10, rPoint, pointPetal(0.3), darken(base, 0.12), edge, 18);
+      ring(p, 10, rPoint * 0.96, pointPetal(0.3), base, edge);
+      core(p, R * 0.46, center, cEdge);
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI * 2 * i) / 6;
+        p.circle(Math.cos(a) * R * 0.24, Math.sin(a) * R * 0.24, R * 0.06);
+      }
+      p.circle(0, 0, R * 0.07).fill(darken(center, 0.3));
+      break;
+    }
+    case 'clover': {
+      // 四叶草：四片心形叶子，每片一道叶脉
+      ring(p, 4, rHeart, heartPetal(0.64), base, edge, 45);
+      for (let i = 0; i < 4; i++) p.sub(0, 0, 1, 45 + 90 * i).M(0, -R * 0.14).L(0, -R * 0.56);
+      p.stroke(light, Math.max(1.5, R * 0.07));
+      core(p, R * 0.12, light, edge);
+      break;
+    }
+    case 'forgetmenot': {
+      // 勿忘我：五片圆瓣，白色的星形花心里一点黄
+      ring(p, 5, rRound, roundPetal(0.52), base, edge);
+      ring(p, 5, R * 0.42, pointPetal(0.4), WHITE, null, 36);
+      core(p, R * 0.17, center, cEdge);
+      break;
+    }
+    case 'sakura': {
+      // 樱花：五片带缺口的瓣，瓣根颜色深，几根花蕊
+      ring(p, 5, rHeart, heartPetal(0.54), base, edge);
+      ring(p, 5, rHeart * 0.5, pointPetal(0.34), darken(base, 0.16), null);
+      for (let i = 0; i < 5; i++) {
+        const q = p.sub(0, 0, 1, 36 + 72 * i);
+        q.M(0, 0).L(0, -R * 0.26);
+      }
+      p.stroke(center, Math.max(1.2, R * 0.05));
+      for (let i = 0; i < 5; i++) p.sub(0, 0, 1, 36 + 72 * i).circle(0, -R * 0.28, R * 0.06);
+      p.fill(center);
+      p.circle(0, 0, R * 0.09).fill(center);
+      break;
+    }
+    case 'morningglory': {
+      // 牵牛花：一整片圆圆的喇叭口，中间一颗白色的星，花喉一点黄
+      ring(p, 5, rRound, roundPetal(0.74), base, edge);
+      p.circle(0, 0, R * 0.66).fill(base);
+      ring(p, 5, R * 0.74, pointPetal(0.2), lighten(base, 0.72), null, 36);
+      core(p, R * 0.14, center, cEdge);
+      break;
+    }
+    case 'bellflower': {
+      // 桔梗：五片宽尖瓣的星形，每片一道浅色的中脉
+      ring(p, 5, rPoint, pointPetal(0.52), base, edge);
+      for (let i = 0; i < 5; i++) p.sub(0, 0, 1, 72 * i).M(0, -R * 0.16).L(0, -R * 0.62);
+      p.stroke(light, Math.max(1.5, R * 0.07));
+      core(p, R * 0.13, center, cEdge);
+      break;
+    }
+    case 'succulent': {
+      // 多肉：三圈尖尖的叶片，越往里越浅
+      ring(p, 8, rPoint, pointPetal(0.34), base, edge);
+      ring(p, 6, rPoint * 0.68, pointPetal(0.4), lighten(base, 0.2), edge, 30);
+      ring(p, 4, rPoint * 0.4, pointPetal(0.46), lighten(base, 0.42), edge, 45);
+      break;
+    }
+    default: {
+      // 问号花等：五片圆瓣，不画花心
+      ring(p, 5, rRound, roundPetal(0.54), base, edge);
+      if (kind.shape !== 'plain') core(p, R * 0.22, center, cEdge);
+    }
+  }
+  // 统一的一处高光：左上
+  p.sub(-R * 0.36, -R * 0.46, 1, -35).ellipse(0, 0, R * 0.13, R * 0.07).fill(alpha(WHITE, 170));
 }
 
 /** 问号花：和别的花一样大的一朵灰花，没有花心（「?」由调用方叠字） */
-const HIDDEN: FlowerKind = { petal: '#9CA3AF', center: '#9CA3AF', petals: 5, shape: 'round', core: 0 };
+const HIDDEN: FlowerKind = { petal: '#A3AAB6', center: '#A3AAB6', shape: 'plain' };
 
 function kindOf(fc: FlowerCfg, color: number): FlowerKind {
   return fc.kinds[color % fc.kinds.length];
 }
 
 /**
- * 一朵花：九种颜色同一套画法、一样大，靠瓣形、瓣数、花心和颜色区分（docs/01 第 3 节）。
+ * 一朵花：九种颜色各是一种认得出的花，同一套卡通画法、一样大（docs/01 第 3 节）。
  * color < 0 = 问号花（灰色的花上一个「?」）
  */
 export function drawFlower(parent: Node | null, color: number, s: number, fc: FlowerCfg, name = 'flower'): Node {

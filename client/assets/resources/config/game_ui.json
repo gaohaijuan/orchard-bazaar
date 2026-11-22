@@ -101,8 +101,8 @@
  },
  "board": {
   "_comment": "场地布局和手感（game/board.ts；比例见 docs/ux/game.md）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，竹竿粗、lineW（不用了，绳由 draw.ts 画）、竹竿到第一朵花的距离，绳尾比最后一格长出几格（tailOfCell），场地和收成花廊之间最多留多少（topGap），拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
-  "maxColW": 144,
-  "maxFlower": 118,
+  "maxColW": 106,
+  "maxFlower": 90,
   "flowerOfCol": 0.84,
   "cellOfFlower": 1.24,
   "beamH": 34,
@@ -118,70 +118,52 @@
   "topGap": 84
  },
  "flowers": {
-  "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；设计稿 docs/ux/design-v1.jpg）。kinds[颜色号]：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / heart 瓣尖带缺口 / drop 水滴瓣）、花心占花半径的比例——九种花同一套画法、一样大，靠瓣形、瓣数、花心和颜色区分。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
+  "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；规格 docs/ux/game.md）。kinds[颜色号]：花瓣颜色、花心颜色、是哪种花（玫瑰 rose、非洲菊 gerbera、向日葵 sunflower、四叶草 clover、勿忘我 forgetmenot、樱花 sakura、牵牛花 morningglory、桔梗 bellflower、多肉 succulent）——九种花同一套卡通画法、一样大。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
   "kinds": [
    {
     "petal": "#F0424F",
     "center": "#FFD34D",
-    "petals": 5,
-    "shape": "round",
-    "core": 0.26
+    "shape": "rose"
    },
    {
     "petal": "#FF8F1F",
-    "center": "#7A3F12",
-    "petals": 8,
-    "shape": "round",
-    "core": 0.32
+    "center": "#6B3A12",
+    "shape": "gerbera"
    },
    {
     "petal": "#FFCF2E",
     "center": "#8A4B14",
-    "petals": 6,
-    "shape": "drop",
-    "core": 0.38
+    "shape": "sunflower"
    },
    {
     "petal": "#3FBF62",
     "center": "#FFF1A0",
-    "petals": 4,
-    "shape": "heart",
-    "core": 0.26
+    "shape": "clover"
    },
    {
     "petal": "#37A6F2",
-    "center": "#FFF6D8",
-    "petals": 6,
-    "shape": "round",
-    "core": 0.26
+    "center": "#FFD34D",
+    "shape": "forgetmenot"
    },
    {
-    "petal": "#FF6FB0",
-    "center": "#FFE27A",
-    "petals": 5,
-    "shape": "heart",
-    "core": 0.24
+    "petal": "#FF8FC2",
+    "center": "#E0367F",
+    "shape": "sakura"
    },
    {
     "petal": "#A55BE0",
     "center": "#FFD34D",
-    "petals": 5,
-    "shape": "drop",
-    "core": 0.24
+    "shape": "morningglory"
    },
    {
     "petal": "#3A5FDB",
     "center": "#FFE08A",
-    "petals": 6,
-    "shape": "heart",
-    "core": 0.24
+    "shape": "bellflower"
    },
    {
     "petal": "#17B3A3",
     "center": "#FFF6D8",
-    "petals": 9,
-    "shape": "round",
-    "core": 0.3
+    "shape": "succulent"
    }
   ],
   "park": "#F6F1E6",
