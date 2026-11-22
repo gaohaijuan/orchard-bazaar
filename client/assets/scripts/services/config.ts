@@ -1,7 +1,8 @@
 // 配置表：assets/resources/config 下的 JSON（数值只在这里，CLAUDE.md 硬性约束 5）。启动时读一次。
 import { JsonAsset, resources } from 'cc';
 import type { AdsConfig, CardDef, EconomyConfig, GameUiConfig, LevelsConfig } from '../core/config';
-import { DemoLevel, generate, kindOf } from '../core/demo/level';
+import { kindOf } from '../core/flower/level';
+import type { FlowerLevel } from '../core/flower/types';
 import { lab } from '../devtools/levelLab';
 
 function describe(v: unknown): string {
@@ -57,12 +58,16 @@ export class Config {
   }
 
   /**
-   * 读一关。示例玩法按参数现场生成；换成读关卡文件的玩法时在这里 loadJson('config/levels/level_XXXX')。
-   * ease：连输后降的档；开发版难度调试页挑了档（devtools/levelLab.ts）就用挑的那一档
+   * 读一关的题面（config/levels/level_XXXX.json，./run.sh level-gen 生成）。
+   * 降档不改题面：开局多给白绳（GamePage.start），参考解照样能过
    */
-  async loadLevel(fileId: number, ease: number, trayDelta = 0): Promise<DemoLevel> {
+  async loadLevel(fileId: number): Promise<FlowerLevel> {
+    return loadJson<FlowerLevel>(`config/levels/level_${String(fileId).padStart(4, '0')}`);
+  }
+
+  /** 连输降的档：开发版难度调试页挑了档（devtools/levelLab.ts）就用挑的那一档 */
+  easeFor(fileId: number, ease: number): number {
     const custom = lab.override(fileId);
-    const e = custom && typeof custom.ease === 'number' ? custom.ease : ease;
-    return generate(this.levels, fileId, e, trayDelta);
+    return custom && typeof custom.ease === 'number' ? custom.ease : ease;
   }
 }

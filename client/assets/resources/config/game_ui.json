@@ -38,11 +38,11 @@
   "skillNudgeFree": 2,
   "rescueSkills": [
    "undo",
-   "shuffle"
+   "rope"
   ],
   "nudgeHand": [
    "undo",
-   "shuffle"
+   "rope"
   ]
  },
  "hint": {
@@ -51,7 +51,9 @@
   "seconds": 8.0
  },
  "tips": {
-  "1": "TIP_RULE"
+  "1": "TIP_RULE",
+  "6": "TIP_HIDDEN",
+  "12": "TIP_LOCK"
  },
  "tutorial": {
   "delay": 0.4
@@ -93,5 +95,113 @@
     120
    ]
   ]
+ },
+ "board": {
+  "_comment": "场地布局和手感（game/board.ts）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，横梁厚、绳线粗、横梁到第一朵花的距离，拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
+  "maxColW": 128,
+  "maxFlower": 96,
+  "flowerOfCol": 0.82,
+  "cellOfFlower": 1.04,
+  "beamH": 22,
+  "lineW": 6,
+  "ropeTop": 18,
+  "liftScale": 1.08,
+  "dragLift": 40,
+  "pickLift": 24,
+  "flySec": 0.16,
+  "collectStep": 0.05,
+  "introStagger": 0.06
+ },
+ "flowers": {
+  "_comment": "花的样子（出图前的占位花，docs/01 第 3 节）：每种颜色一种花形（花瓣颜色、花心颜色、几瓣、花瓣大小、花瓣离中心多远、花心大小，都是花直径的比例）。hidden 是问号花；park 白盆、parkLine 白绳；beam 横梁；vine 藤蔓、plaque 锁牌；glowOk 能放的绳、glowFrom 出发的绳",
+  "kinds": [
+   {
+    "petal": "#F2464E",
+    "center": "#FFD54A",
+    "petals": 5,
+    "size": 0.46,
+    "reach": 0.27,
+    "core": 0.34
+   },
+   {
+    "petal": "#FF9A2E",
+    "center": "#7A3F10",
+    "petals": 8,
+    "size": 0.34,
+    "reach": 0.31,
+    "core": 0.36
+   },
+   {
+    "petal": "#FFD43B",
+    "center": "#9A4E12",
+    "petals": 12,
+    "size": 0.26,
+    "reach": 0.34,
+    "core": 0.42
+   },
+   {
+    "petal": "#43BF63",
+    "center": "#FFF3A0",
+    "petals": 4,
+    "size": 0.52,
+    "reach": 0.24,
+    "core": 0.3
+   },
+   {
+    "petal": "#45BDF5",
+    "center": "#FFFFFF",
+    "petals": 6,
+    "size": 0.42,
+    "reach": 0.29,
+    "core": 0.3
+   },
+   {
+    "petal": "#3A5FDB",
+    "center": "#FFD54A",
+    "petals": 5,
+    "size": 0.5,
+    "reach": 0.25,
+    "core": 0.26
+   },
+   {
+    "petal": "#A55BE0",
+    "center": "#FFE68A",
+    "petals": 7,
+    "size": 0.38,
+    "reach": 0.3,
+    "core": 0.32
+   },
+   {
+    "petal": "#FF6FB5",
+    "center": "#FFFFFF",
+    "petals": 4,
+    "size": 0.48,
+    "reach": 0.26,
+    "core": 0.24
+   },
+   {
+    "petal": "#17B3A3",
+    "center": "#FFE08A",
+    "petals": 9,
+    "size": 0.3,
+    "reach": 0.33,
+    "core": 0.38
+   }
+  ],
+  "hidden": {
+   "petal": "#B7BCC6",
+   "center": "#9097A3",
+   "petals": 6,
+   "size": 0.42,
+   "reach": 0.29,
+   "core": 0.46
+  },
+  "park": "#F5F1E8",
+  "parkLine": "#CFC6B4",
+  "beam": "#A8774E",
+  "vine": "#3E9A4A",
+  "plaque": "#C8925A",
+  "glowOk": "#7CF08A",
+  "glowFrom": "#E5E7EB"
  }
 }

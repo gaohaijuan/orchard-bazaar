@@ -1,7 +1,7 @@
 // 配置表的类型。数值只在 assets/resources/config/*.json 里，代码不写死（CLAUDE.md 硬性约束 5）。
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legend';
-/** 技能 id：示例玩法有 undo、hint、shuffle；换玩法时按自己的技能改（economy.json 的 skills.order） */
+/** 技能 id：undo 撤销、hint 提示、rope 加绳（economy.json 的 skills.order，docs/01 1.7） */
 export type SkillId = string;
 
 /** 一张收藏卡（config/cards.json）：图在 resources/card/<id>.png，名字文案 CARD_<id> */
@@ -212,48 +212,91 @@ export interface AdsConfig {
 }
 
 /**
- * 关卡参数表（assets/resources/config/levels.json）。示例玩法（core/demo）按它现场生成关卡，不用关卡文件；
- * 换成自己的玩法时把这里换成自己的参数（或者改成读 config/levels/level_XXXX.json，见 docs/02）
+ * 关卡参数表（assets/resources/config/levels.json，docs/01 第 2 节）。tools/level/gen.ts 按它离线出题，
+ * 写成 config/levels/level_XXXX.json；游戏只读题面文件
  */
+export interface LevelParams {
+  id: number;
+  /** 开局几根绳（含 1 根白绳） */
+  ropes: number;
+  /** 每根绳的容量 */
+  cap: number;
+  /** 一共几种颜色 */
+  colors: number;
+  /** 过关要收几盆 */
+  target: number;
+  /** 开局一共空几格（有换绳的关才起作用：没有换绳时花数 = 盆数 × 容量，空位是定的） */
+  free: number;
+  /** 开局几朵问号花 */
+  hidden: number;
+  /** 开局几根藤蔓锁 */
+  locks: number;
+  /** 开局的白绳是空的 */
+  emptyPark: boolean;
+}
+
+/** 第 from 关起的一段：[起, 止] 在段内线性变化 */
 export interface LevelSegment {
-  /** 从第几关起用这一段 */
   from: number;
-  /** 几种图案 [起, 止]（这一段内从起线性涨到止） */
-  kinds: [number, number];
-  /** 每种几组三个 */
-  sets: [number, number];
-  /** 叠几层 */
-  layers: number;
+  ropes: [number, number];
+  cap: [number, number];
+  colors: [number, number];
+  target: [number, number];
+  free: [number, number];
+  hidden: [number, number];
+  locks: [number, number];
+  emptyPark: boolean;
+}
+
+/** 难关、超难关在同段参数上加减多少 */
+export interface KindMod {
+  free: number;
+  colors: number;
+  target: number;
 }
 
 export interface LevelsConfig {
-  /** 关卡总数：超过后在后一半里循环（Meta.levelFile） */
+  /** 关卡总数（有题面文件的关）：超过后在后一半里循环（Meta.levelFile） */
   total: number;
   /** 每几关一个难关、每几关一个超难关（0 = 没有） */
   hardEvery: number;
   bossEvery: number;
-  /** 暂存槽几格 */
-  tray: number;
+  /** 逐关写死的参数（教学和出新东西的关） */
+  fixed: LevelParams[];
+  /** fixed 以外的关按段插值 */
   segments: LevelSegment[];
-  /** 难关、超难关在这一段的基础上加几种图案、几组 */
-  hard: { kindsPlus: number; setsPlus: number };
-  boss: { kindsPlus: number; setsPlus: number };
-  /** 连输几次以后降一档（每档少一种图案）：和 economy.json 的 easeAfterFails 一起用 */
-  easeKinds: number;
-  /** 限时：第 from 关起的难关、超难关限时，秒数 = 块数 × perTile，至少 min；不配 = 都不限时 */
-  clock?: { from: number; perTile: number; min: number };
-  /** 难关、超难关之后的那一关放松（docs/02 第 5 节）：少几种图案（内容不减）；不配 = 不放松 */
-  release?: { kindsMinus: number };
+  hard: KindMod;
+  boss: KindMod;
+  /** 难关、超难关之后的那一关放松：多空几格 */
+  release: { free: number };
+  /** 连输降一档 = 开局多给几根空白绳（每档 1 根，最多这么多） */
+  easeRopesMax: number;
+  /** 出题：每关最多试几次、求解器最多展开几个局面 */
+  maxTries: number;
+  solveBudget: number;
+  /** 局内：提示、死局提醒最多展开几个局面（在玩家手机上同步算，不能太大） */
+  hintBudget: number;
+  deadBudget: number;
   /**
-   * 单局时长（docs/02 第 5 节）：估算秒数 = 点击次数 × tapSec + 完成次数 × doneSec；
-   * normal / hard / boss 是三种关的上限（秒，三分钟以内都可以），level-verify 报超标的关、测试会拦
+   * 单局时长（docs/02 第 5 节）：估算秒数 = 拖动次数 × tapSec + 收盆次数 × doneSec；
+   * normal / hard / boss 是三种关的上限（秒），level-verify 报超标的关、测试会拦
    */
   pace: { tapSec: number; doneSec: number; normal: number; hard: number; boss: number };
 }
 
+/** 一种花的画法（花瓣数、各部分占花直径的比例） */
+export interface FlowerKind {
+  petal: string;
+  center: string;
+  petals: number;
+  size: number;
+  reach: number;
+  core: number;
+}
+
 /** 界面数值（动画时长、提示、教学），assets/resources/config/game_ui.json */
 export interface GameUiConfig {
-  /** 点中的块飞进暂存槽几秒；三个消掉前停几秒 */
+  /** 底座示例玩法的飞块时长（花串串不用，留着给底座的结算演出） */
   fly: { seconds: number; clearDelay: number };
   /** 开局：块依次弹出的间隔 */
   intro: { startDelay: number; stagger: number };
@@ -275,6 +318,34 @@ export interface GameUiConfig {
   unlockGuide: { delay: number; lockSeconds: number; sparks: number };
   /** 结算页的演出时间点（秒）：celebrate、starAt、starGap、coinsAt、coinsRoll、chestAt、chestShake、buttonsAt */
   win: Record<string, number | string>;
+  /** 场地布局和手感（game/board.ts） */
+  board: {
+    maxColW: number;
+    maxFlower: number;
+    flowerOfCol: number;
+    cellOfFlower: number;
+    beamH: number;
+    lineW: number;
+    ropeTop: number;
+    liftScale: number;
+    dragLift: number;
+    pickLift: number;
+    flySec: number;
+    collectStep: number;
+    introStagger: number;
+  };
+  /** 花的样子（出图前的占位花）：kinds[颜色号] 是这种颜色的花形 */
+  flowers: {
+    kinds: FlowerKind[];
+    hidden: FlowerKind;
+    park: string;
+    parkLine: string;
+    beam: string;
+    vine: string;
+    plaque: string;
+    glowOk: string;
+    glowFrom: string;
+  };
   /** 技能、数量角标最多显示到几 */
   badgeCap: number;
   /** 主页中间的展示：[收藏卡 id, x, y, 尺寸]（换成自己的吉祥物、主角） */

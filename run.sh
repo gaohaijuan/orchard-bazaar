@@ -40,7 +40,8 @@ usage() {
 开发（Linux 或 CI，只需要 Node 22 以上）：
   check                 类型检查 + 单元测试 + .meta 与图片压缩检查（与 CI 相同）
   test                  只跑单元测试
-  level-verify [起] [止] 校验关卡：每一关都生成得出来、参考解能过（示例玩法；换玩法时改 client/tools/level/verify.ts）
+  level-gen [起] [止]    出题：按 config/levels.json 生成题面文件 config/levels/level_XXXX.json（结果要提交）
+  level-verify [起] [止] 校验关卡：每一关的题面文件都在、参考解能过（含降档多给白绳）
   eco-sim [--from=130]  金币的账：按活跃玩家每天过几关跑若干天，看一天挣多少、要花多少、要看几次广告（参数见 tools/economy/sim.ts）
   meta                  给 client/assets 里缺 .meta 的资源补 .meta（结果要提交）
   art-compress          包体压缩：PNG 调色板量化、背景音乐转 mp3（改了图后跑）
@@ -285,6 +286,10 @@ case "$cmd" in
   test)
     need_node_modules
     (cd client && npx tsx --test tests/*.test.ts "$@")
+    ;;
+  level-gen)
+    need_node_modules
+    (cd client && npx tsx tools/level/gen.ts "$@")
     ;;
   level-verify)
     need_node_modules

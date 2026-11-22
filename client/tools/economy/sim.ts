@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { CardDef, EconomyConfig, LevelsConfig } from '../../assets/scripts/core/config';
-import { kindOf } from '../../assets/scripts/core/demo/level';
+import { kindOf } from '../../assets/scripts/core/flower/level';
 import * as DailyChallenge from '../../assets/scripts/core/meta/dailyChallenge';
 import * as LevelChest from '../../assets/scripts/core/meta/levelChest';
 import * as Meta from '../../assets/scripts/core/meta/meta';

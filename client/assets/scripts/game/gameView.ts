@@ -6,24 +6,25 @@ import { Combo } from '../core/meta/combo';
 import * as Skills from '../core/meta/skills';
 import * as Meta from '../core/meta/meta';
 import * as Chapters from '../core/meta/chapters';
-import type { DemoLevel } from '../core/demo/level';
-import * as Rules from '../core/demo/rules';
-import { GameState, Status } from '../core/demo/rules';
-import type { GameEvent } from '../core/demo/rules';
+import * as Rules from '../core/flower/rules';
+import { GameState, Status } from '../core/flower/rules';
+import type { GameEvent } from '../core/flower/rules';
+import * as Solver from '../core/flower/solver';
+import type { FlowerLevel, Move } from '../core/flower/types';
 import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
 import * as fx from '../ui/fx';
 import { language, tr } from '../ui/i18n';
-import { artNumber, at, blockInput, box, Capsule, capsule, COLOR, fit, fxImg, iconButton, img, keyButton, lazyImg, onTap, opacity, recycleFx, resizeSlice, setSlice, slice, text, textWidth, tint } from '../ui/kit';
+import { artNumber, at, blockInput, box, Capsule, capsule, COLOR, fit, fxImg, iconButton, img, keyButton, lazyImg, onTap, opacity, recycleFx, resizeSlice, slice, text, textWidth, tint } from '../ui/kit';
 import { Screen } from '../ui/screen';
 import { gameFrames, loadFrames } from '../ui/res';
 import { popupCount } from '../ui/popup';
 import { skillName } from '../ui/popups';
 import { Page, ui } from '../ui/shell';
-import { Board } from './board';
+import { Board, drawFlower } from './board';
 import * as Flow from './flow';
-import { labTray } from './labHooks';
+import { labRopes } from './labHooks';
 import { KIND_STYLE, kindBanner, kindTag, levelKind } from './levelKind';
 
 export interface GameArg {
@@ -54,8 +55,6 @@ const SKILL_S = 104;
 const SKILL_GAP = 28;
 const BADGE_W = 42;
 const BADGE_H = 36;
-/** 暂存格的高 */
-const SLOT_H = 96;
 
 function mmss(sec: number): string {
   const t = Math.max(0, Math.ceil(sec));
@@ -64,7 +63,7 @@ function mmss(sec: number): string {
 
 export class GamePage extends Page {
   // ---- 一局的状态
-  lv!: DemoLevel;
+  lv!: FlowerLevel;
   s!: GameState;
   arg!: GameArg;
   combo = new Combo();
@@ -84,9 +83,10 @@ export class GamePage extends Page {
   /** 这一关要强制教的新技能（解锁关第一次能用上时压暗全屏只让点它）；"" = 没有 */
   tutor = '';
   demoStep = 0;
-  /** 玩法：图案号 → 图（收藏卡的前几张，换玩法时换成自己的图） */
-  private frames: string[] = [];
-  private undoSnap: GameState | null = null;
+  /** 撤销栈：每走一步前存一份局面（docs/01 1.7：可以连续退，每退一步用一次撤销） */
+  private undoStack: GameState[] = [];
+  /** 死局提醒：还有步可走、但已经过不了（docs/01 1.5），撤销和加绳键发光 */
+  private dead = false;
   private rng = new Rng(Date.now() >>> 0);
 
   // ---- 画面
@@ -100,10 +100,6 @@ export class GamePage extends Page {
   private clockCap: Capsule | null = null;
   private clockSecond = -1;
   private clockWarn = false;
-  private trayY = 0;
-  private traySlots: Node[] = [];
-  /** 块号 → 暂存槽里那块的节点 */
-  private trayNodes = new Map<number, Node>();
   private skillNodes = new Map<string, { node: Node; icon: Node; count: Label; lock: Node; plus: Node; name: Node; badge: Node }>();
   private comboRow!: Node;
   private comboBadge!: Node;
@@ -128,6 +124,8 @@ export class GamePage extends Page {
   private idle = 0;
   private autoT = 0;
   private fieldTop = 0;
+  /** 顶栏进度显示到第几盆（盆飞到顶栏才加，比规则晚半拍） */
+  private shownDone = 0;
   private fieldBottom = 0;
   private total = 0;
 
@@ -141,7 +139,7 @@ export class GamePage extends Page {
   }
 
   get canUndo(): boolean {
-    return this.undoSnap !== null;
+    return this.undoStack.length > 0;
   }
 
   /** 这一关的关卡号，每日挑战是 0（「前几关技能免费」不算每日挑战） */
@@ -149,9 +147,9 @@ export class GamePage extends Page {
     return this.arg.daily ? 0 : this.arg.level;
   }
 
-  /** 这一局消掉了几组（每日任务用） */
+  /** 这一局收了几盆（每日任务用） */
   get cleared(): number {
-    return this.s ? this.s.cleared : 0;
+    return this.s ? this.s.done : 0;
   }
 
   skillFree(id: string): boolean {
@@ -190,12 +188,11 @@ export class GamePage extends Page {
     const { config, save } = App;
     const id = this.arg.level;
     const file = Meta.levelFile(id, config.levelCount);
-    const ease = this.arg.daily || this.arg.demo ? 0 : Meta.easeFor(save.data, config.eco, id);
+    const ease = this.arg.daily || this.arg.demo ? 0 : config.easeFor(file, Meta.easeFor(save.data, config.eco, id));
     try {
-      // 玩法：读关卡。微信版资源在网上，读不下来就提示、回主页（不扣命）
-      this.lv = await config.loadLevel(file, ease, this.arg.demo ? 0 : labTray());
-      this.frames = config.cards.slice(0, this.lv.kinds).map((c) => `card/${c.id}`);
-      await loadFrames([...this.frames, ...gameFrames()]).catch(() => loadFrames(this.frames));
+      // 玩法：读题面。微信版资源在网上，读不下来就提示、回主页（不扣命）
+      this.lv = await config.loadLevel(file);
+      await loadFrames(gameFrames()).catch(() => undefined);
     } catch (e) {
       console.warn('关卡读不出来', e);
       ui.toast(tr('BOOT_FAIL'));
@@ -205,7 +202,9 @@ export class GamePage extends Page {
       ui.busy(false);
     }
     if (!Flow.payDaily(this)) return;
-    this.s = GameState.fromLevel(this.lv);
+    // 连输降档 = 开局多给几根空白绳（docs/01 第 2 节）；调试页的整体档同样加减白绳
+    const extra = Math.max(0, Math.min(ease, config.levels.easeRopesMax) + (this.arg.demo ? 0 : labRopes()));
+    this.s = GameState.fromLevel(this.lv, extra);
     if (this.arg.daily || this.arg.demo) this.s.clock = Infinity;
     this.combo = new Combo();
     this.comboTier = -1;
@@ -218,10 +217,11 @@ export class GamePage extends Page {
     this.used = {};
     this.freebies = 0;
     this.extras = 0;
-    this.undoSnap = null;
+    this.undoStack = [];
+    this.dead = false;
     this.demoStep = 0;
     this.idle = 0;
-    this.total = this.lv.tiles.length;
+    this.total = this.lv.target;
     this.layout(true);
     Flow.onLevelStart(this);
   }
@@ -234,8 +234,6 @@ export class GamePage extends Page {
     this.under.destroyAllChildren();
     this.stage.destroyAllChildren();
     this.fly.destroyAllChildren();
-    this.trayNodes.clear();
-    this.traySlots = [];
     this.skillNodes.clear();
     this.nudged.clear();
     this.pointedNode = null;
@@ -264,7 +262,7 @@ export class GamePage extends Page {
       at(iconButton(this.stage, 'kit/round_blue', 'kit/ic_gear', gearW, () => Flow.pause(this)), x0 + gearW / 2, hudY);
       x0 += gearW + 10;
     }
-    // 进度：消掉了几块 / 一共几块（宽度按最长的写法定，整关不变）
+    // 进度：收了几盆 / 要收几盆（宽度按最长的写法定，整关不变）
     this.progress = capsule(this.stage, Math.round((196 * h) / 66), h, 'icon/star', '', Math.round((34 * h) / 66), 'skin/f_hud', `${this.total}/${this.total}`);
     const realW = (this.progress.node.getComponent(UITransform) as UITransform).width;
     at(this.progress.node, x0 + realW / 2, hudY);
@@ -286,18 +284,8 @@ export class GamePage extends Page {
     const ids = Skills.ids(eco);
     ids.forEach((sid, i) => this.buildSkill(sid, (i - (ids.length - 1) / 2) * (SKILL_S + SKILL_GAP), skillY));
 
-    // ---- 暂存槽：技能栏上面
-    this.trayY = skillY + SKILL_S / 2 + 30 + SLOT_H / 2;
-    const cap = this.s.trayCap;
-    const sw = this.slotW();
-    for (let i = 0; i < cap; i++) {
-      const sl = slice(this.stage, 'kit/slot', sw, SLOT_H, `slot${i}`);
-      at(sl, this.slotX(i), this.trayY);
-      this.traySlots.push(sl);
-    }
-
-    // ---- 连击计：暂存槽上面一行（放在特效层，不挡点击）
-    this.comboY = this.trayY + SLOT_H / 2 + 56;
+    // ---- 连击计：技能栏上面一行（放在特效层，不挡点击）。这个玩法没有暂存槽（docs/01 第 3 节）
+    this.comboY = skillY + SKILL_S / 2 + 50;
     this.comboRow = box('combo', this.fly, 420, 120);
     at(this.comboRow, 0, this.comboY);
     this.comboBadge = box('badge', this.comboRow, 420, 120);
@@ -325,50 +313,22 @@ export class GamePage extends Page {
 
     // ---- 场地：顶栏和连击计之间的全部高度（玩法）
     this.fieldTop = hudY - h / 2 - 20;
-    this.fieldBottom = this.comboY + 50;
+    this.fieldBottom = this.comboY + 40;
     const fh = this.fieldTop - this.fieldBottom;
     at(this.feverRays, 0, (this.fieldTop + this.fieldBottom) / 2);
     const holder = box('fieldHolder', this.stage, Screen.W, fh);
     at(holder, 0, (this.fieldTop + this.fieldBottom) / 2);
-    this.board = new Board(holder, Screen.W - 24, fh, this.lv, this.frames, (i) => this.tapTile(i));
+    const ui0 = App.config.ui;
+    this.board = new Board(holder, Screen.W - 16, fh, this.s, ui0.board, ui0.flowers, {
+      onMove: (from, first, to) => this.doMove(from, first, to),
+      onCollect: (x, y, color, count) => this.collected(x, y + (this.fieldTop + this.fieldBottom) / 2, color, count),
+      canTouch: () => !this.arg.demo && !this.ended && !this.paused && this.s.status === Status.PLAYING && !this.tutorNode,
+      sound: (n) => sfx(n),
+    });
     this.board.build(this.s, intro);
-    // 暂存槽里已经有的块（撤销、复活后重画）
-    for (const t of this.s.tray) this.trayNodes.set(t, this.trayTile(t));
-    this.layoutTray(0, -1, true);
+    this.shownDone = this.s.done;
     this.refreshHud();
     this.refreshSkills();
-  }
-
-  private slotW(): number {
-    return Math.min(96, (Screen.W - 40) / this.s.trayCap - 8);
-  }
-
-  private slotX(i: number): number {
-    const cap = this.s.trayCap;
-    const step = Math.min(104, (Screen.W - 40) / cap);
-    return -((cap - 1) * step) / 2 + i * step;
-  }
-
-  /** 暂存槽里的一块（玩法：长得和场上的块一样） */
-  private trayTile(t: number): Node {
-    const S = this.slotW() - 6;
-    const n = slice(this.fly, 'kit/panel_glass', S, S, `tray${t}`);
-    img(n, this.frames[this.s.tiles[t].kind] ?? 'icon/star', S * 0.74, S * 0.74, 'art');
-    at(n, 0, this.trayY);
-    return n;
-  }
-
-  /** 暂存槽里的块排到各自的格子上（skip = 正在飞进来的那块，它自己飞；instant = 重画时直接摆好） */
-  private layoutTray(delay: number, skip = -1, instant = false): void {
-    this.s.tray.forEach((t, i) => {
-      if (t === skip) return;
-      const n = this.trayNodes.get(t);
-      if (!n || !n.isValid) return;
-      const to = new Vec3(this.slotX(i), this.trayY, 0);
-      Tween.stopAllByTarget(n);
-      if (instant) n.setPosition(to);
-      else tween(n).delay(delay).to(0.14, { position: to }, { easing: 'quadOut' }).start();
-    });
   }
 
   private buildSkill(id: string, x: number, y: number): void {
@@ -419,24 +379,18 @@ export class GamePage extends Page {
     // 撤销：没得撤销时变灰
     const u = this.skillNodes.get('undo');
     if (u && !u.lock.active) {
-      const off = !this.undoSnap;
+      const off = this.undoStack.length === 0;
       (u.icon.getComponent(Sprite) as Sprite).grayscale = off;
       opacity(u.icon).opacity = off ? 120 : 255;
     }
   }
 
-  /** 进度、暂存槽告急（剩 warnFree 格变红闪）、该用道具时技能键发光 + 小手 */
+  /** 进度、死局时救场技能发光 + 小手（docs/01 1.5） */
   refreshHud(): void {
-    this.progress.set(`${this.total - this.s.left() - this.s.tray.length}/${this.total}`);
+    this.progress.set(`${this.shownDone}/${this.total}`);
     const cfg = App.config.ui.tray;
-    const free = this.s.trayCap - this.s.tray.length;
     const playing = this.s.status === Status.PLAYING;
-    const warn = playing && free <= cfg.warnFree;
-    this.traySlots.forEach((sl, i) => {
-      const on = warn && i >= this.s.tray.length;
-      setSlice(sl, on ? 'kit/slot_warn' : 'kit/slot');
-    });
-    const nudge = playing && this.moved && free <= cfg.skillNudgeFree;
+    const nudge = playing && this.moved && this.dead;
     const hand = nudge ? (cfg.nudgeHand.find((id) => this.skillUsable(id)) ?? null) : null;
     this.pointSkill(hand);
     for (const [id, v] of this.skillNodes) {
@@ -469,100 +423,90 @@ export class GamePage extends Page {
 
   // ---------------------------------------------------------------- 输入（玩法）
 
-  private tapTile(i: number): void {
-    if (this.arg.demo) return;
-    this.doTap(i);
-  }
-
-  private doTap(i: number): void {
-    if (this.ended || this.paused || this.s.status !== Status.PLAYING) return;
+  /** 走一步（手势、代打、演示都走这里）：走不了返回 false */
+  doMove(from: number, first: number, to: number): boolean {
+    if (this.ended || this.paused || this.s.status !== Status.PLAYING) return false;
     if (this.kindBannerNode) this.dismissKindBanner();
-    if (!this.s.free(i)) {
-      this.board.blocked(i);
-      sfx('error');
-      return;
-    }
     const snap = this.s.clone();
-    const ev = Rules.tap(this.s, i);
-    if (ev.length === 0) return;
-    this.undoSnap = snap;
+    const ev = Rules.move(this.s, from, first, to);
+    if (ev.length === 0) return false;
+    this.undoStack.push(snap);
     this.clearHint();
     if (!this.moved) {
       this.moved = true;
       Flow.onFirstMove(this);
     }
+    this.dead = false;
     this.play(ev);
     this.refreshSkills();
+    return true;
   }
 
   /** 用道具等改了局面的操作：算出事件并播（道具不能撤销） */
   act(step: () => GameEvent[]): void {
     const ev = step();
-    this.undoSnap = null;
+    this.undoStack = [];
+    this.dead = false;
     this.play(ev);
     this.refreshSkills();
   }
 
-  /** 玩法：按事件播表现（换玩法时按自己的事件改；命中时调 hitCombo，赢了 celebrate 后 Flow.win，输了 Flow.lose） */
+  /** 玩法：按事件播表现（命中 = 收一盆，在 collected() 里调 hitCombo；赢了 celebrate 后 Flow.win，输了 Flow.lose） */
   play(events: GameEvent[]): void {
-    const fly = App.config.ui.fly;
+    let t = 0;
+    const added = events.find((e) => e.type === 'addRope');
+    if (added && added.type === 'addRope') {
+      this.board.added(this.s, added.rope);
+      sfx('rope');
+      t = 0.4;
+    } else if (events.some((e) => e.type === 'move')) t = this.board.animate(events, this.s);
     for (const e of events) {
-      if (e.type === 'move') {
-        const v = this.board.views[e.tile];
-        const n = this.trayTile(e.tile);
-        if (v) {
-          // 从场上那块的位置飞过去
-          const p = v.node.worldPosition;
-          const local = new Vec3();
-          (this.fly.getComponent(UITransform) as UITransform).convertToNodeSpaceAR(p, local);
-          n.setPosition(local);
-          v.node.active = false;
-        }
-        this.trayNodes.set(e.tile, n);
-        // 插在同图案后面：后面的块往右让一格
-        this.layoutTray(0, e.tile);
-        sfx('tap');
-        tween(n).to(fly.seconds, { position: new Vec3(this.slotX(e.slot), this.trayY, 0) }, { easing: 'quadOut' }).start();
-      } else if (e.type === 'clear') {
-        const nodes = e.tiles.map((t) => this.trayNodes.get(t)).filter((n): n is Node => !!n);
-        for (const t of e.tiles) this.trayNodes.delete(t);
-        fx.delay(this.fly, fly.seconds + fly.clearDelay, () => {
-          const mx = nodes.reduce((a, n) => a + n.position.x, 0) / Math.max(1, nodes.length);
-          for (const n of nodes) {
-            tween(n)
-              .to(0.12, { position: new Vec3(mx, this.trayY, 0), scale: new Vec3(1.15, 1.15, 1) })
-              .call(() => n.destroy())
-              .start();
-          }
-          fx.sparkle(this.fly, mx, this.trayY, 12, 120, COLOR.yellow, 30);
-          sfx('pop');
-          this.hitCombo(mx);
-        });
-      } else if (e.type === 'shift') {
-        this.layoutTray(fly.seconds + fly.clearDelay + 0.12);
-      } else if (e.type === 'shuffle') {
-        this.board.reskin(this.s);
-      } else if (e.type === 'win') {
+      if (e.type === 'win') {
         this.ended = true;
-        fx.delay(this.fly, fly.seconds + fly.clearDelay + 0.3, () => {
+        fx.delay(this.fly, t + 0.3, () => {
           this.celebrate();
           fx.delay(this.fly, 1.2, () => Flow.win(this));
         });
       } else if (e.type === 'lose') {
-        fx.delay(this.fly, fly.seconds + 0.2, () => Flow.lose(this));
+        fx.delay(this.fly, t + 0.3, () => Flow.lose(this));
       }
     }
-    this.board.refresh(this.s);
     this.refreshHud();
+    // 死局提醒：动画播完再算（求解器在手机上同步跑，预算见 levels.json 的 deadBudget）
+    if (this.s.status === Status.PLAYING && !this.arg.demo) {
+      const s = this.s;
+      fx.delay(this.fly, t + 0.1, () => {
+        if (s !== this.s || this.s.status !== Status.PLAYING) return;
+        this.dead = Solver.deadEnd(this.s, App.config.levels.deadBudget);
+        this.refreshHud();
+      });
+    }
   }
 
-  /** 撤销：退回上一步之前的局面，整个重画（连击当场断）。玩法：doTap 里每一步前存了快照 */
+  /** 收了一盆（场地播到盆弹起来时调）：盆飞到顶栏进度、进度跳一下、算一次连击 */
+  private collected(x: number, y: number, color: number, count: number): void {
+    const pot = box('potFly', this.fly, 60, 60);
+    drawFlower(pot, color, 56, App.config.ui.flowers);
+    at(pot, x, y);
+    const tp = this.progress.node.position;
+    fx.flyArc(pot, tp.x - 40, tp.y, 0.45, 80, 'quadIn', () => {
+      pot.destroy();
+      this.shownDone = Math.max(this.shownDone, Math.min(count, this.total));
+      this.progress.set(`${this.shownDone}/${this.total}`);
+      fx.squash(this.progress.node, 1.15);
+      sfx('coin');
+    }, 0.5);
+    sfx('pop');
+    this.hitCombo(x, y);
+  }
+
+  /** 撤销：退回上一步之前的局面，整个重画（连击当场断）。每走一步前存了快照，可以连续退 */
   undo(): boolean {
-    const snap = this.undoSnap;
+    const snap = this.undoStack.pop();
     if (!snap) return false;
     snap.clock = this.s.clock;
     this.s = snap;
-    this.undoSnap = null;
+    this.dead = false;
     this.combo.miss();
     this.setFever(-1, COLOR.white);
     this.layout(false);
@@ -572,22 +516,23 @@ export class GamePage extends Page {
 
   /** 复活等改了局面以后：整个重画 */
   resync(): void {
-    this.undoSnap = null;
+    this.undoStack = [];
+    this.dead = false;
     this.layout(false);
   }
 
-  /** 提示技能：亮出该点的那一块；没有能点的返回 false */
+  /** 提示技能：圈出该拿的那一段和该放的绳；没有能走的返回 false */
   showSkillHint(): boolean {
-    const i = Rules.hint(this.s);
-    if (i < 0) return false;
+    const m = Solver.hint(this.s, App.config.levels.hintBudget);
+    if (!m) return false;
     this.clearHint();
-    this.hintNode = this.board.hint(i);
+    this.hintNode = this.board.hint(m);
     return this.hintNode !== null;
   }
 
   // ---------------------------------------------------------------- 连击（底座：换玩法照用，玩法只管在「命中」时调 hitCombo）
 
-  private hitCombo(x = 0): void {
+  private hitCombo(x = 0, y = this.comboY): void {
     const eco = App.config.eco;
     const r = this.combo.hit(this.clock, eco.combo, this.rng, this.arg.daily === true);
     if (this.ended && this.s.status !== Status.WON) return;
@@ -629,8 +574,8 @@ export class GamePage extends Page {
     bd.setScale(1.14, 1.14, 1);
     tween(bd).to(0.16, { scale: new Vec3(1, 1, 1) }, { easing: 'quadOut' }).start();
     fx.sparkle(this.fly, 0, this.comboY, 6 + Math.min(r.count, 10), 110, col, 28);
-    fx.glowPop(this.under, x, this.trayY, 300 + r.tier * 40, col, 0.3, 240);
-    fx.ring(this.under, x, this.trayY, 80, 280 + r.tier * 40, col);
+    fx.glowPop(this.under, x, y, 300 + r.tier * 40, col, 0.3, 240);
+    fx.ring(this.under, x, y, 80, 280 + r.tier * 40, col);
     fx.punch(this.stage, 1.008 + r.tier * 0.004);
     this.setFever(r.tier, col);
     this.pulseFrame();
@@ -853,6 +798,7 @@ export class GamePage extends Page {
     if (!this.node?.active || !this.s || this.ended) return;
     if (this.paused || ui.currentName !== 'game' || popupCount() > 0) return;
     this.clock += dt;
+    this.board.tick(dt);
     // 连击到点就断
     if (this.comboRow.active && !this.comboBreaking && this.clock - this.combo.lastAt > App.config.eco.combo.windowSeconds) this.missCombo();
     if (this.comboTier >= 0) {
@@ -873,21 +819,21 @@ export class GamePage extends Page {
     const hint = App.config.ui.hint;
     const wait = this.arg.level <= hint.tutorialLevels ? hint.tutorialSeconds : hint.seconds;
     if (!this.arg.demo && !this.hintNode && !this.tutorNode && this.idle > wait && this.s.status === Status.PLAYING) {
-      const i = Rules.hint(this.s);
-      if (i >= 0) {
-        this.hintNode = this.board.hint(i);
+      const m = Solver.hint(this.s, App.config.levels.hintBudget);
+      if (m) {
+        this.hintNode = this.board.hint(m);
         if (this.hintNode && this.arg.level <= hint.tutorialLevels) addFinger(this.hintNode);
       }
     }
     if (this.tutor && !this.tutorNode) Flow.checkTutorial(this);
     // 玩法：演示（调试页）按参考解点；机器人代打（./run.sh auto）按提示点
     const demo = this.arg.demo === 'route';
-    if ((demo || App.flags.autoplay) && this.s.status === Status.PLAYING) {
+    if ((demo || App.flags.autoplay) && this.s.status === Status.PLAYING && !this.board.busy) {
       this.autoT += dt;
       if (this.autoT > (demo ? App.config.ui.demo.ring + App.config.ui.demo.gap : 0.35)) {
         this.autoT = 0;
-        const i = demo ? this.lv.ref[this.demoStep++] : Rules.hint(this.s);
-        if (i !== undefined && i >= 0) this.doTap(i);
+        const m: Move | null | undefined = demo ? this.lv.ref[this.demoStep++] : Solver.hint(this.s, App.config.levels.hintBudget);
+        if (m) this.doMove(m[0], m[1], m[2]);
         else if (demo) Flow.demoStuck(this);
       }
     }

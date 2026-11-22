@@ -7,12 +7,12 @@
  "toolStart": {
   "undo": 0,
   "hint": 0,
-  "shuffle": 0
+  "rope": 0
  },
  "toolPrice": {
   "undo": 100,
   "hint": 120,
-  "shuffle": 100
+  "rope": 150
  },
  "toolMaxFree": 2,
  "toolMaxFreeById": {
@@ -112,7 +112,7 @@
   "order": [
    "undo",
    "hint",
-   "shuffle"
+   "rope"
   ],
   "grantOnUnlock": 1,
   "freePerDay": 1,
@@ -250,7 +250,7 @@
     "id": "skill",
     "goal": 1,
     "points": 20,
-    "feature": "skill_shuffle"
+    "feature": "skill_rope"
    },
    {
     "id": "daily",
@@ -326,12 +326,12 @@
   "signin": 3,
   "skill_undo": 2,
   "skill_hint": 4,
-  "skill_shuffle": 6,
   "levelSelect": 5,
   "album": 8,
   "wheel": 10,
   "tasks": 11,
-  "daily": 20
+  "daily": 20,
+  "skill_rope": 9
  },
  "chest": {
   "normal": {

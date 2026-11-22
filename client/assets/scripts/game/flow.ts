@@ -13,8 +13,8 @@ import type { CardResult } from '../core/meta/save';
 import * as Settle from '../core/meta/settle';
 import * as Skills from '../core/meta/skills';
 import * as Tasks from '../core/meta/tasks';
-import { LoseReason, Status } from '../core/demo/rules';
-import * as Rules from '../core/demo/rules';
+import { LoseReason, Status } from '../core/flower/rules';
+import * as Rules from '../core/flower/rules';
 import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
 import { playMusic, sfx } from '../services/audio';
@@ -196,8 +196,8 @@ export function onFirstMove(g: GamePage): void {
 /** 玩法：当前没有效果的技能不扣数量，返回提示的文案键；有效果返回 null */
 export function hasEffect(g: GamePage, id: string): string | null {
   if (id === 'undo') return g.canUndo ? null : 'UI_UNDO_EMPTY';
-  if (id === 'hint') return Rules.hint(g.s) >= 0 ? null : 'UI_HINT_EMPTY';
-  if (id === 'shuffle') return g.s.left() >= 2 ? null : 'UI_SHUFFLE_EMPTY';
+  if (id === 'hint') return Rules.hasMove(g.s) ? null : 'UI_HINT_EMPTY';
+  if (id === 'rope') return g.s.ropeAdded ? 'UI_ROPE_EMPTY' : null;
   return null;
 }
 
@@ -232,7 +232,7 @@ export function useSkill(g: GamePage, id: string): void {
     g.undo();
     g.refreshSkills();
   } else if (id === 'hint') g.showSkillHint();
-  else if (id === 'shuffle') g.act(() => Rules.useShuffle(g.s, rng.nextU32()));
+  else if (id === 'rope') g.act(() => Rules.addRope(g.s));
 }
 
 /** 数量为 0：金币买，金币不够则看广告得 1 个（docs/01）；这一版没有广告时只有金币买，弹窗矮一截 */
@@ -378,11 +378,11 @@ export function comboCard(g: GamePage): void {
 
 /** 玩法：失败原因 → 失败页、复活页的文案 */
 const LOSE_KEY: Record<number, string> = {
-  [LoseReason.TRAY_FULL]: 'UI_LOSE_TRAY',
+  [LoseReason.STUCK]: 'UI_LOSE_STUCK',
   [LoseReason.CLOCK]: 'UI_LOSE_TIMEOUT',
 };
 const REVIVE_KEY: Record<number, string> = {
-  [LoseReason.TRAY_FULL]: 'REVIVE_TRAY',
+  [LoseReason.STUCK]: 'REVIVE_STUCK',
   [LoseReason.CLOCK]: 'REVIVE_CLOCK',
 };
 
@@ -424,8 +424,9 @@ function revivePopup(g: GamePage): void {
       p.close();
       g.paused = false;
       g.extras++;
-      Rules.revive(g.s);
+      const ev = Rules.revive(g.s);
       g.resync();
+      if (ev.length > 0) g.refreshSkills();
     },
   });
   at(ad.node, 0, -190);

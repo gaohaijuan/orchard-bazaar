@@ -75,6 +75,7 @@
 # Linux 上也能跑（Node 22+）
 ./run.sh check                 # 类型检查 + .meta / 图片压缩 / 存档前缀检查 + 单测（和 CI 相同）
 ./run.sh test                  # 只跑单测
+./run.sh level-gen [起] [止]    # 按 config/levels.json 出题，写 config/levels/level_XXXX.json（结果要提交）
 ./run.sh level-verify          # 全部关卡按参考解能过
 ./run.sh eco-sim               # 金币的账：一天挣多少、花多少、看几次广告（--no-ads、--win=0.5 …）
 ./run.sh native-apply          # 按 game.json 改写各平台构建配置和原生工程（打包时自动跑）

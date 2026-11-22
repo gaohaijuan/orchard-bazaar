@@ -8,7 +8,7 @@ Cocos Creator 3.8.8 + TypeScript，一个仓库出微信小游戏、iOS、Androi
 
 - 底座已并入，游戏身份（名字、代号、包名占位）已改，`./run.sh check` 全绿。
 - 玩法规则、前 50 关排布、局内表现已写进 [`docs/01`](docs/01-玩法与外围系统.md) 第 1–3 节。
-- **玩法代码还没换**：局内跑的仍是底座的示例玩法（三消取块）。下一步见 [`docs/07`](docs/07-里程碑.md) 的 M1。
+- 玩法代码已换成花串排序（`client/assets/scripts/core/flower/`、`game/board.ts`），前 15 关题面已生成。还没在 Mac 上试玩，进度见 [`docs/07`](docs/07-里程碑.md)。
 
 ## 文档
 

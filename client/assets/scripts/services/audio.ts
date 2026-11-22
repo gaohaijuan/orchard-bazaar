@@ -18,6 +18,7 @@ const MAP: Record<string, string> = {
   bowlDone: 'bowl_done',
   blow: 'blow',
   shuffle: 'shuffle',
+  rope: 'shuffle',
   net: 'net',
   tier: 'tier_1',
   charge: 'wheel_charge',
