@@ -194,6 +194,10 @@ UI_NEXT_LEVEL,下一关,Next,下一關,次へ,다음,Weiter,Suivant,Siguiente,Pr
 UI_NO_COINS,金币不足,Out of Coins,金幣不足,コイン不足,코인 부족,Zu wenig Münzen,Plus de pièces,Faltan monedas,Sem moedas,Niente monete,Мало монет,Altın yetersiz
 UI_OWNED,已有 %d,Owned %d,已有 %d,所持 %d,보유 %d,Hast %d,Tu as %d,Tienes %d,Tem %d,Ne hai %d,Есть %d,Sende %d
 UI_PLAY,开始,Play,開始,スタート,시작,Spielen,Jouer,Jugar,Jogar,Gioca,Играть,Oyna
+UI_PRAISE_1,漂亮！,Nice!,漂亮！,ナイス！,멋져요!,Schön!,Joli !,¡Bien!,Boa!,Bello!,Класс!,Güzel!
+UI_PRAISE_2,真棒！,Great!,真棒！,いいね！,좋아요!,Klasse!,Bravo !,¡Genial!,Ótimo!,Grande!,Отлично!,Harika!
+UI_PRAISE_3,太好了！,Awesome!,太好了！,すごい！,대단해요!,Super!,Super !,¡Súper!,Show!,Super!,Супер!,Süper!
+UI_PRAISE_4,完美！,Perfect!,完美！,完璧！,완벽해요!,Perfekt!,Parfait !,¡Perfecto!,Perfeito!,Perfetto!,Идеально!,Kusursuz!
 UI_PRIVACY_OPTIONS,隐私选项,Privacy Options,隱私選項,プライバシー設定,개인정보 설정,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy,Конфиденциальность,Gizlilik
 UI_PRIVACY_POLICY,隐私政策,Privacy Policy,隱私權政策,プライバシーポリシー,개인정보 처리방침,Datenschutzerklärung,Politique de confidentialité,Política de privacidad,Política de privacidade,Informativa privacy,Политика конфиденциальности,Gizlilik politikası
 UI_RARITY_COMMON,普通,Common,普通,コモン,일반,Normal,Commun,Común,Comum,Comune,Обычная,Sıradan

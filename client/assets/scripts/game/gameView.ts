@@ -1,5 +1,5 @@
 // 局内页面（底座，换玩法时只改标了「玩法」的几处，见 docs/02）。
-// 版式：顶栏（设置 · 进度 · 关卡号 / 倒计时）→ 场地（尽量大）→ 连击计 → 暂存槽 → 技能栏。
+// 版式：顶栏（设置 · 进度 · 关卡号 / 倒计时）→ 收花篮一排 → 场地（尽量大）→ 连击计 → 技能栏（docs/ux/game.md）。
 // 逻辑在 core 里立即结算，这里按事件播表现（动画不挡操作）。连击的「满屏」：四边光框、放射光、往上冒的光点、升档夸奖、过关庆祝。
 import { Color, Label, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
 import { Combo } from '../core/meta/combo';
@@ -16,13 +16,14 @@ import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
 import * as fx from '../ui/fx';
 import { language, tr } from '../ui/i18n';
-import { artNumber, at, blockInput, box, Capsule, capsule, COLOR, fit, fxImg, iconButton, img, keyButton, lazyImg, onTap, opacity, recycleFx, resizeSlice, slice, text, textWidth, tint } from '../ui/kit';
+import { artNumber, at, blockInput, box, Capsule, capsule, COLOR, fit, fxImg, hex, iconButton, img, keyButton, lazyImg, onTap, opacity, recycleFx, resizeSlice, slice, text, textWidth, tint } from '../ui/kit';
 import { Screen } from '../ui/screen';
 import { gameFrames, loadFrames } from '../ui/res';
 import { popupCount } from '../ui/popup';
 import { skillName } from '../ui/popups';
 import { Page, ui } from '../ui/shell';
-import { Board, drawFlower } from './board';
+import { Board } from './board';
+import { drawBasket, drawBouquet, drawFlower } from './draw';
 import * as Flow from './flow';
 import { labRopes } from './labHooks';
 import { KIND_STYLE, kindBanner, kindTag, levelKind } from './levelKind';
@@ -128,6 +129,8 @@ export class GamePage extends Page {
   private shownDone = 0;
   private fieldBottom = 0;
   private total = 0;
+  /** 收花篮一排（docs/ux/game.md）：每盆一个篮子，收一盆就有一束花飞进去；位置是 fly 层的坐标 */
+  private baskets: { node: Node; x: number; y: number; s: number }[] = [];
 
   /** 星级按它算：这一关用了几样道具（技能 + 复活，强制教学那几次不算） */
   get items(): number {
@@ -311,8 +314,27 @@ export class GamePage extends Page {
     this.feverRays = img(this.under, 'kit/fx_rays', raysS, raysS, 'rays');
     opacity(this.feverRays).opacity = 0;
 
-    // ---- 场地：顶栏和连击计之间的全部高度（玩法）
-    this.fieldTop = hudY - h / 2 - 20;
+    // ---- 收花篮一排：顶栏下面，每盆一个篮子；已经收的插着那种花（撤销、复活重画时照局面补上）
+    const rowH = 64;
+    const basketY = hudY - h / 2 - 14 - rowH / 2;
+    const gap = 8;
+    const bs = Math.min(60, (Screen.W - 64) / this.total - gap);
+    const strip = slice(this.stage, 'kit/round_white', this.total * (bs + gap) + 28, bs + 18, 'baskets');
+    (strip.getChildByName('skin')?.getComponent(Sprite) ?? (strip.getComponent(Sprite) as Sprite)).color = new Color(14, 44, 96, 255);
+    opacity(strip).opacity = 76;
+    at(strip, 0, basketY);
+    this.baskets = [];
+    for (let i = 0; i < this.total; i++) {
+      const x = (i - (this.total - 1) / 2) * (bs + gap);
+      const node = drawBasket(this.stage, bs, hex(App.config.ui.flowers.basket));
+      at(node, x, basketY + bs * 0.08);
+      this.baskets.push({ node, x, y: basketY + bs * 0.08, s: bs });
+      if (i < this.s.done) this.fillBasket(i, this.s.collected[i], false);
+      else opacity(node).opacity = 165;
+    }
+
+    // ---- 场地：收花篮和连击计之间的全部高度（玩法）
+    this.fieldTop = basketY - rowH / 2 - 10;
     this.fieldBottom = this.comboY + 40;
     const fh = this.fieldTop - this.fieldBottom;
     at(this.feverRays, 0, (this.fieldTop + this.fieldBottom) / 2);
@@ -321,9 +343,14 @@ export class GamePage extends Page {
     const ui0 = App.config.ui;
     this.board = new Board(holder, Screen.W - 16, fh, this.s, ui0.board, ui0.flowers, {
       onMove: (from, first, to) => this.doMove(from, first, to),
-      onCollect: (x, y, color, count) => this.collected(x, y + (this.fieldTop + this.fieldBottom) / 2, color, count),
+      onCollect: (x, y, color, count, size) => this.collected(x, y + (this.fieldTop + this.fieldBottom) / 2, color, count, size),
       canTouch: () => !this.arg.demo && !this.ended && !this.paused && this.s.status === Status.PLAYING && !this.tutorNode,
-      sound: (n) => sfx(n),
+      // 拿起、落下轻震一下，收满一盆震得重一点
+      sound: (n) => {
+        sfx(n);
+        if (n === 'bo' || n === 'bowl') buzz('light');
+        else if (n === 'bowlDone') buzz('medium');
+      },
     });
     this.board.build(this.s, intro);
     this.shownDone = this.s.done;
@@ -463,7 +490,8 @@ export class GamePage extends Page {
     for (const e of events) {
       if (e.type === 'win') {
         this.ended = true;
-        fx.delay(this.fly, t + 0.3, () => {
+        // 最后一束花飞进篮子再庆祝
+        fx.delay(this.fly, t + 0.6, () => {
           this.celebrate();
           fx.delay(this.fly, 1.2, () => Flow.win(this));
         });
@@ -483,20 +511,43 @@ export class GamePage extends Page {
     }
   }
 
-  /** 收了一盆（场地播到盆弹起来时调）：盆飞到顶栏进度、进度跳一下、算一次连击 */
-  private collected(x: number, y: number, color: number, count: number): void {
-    const pot = box('potFly', this.fly, 60, 60);
-    drawFlower(pot, color, 56, App.config.ui.flowers);
-    at(pot, x, y);
-    const tp = this.progress.node.position;
-    fx.flyArc(pot, tp.x - 40, tp.y, 0.45, 80, 'quadIn', () => {
-      pot.destroy();
-      this.shownDone = Math.max(this.shownDone, Math.min(count, this.total));
+  /** 第 i 个篮子插上花（animate：弹一下、冒星光） */
+  private fillBasket(i: number, color: number, animate: boolean): void {
+    const b = this.baskets[i];
+    if (!b || b.node.getChildByName('got')) return;
+    opacity(b.node).opacity = 255;
+    const f = drawFlower(b.node, color, b.s * 0.7, App.config.ui.flowers, 'got');
+    at(f, 0, b.s * 0.2);
+    if (!animate) return;
+    fx.popIn(f, 0, 0.22);
+    fx.squash(b.node, 0.78);
+    fx.sparkle(this.fly, b.x, b.y, 8, b.s * 1.3, COLOR.yellow, 26);
+    fx.ring(this.fly, b.x, b.y, b.s * 0.6, b.s * 2.2, COLOR.yellow, 0.35);
+  }
+
+  /**
+   * 收了一盆（场地播到盆口冒出花束时调，docs/ux/game.md）：绳上方飘一句夸奖，花束沿弧线飞进下一个空篮子，
+   * 篮子弹一下、顶栏进度 +1；算一次连击
+   */
+  private collected(x: number, y: number, color: number, count: number, size: number): void {
+    const n = Math.min(count, this.total);
+    const b = this.baskets[n - 1];
+    const bq = drawBouquet(this.fly, color, size, App.config.ui.flowers);
+    at(bq, x, y);
+    const word = text(null, tr(`UI_PRAISE_${((count - 1) % 4) + 1}`), 48, { color: COLOR.yellow, outline: COLOR.navy, outlineWidth: 5 });
+    const half = Screen.W / 2 - 110;
+    fx.floatUp(this.fly, word.node, Math.max(-half, Math.min(half, x)), y + size + 34, 56, 0.85);
+    const land = (): void => {
+      bq.destroy();
+      this.shownDone = Math.max(this.shownDone, n);
       this.progress.set(`${this.shownDone}/${this.total}`);
       fx.squash(this.progress.node, 1.15);
+      this.fillBasket(n - 1, color, true);
       sfx('coin');
-    }, 0.5);
-    sfx('pop');
+      buzz('light');
+    };
+    if (b) fx.flyArc(bq, b.x, b.y, 0.5, 90, 'quadInOut', land, (b.s / size) * 0.8);
+    else land();
     this.hitCombo(x, y);
   }
 

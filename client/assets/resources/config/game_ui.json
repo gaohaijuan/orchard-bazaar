@@ -47,7 +47,7 @@
  },
  "hint": {
   "tutorialLevels": 2,
-  "tutorialSeconds": 2.0,
+  "tutorialSeconds": 0.8,
   "seconds": 8.0
  },
  "tips": {
@@ -98,22 +98,22 @@
  },
  "board": {
   "_comment": "场地布局和手感（game/board.ts）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，横梁厚、绳线粗、横梁到第一朵花的距离，拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
-  "maxColW": 128,
-  "maxFlower": 96,
+  "maxColW": 176,
+  "maxFlower": 132,
   "flowerOfCol": 0.82,
   "cellOfFlower": 1.04,
-  "beamH": 22,
+  "beamH": 24,
   "lineW": 6,
   "ropeTop": 18,
   "liftScale": 1.08,
   "dragLift": 40,
   "pickLift": 24,
-  "flySec": 0.16,
-  "collectStep": 0.05,
+  "flySec": 0.17,
+  "collectStep": 0.045,
   "introStagger": 0.06
  },
  "flowers": {
-  "_comment": "花的样子（出图前的占位花，docs/01 第 3 节）：每种颜色一种花形（花瓣颜色、花心颜色、几瓣、花瓣大小、花瓣离中心多远、花心大小，都是花直径的比例）。hidden 是问号花；park 白盆、parkLine 白绳；beam 横梁；vine 藤蔓、plaque 锁牌；glowOk 能放的绳、glowFrom 出发的绳",
+  "_comment": "花的样子（出图前的占位花，docs/01 第 3 节）：每种颜色一种花形（花瓣颜色、花心颜色、几瓣、花瓣大小、花瓣离中心多远、花心大小，都是花直径的比例）。hidden 是问号花；park 白盆、parkLine 白绳；beam 花架的藤条；basket 收花篮；vine 藤蔓、plaque 锁牌；glowOk 能放的绳、glowFrom 出发的绳",
   "kinds": [
    {
     "petal": "#F2464E",
@@ -198,10 +198,11 @@
   },
   "park": "#F5F1E8",
   "parkLine": "#CFC6B4",
-  "beam": "#A8774E",
+  "beam": "#5FAE4E",
   "vine": "#3E9A4A",
   "plaque": "#C8925A",
   "glowOk": "#7CF08A",
-  "glowFrom": "#E5E7EB"
+  "glowFrom": "#E5E7EB",
+  "basket": "#D9A45B"
  }
 }

@@ -341,6 +341,7 @@ export interface GameUiConfig {
     park: string;
     parkLine: string;
     beam: string;
+    basket: string;
     vine: string;
     plaque: string;
     glowOk: string;

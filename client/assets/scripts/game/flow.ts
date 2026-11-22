@@ -508,6 +508,8 @@ export interface WinData {
   challenge: boolean;
   /** 这次拿了几颗星、是不是第一次三星（奖励已经入账，docs/01） */
   stars: Stars.StarResult;
+  /** 这一关收的盆是什么颜色（按先后）：结算页右边那一篮收成照它插花（docs/ux/result.md） */
+  harvest: number[];
 }
 
 export function win(g: GamePage): void {
@@ -553,6 +555,7 @@ export function win(g: GamePage): void {
     best: g.combo.best,
     challenge: g.lv.kind !== 'normal',
     stars,
+    harvest: g.s.collected.slice(),
   } satisfies WinData);
 }
 
