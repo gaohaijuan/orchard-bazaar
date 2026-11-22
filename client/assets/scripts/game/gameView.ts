@@ -956,7 +956,7 @@ export class GamePage extends Page {
   showIntro(): void {
     const kind = this.arg.daily || this.arg.demo ? 'normal' : levelKind(this.arg.level);
     if (kind === 'normal' || this.ended) return;
-    const b = kindBanner(this.stage, kind);
+    const b = kindBanner(this.stage, kind, this.lv.target);
     this.kindBannerNode = b;
     const y = Screen.H * 0.12;
     at(b, -Screen.W, y);

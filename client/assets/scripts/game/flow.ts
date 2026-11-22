@@ -534,6 +534,7 @@ export function win(g: GamePage): void {
     level: g.arg.level,
     challenge: g.lv.kind !== 'normal',
     boss: g.lv.kind === 'boss',
+    pots: g.lv.target,
     day: today(),
     now: now(),
     combo_coins: g.combo.coins,

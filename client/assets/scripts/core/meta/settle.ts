@@ -15,6 +15,8 @@ export interface WinArgs {
   challenge: boolean;
   /** 超难关（每 20 关，docs/01） */
   boss?: boolean;
+  /** 本关目标盆数：过关金币 = pots × 每盆金币 */
+  pots: number;
   day: number;
   now: number;
   combo_coins?: number;
@@ -37,6 +39,11 @@ export interface WinResult {
   chest_ok: boolean;
   /** 第一次过了礼包关送的技能（docs/01）；没送就没有这一项 */
   gift?: string[];
+}
+
+/** 过一关的基础金币：目标盆数 × 这一类关每盆给几个 */
+export function levelCoins(eco: EconomyConfig, kind: 'normal' | 'hard' | 'boss', pots: number): number {
+  return Math.max(0, Math.trunc(pots)) * eco.potCoins[kind];
 }
 
 export function win(save: SaveData, eco: EconomyConfig, args: WinArgs): WinResult {
@@ -65,7 +72,7 @@ export function win(save: SaveData, eco: EconomyConfig, args: WinArgs): WinResul
     chest_ok: rewarded,
   };
   if (rewarded) {
-    res.coins_base = args.boss ? (eco.bossCoins ?? eco.challengeCoins) : args.challenge ? eco.challengeCoins : eco.levelCoins;
+    res.coins_base = levelCoins(eco, args.boss ? 'boss' : args.challenge ? 'hard' : 'normal', args.pots);
     res.coins_combo = Math.trunc(args.combo_coins ?? 0);
     res.coins_best = bestBonusFor(Math.trunc(args.best_combo ?? 0), eco.combo);
     res.coins = res.coins_base + res.coins_combo + res.coins_best;

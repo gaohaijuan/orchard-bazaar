@@ -117,10 +117,8 @@ export interface TasksConfig {
 }
 
 export interface EconomyConfig {
-  levelCoins: number;
-  challengeCoins: number;
-  /** 超难关的过关金币（docs/01）；没配按 challengeCoins */
-  bossCoins?: number;
+  /** 过关金币 = 本关目标盆数 × 每盆金币（docs/01 第 6 节）；按关卡类型分普通、难关、超难关 */
+  potCoins: { normal: number; hard: number; boss: number };
   /** 全部免费的那几关（skills.freeAllUntil 以前）某几个技能单独的每关次数上限（撤销 3 次，docs/01） */
   toolMaxFreeById?: Record<string, number>;
   /**

@@ -44,16 +44,16 @@ describe('生命', () => {
 describe('结算与进度', () => {
   it('过当前关：发金币、进度 +1、当天首胜送转盘次数和无限生命', () => {
     const s = fresh(ECO, 7);
-    const r = Settle.win(s, ECO, { level: 7, challenge: false, day: DAY, now: NOW });
+    const r = Settle.win(s, ECO, { level: 7, challenge: false, pots: 7, day: DAY, now: NOW });
     assert.equal(s.level, 8);
-    assert.equal(r.coins, ECO.levelCoins);
+    assert.equal(r.coins, 7 * ECO.potCoins.normal);
     assert.ok(r.first_win);
     assert.ok(Wheel.spinsLeft(s, ECO, DAY) > 0);
   });
 
   it('重玩旧关不推进度', () => {
     const s = fresh(ECO, 20);
-    Settle.win(s, ECO, { level: 3, challenge: false, day: DAY, now: NOW });
+    Settle.win(s, ECO, { level: 3, challenge: false, pots: 4, day: DAY, now: NOW });
     assert.equal(s.level, 20);
   });
 

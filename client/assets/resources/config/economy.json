@@ -1,8 +1,11 @@
 {
  "_comment": "economy.json 的每个字段说明见 docs/01-玩法设计.md 第 4 节（外围系统）；动数值前后跑 ./run.sh eco-sim",
- "levelCoins": 30,
- "challengeCoins": 60,
- "bossCoins": 90,
+ "potCoins": {
+  "_comment": "过关金币 = 本关目标盆数 × 每盆金币（docs/01 第 6 节，按同品类原型的每盆 10 金币）；难关、超难关每盆多给",
+  "normal": 10,
+  "hard": 15,
+  "boss": 20
+ },
  "adCoinMultiplier": 2,
  "toolStart": {
   "undo": 0,
@@ -10,9 +13,9 @@
   "rope": 0
  },
  "toolPrice": {
-  "undo": 100,
-  "hint": 120,
-  "rope": 150
+  "undo": 400,
+  "hint": 400,
+  "rope": 1200
  },
  "toolMaxFree": 2,
  "toolMaxFreeById": {
@@ -26,29 +29,29 @@
   },
   "first3": {
    "normal": {
-    "coins": 30
+    "coins": 120
    },
    "hard": {
-    "coins": 60,
+    "coins": 240,
     "card": "uncommon"
    },
    "boss": {
-    "coins": 60,
+    "coins": 240,
     "skill": 1
    }
   },
   "earlyUntil": 20,
-  "earlyCoins": 30
+  "earlyCoins": 120
  },
  "dupeCoins": {
-  "common": 10,
-  "uncommon": 25,
-  "rare": 60,
-  "epic": 150,
-  "legend": 500
+  "common": 40,
+  "uncommon": 100,
+  "rare": 240,
+  "epic": 600,
+  "legend": 2000
  },
  "freeCoin": {
-  "amount": 60,
+  "amount": 240,
   "daily": 5
  },
  "easeAfterFails": [
@@ -58,26 +61,26 @@
  "combo": {
   "windowSeconds": 4.0,
   "startAt": 3,
-  "maxCoinsPerLevel": 12,
+  "maxCoinsPerLevel": 48,
   "tiers": [
    {
     "at": 3,
-    "coins": 1,
+    "coins": 4,
     "key": "UI_COMBO_T1"
    },
    {
     "at": 5,
-    "coins": 1,
+    "coins": 4,
     "key": "UI_COMBO_T2"
    },
    {
     "at": 8,
-    "coins": 1,
+    "coins": 4,
     "key": "UI_COMBO_T3"
    },
    {
     "at": 12,
-    "coins": 2,
+    "coins": 8,
     "key": "UI_COMBO_T4"
    }
   ],
@@ -88,8 +91,8 @@
   },
   "bestBonus": {
    "minCombo": 5,
-   "coinsPerCombo": 1,
-   "max": 8
+   "coinsPerCombo": 4,
+   "max": 32
   }
  },
  "rarities": [
@@ -103,8 +106,8 @@
   "max": 5,
   "regenSeconds": 1200,
   "freeUntilLevel": 5,
-  "buyOneCoins": 80,
-  "refillCoins": 300,
+  "buyOneCoins": 320,
+  "refillCoins": 1200,
   "firstWinUnlimitedSeconds": 600,
   "adDaily": 5
  },
@@ -143,7 +146,7 @@
      "c10"
     ],
     "reward": {
-     "coins": 200,
+     "coins": 800,
      "tools": 1
     }
    },
@@ -164,7 +167,7 @@
      "c20"
     ],
     "reward": {
-     "coins": 300,
+     "coins": 1200,
      "tools": 1
     }
    },
@@ -185,26 +188,26 @@
      "c30"
     ],
     "reward": {
-     "coins": 500,
+     "coins": 2000,
      "tools": 1
     }
    }
   ],
   "final": {
-   "coins": 2000,
+   "coins": 8000,
    "tools": 3,
    "unlimited": 10800
   }
  },
  "dailyChallenge": {
   "levelStep": 5,
-  "retryCoins": 30,
+  "retryCoins": 120,
   "reward": {
-   "coins": 200
+   "coins": 800
   },
   "streakDays": 7,
   "streakReward": {
-   "coins": 1000,
+   "coins": 4000,
    "skills": 1,
    "unlimited": 3600
   }
@@ -269,19 +272,19 @@
    {
     "points": 20,
     "reward": {
-     "coins": 16
+     "coins": 64
     }
    },
    {
     "points": 50,
     "reward": {
-     "coins": 20
+     "coins": 80
     }
    },
    {
     "points": 80,
     "reward": {
-     "coins": 24
+     "coins": 96
     }
    },
    {
@@ -298,7 +301,7 @@
    {
     "points": 150,
     "reward": {
-     "coins": 60,
+     "coins": 240,
      "skills": 1
     }
    },
@@ -311,7 +314,7 @@
    {
     "points": 550,
     "reward": {
-     "coins": 80,
+     "coins": 320,
      "skills": 1,
      "unlimited": 1800
     },
@@ -338,8 +341,8 @@
    "coins": 44,
    "skill": 3,
    "card": 53,
-   "coinMin": 6,
-   "coinMax": 16
+   "coinMin": 24,
+   "coinMax": 64
   },
   "challengeRareBoost": 2,
   "cardRates": {
@@ -355,8 +358,8 @@
   "freePerDay": 1,
   "firstWinSpins": 1,
   "adPerDay": 3,
-  "coinCost": 200,
-  "tenCost": 1800,
+  "coinCost": 800,
+  "tenCost": 7200,
   "tenCount": 10,
   "tenMinRarity": "rare",
   "pityAfter": 30,
@@ -366,19 +369,19 @@
    {
     "id": "coin200",
     "kind": "coins",
-    "amount": 30,
+    "amount": 120,
     "weight": 24
    },
    {
     "id": "coin500",
     "kind": "coins",
-    "amount": 60,
+    "amount": 240,
     "weight": 14
    },
    {
     "id": "coin2000",
     "kind": "coins",
-    "amount": 200,
+    "amount": 800,
     "weight": 3
    },
    {
@@ -427,10 +430,10 @@
  },
  "signInDays": [
   {
-   "coins": 40
+   "coins": 160
   },
   {
-   "coins": 60
+   "coins": 240
   },
   {
    "chest": {
@@ -439,7 +442,7 @@
    }
   },
   {
-   "coins": 100
+   "coins": 400
   },
   {
    "wheel": 1
@@ -450,7 +453,7 @@
   {
    "bigChest": {
     "minRarity": "rare",
-    "coins": 200,
+    "coins": 800,
     "unlimitedSeconds": 1800
    }
   }

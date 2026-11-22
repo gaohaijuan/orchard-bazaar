@@ -26,6 +26,9 @@ const flag = (k: string): boolean => process.argv.includes(`--${k}`);
 const ecoPath = arg('eco', join(CONFIG, 'economy.json'));
 const eco = JSON.parse(readFileSync(resolve(ecoPath), 'utf8')) as EconomyConfig;
 const levels = JSON.parse(readFileSync(join(CONFIG, 'levels.json'), 'utf8')) as LevelsConfig;
+// 过关金币按目标盆数算：每一关的目标盆数从题面文件读
+const potsOf = (file: number): number =>
+  (JSON.parse(readFileSync(join(CONFIG, 'levels', `level_${String(file).padStart(4, '0')}.json`), 'utf8')) as { target: number }).target;
 const cards = (JSON.parse(readFileSync(join(CONFIG, 'cards.json'), 'utf8')) as { cards: CardDef[] }).cards;
 const DAYS = Number(arg('days', '30'));
 const PER_DAY = Number(arg('levels', '10'));
@@ -85,7 +88,7 @@ function run(seed: number): Tally {
       won++;
       t.levels++;
       earn(() => {
-        const res = Settle.win(save, eco, { level, challenge: kind !== 'normal', boss: kind === 'boss', day, now });
+        const res = Settle.win(save, eco, { level, challenge: kind !== 'normal', boss: kind === 'boss', pots: potsOf(Meta.levelFile(level, levels.total)), day, now });
         if (res.chest_ok) LevelChest.open(save, eco, cards, level, kind !== 'normal', rng);
       });
       Tasks.add(save, eco, day, 'clear', 10);
