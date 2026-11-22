@@ -8,7 +8,7 @@ import type { GameEvent, GameState } from '../core/flower/rules';
 import { Move, PARK, Rope } from '../core/flower/types';
 import * as fx from '../ui/fx';
 import { at, box, hex, img, opacity, slice, TAP_SLOP, tint } from '../ui/kit';
-import { darken, drawBouquet, drawFlower, drawPot, drawSpot, drawTrellis, lighten } from './draw';
+import { darken, drawBouquet, drawFlower, drawOutline, drawPot, drawSpot, drawTrellis, lighten } from './draw';
 
 type BoardCfg = GameUiConfig['board'];
 type FlowerCfg = GameUiConfig['flowers'];
@@ -44,6 +44,8 @@ export interface BoardHooks {
   onMove: (from: number, first: number, to: number) => boolean;
   /** 收了一盆：盆口冒出的那束花在 board 里的位置和大小、颜色、这是第几盆（GamePage 让花束飞进收花篮、夸一句、算连击） */
   onCollect: (x: number, y: number, color: number, count: number, size: number) => void;
+  /** 玩家拿起了一段花（收掉正在演示的提示） */
+  onGrab: () => void;
   /** 能不能操作（暂停、结束、演示时不能） */
   canTouch: () => boolean;
   sound: (name: string) => void;
@@ -323,6 +325,7 @@ export class Board {
     }
     this.grab = { from, first, nodes, base, start, dragging: false, picked: false, dx: 0, dy: 0 };
     this.showTargets(from, first);
+    this.hooks.onGrab();
     this.hooks.sound('bo');
   }
 
@@ -633,35 +636,48 @@ export class Board {
 
   // ---------------------------------------------------------------- 提示
 
-  /** 提示一步：圈出要拿的那一段，目标绳亮起，一只手从这一段划到目标绳。返回提示节点（调用方负责销毁） */
+  /**
+   * 提示一步（闲着不点、提示技能、第一关的引导）：描边框圈出要拿的那一段，目标绳的空位上出落点圈，
+   * 一只手按住这一段拖到目标绳、松开，反复演示。返回提示节点（调用方负责销毁）
+   */
   hint(m: Move): Node | null {
     const [from, first, to] = m;
     const r = this.s.ropes[from];
-    if (!r || !this.views[to]) return null;
-    const n = box('hint', this.lift, this.w, this.h);
+    const dest = this.s.ropes[to];
+    if (!r || !dest || !this.views[to]) return null;
+    const n = box('hint', this.marks, this.w, this.h);
     const count = r.f.length - first;
     const x = this.ropeX(from);
+    const tx = this.ropeX(to);
     const y0 = this.cellY(first);
     const y1 = this.cellY(r.f.length - 1);
-    const ring = slice(n, 'kit/round_white', this.colW * 0.96, Math.abs(y0 - y1) + this.cellH, 'ring');
-    setColor(ring, hex(this.fc.glowOk, 120));
-    at(ring, x, (y0 + y1) / 2);
-    fx.breathe(ring, 0.05, 0.8);
-    const tv = this.views[to] as RopeView;
-    const tr = this.s.ropes[to] as Rope;
-    const glow = tint(n, this.colW - 6, this.cellH * Math.max(1, count), hex(this.fc.glowOk), 'target');
-    opacity(glow).opacity = 120;
-    at(glow, tv.root.position.x, this.cellY(tr.f.length + (count - 1) / 2));
-    fx.breathe(glow, 0.06, 0.8);
+    const pad = this.flower * 1.08;
+    const frame = drawOutline(n, pad, y0 - y1 + pad, hex(this.fc.hint));
+    at(frame, x, (y0 + y1) / 2);
+    fx.breathe(frame, 0.04, 0.9);
+    for (let k = 0; k < count; k++) {
+      const sp = drawSpot(n, this.flower * 0.94, hex(this.fc.hint));
+      at(sp, tx, this.cellY(dest.f.length + k));
+      tween(sp).repeatForever(tween(sp).by(6, { angle: -360 })).start();
+    }
+    // 手：指尖在图的左上（按在这一段最上面那朵上），按下 → 拖过去 → 松开淡出 → 回到起点
     const hand = img(n, 'skin/j_finger', 84, 120, 'finger');
-    const ay = (y0 + y1) / 2;
-    at(hand, x + 20, ay - 50);
+    const op = opacity(hand);
+    const p0 = new Vec3(x + 17, y0 - 60, 0);
+    const p1 = new Vec3(tx + 17, this.cellY(dest.f.length) - 60, 0);
     const loop = (): void => {
       if (!hand.isValid) return;
-      hand.setPosition(x + 20, ay - 50, 0);
+      hand.setPosition(p0);
+      hand.setScale(1.12, 1.12, 1);
+      op.opacity = 0;
+      tween(op).to(0.15, { opacity: 255 }).delay(1.05).to(0.2, { opacity: 0 }).start();
       tween(hand)
-        .to(0.7, { position: new Vec3(tv.root.position.x + 20, this.cellY(tr.f.length) - 50, 0) }, { easing: 'quadInOut' })
-        .delay(0.35)
+        .to(0.2, { scale: new Vec3(0.94, 0.94, 1) }, { easing: 'quadOut' })
+        .delay(0.12)
+        .to(0.7, { position: p1 }, { easing: 'quadInOut' })
+        .delay(0.12)
+        .to(0.2, { scale: new Vec3(1.12, 1.12, 1) })
+        .delay(0.3)
         .call(loop)
         .start();
     };

@@ -47,8 +47,9 @@
  },
  "hint": {
   "tutorialLevels": 2,
-  "tutorialSeconds": 0.8,
-  "seconds": 8.0
+  "tutorialSeconds": 2.5,
+  "seconds": 8.0,
+  "firstSeconds": 0.6
  },
  "tips": {
   "1": "TIP_RULE",
@@ -102,7 +103,7 @@
   "maxFlower": 132,
   "flowerOfCol": 0.82,
   "cellOfFlower": 1.04,
-  "beamH": 24,
+  "beamH": 28,
   "lineW": 6,
   "ropeTop": 18,
   "liftScale": 1.08,
@@ -113,7 +114,7 @@
   "introStagger": 0.06
  },
  "flowers": {
-  "_comment": "花的样子（出图前的占位花，docs/01 第 3 节）：每种颜色一种花形（花瓣颜色、花心颜色、几瓣、花瓣大小、花瓣离中心多远、花心大小，都是花直径的比例）。hidden 是问号花；park 白盆、parkLine 白绳；beam 花架的藤条；basket 收花篮；vine 藤蔓、plaque 锁牌；glowOk 能放的绳、glowFrom 出发的绳",
+  "_comment": "花的样子（出图前的占位花，docs/01 第 3 节）：每种颜色一种花形（花瓣颜色、花心颜色、几瓣、花瓣大小、花瓣离中心多远、花心大小，都是花直径的比例）。hidden 是问号花；park 白盆、parkLine 白绳；beam 花架的藤条；basket 收花篮；vine 藤蔓、plaque 锁牌；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
   "kinds": [
    {
     "petal": "#F2464E",
@@ -201,8 +202,9 @@
   "beam": "#5FAE4E",
   "vine": "#3E9A4A",
   "plaque": "#C8925A",
-  "glowOk": "#7CF08A",
+  "glowOk": "#B8FF9E",
   "glowFrom": "#E5E7EB",
-  "basket": "#D9A45B"
+  "basket": "#D9A45B",
+  "hint": "#FFE45C"
  }
 }

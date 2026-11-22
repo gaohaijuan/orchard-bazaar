@@ -255,14 +255,35 @@ export function drawSpot(parent: Node | null, d: number, c: Color, name = 'spot'
   g.fillColor = alpha(c, 46);
   g.circle(0, 0, d / 2);
   g.fill();
-  g.strokeColor = c;
-  g.lineWidth = Math.max(3, d * 0.06);
+  const lw = Math.max(3, d * 0.06);
   const seg = 8;
-  for (let i = 0; i < seg; i++) {
-    const a0 = (i / seg) * Math.PI * 2;
-    g.arc(0, 0, d / 2 - g.lineWidth / 2, a0, a0 + (Math.PI * 2 * 0.62) / seg, true);
-    g.stroke();
+  for (const [col, width] of [[alpha(darken(c, 0.5), 110), lw + 4], [c, lw]] as const) {
+    g.strokeColor = col;
+    g.lineWidth = width;
+    for (let i = 0; i < seg; i++) {
+      const a0 = (i / seg) * Math.PI * 2;
+      g.arc(0, 0, d / 2 - lw / 2 - 2, a0, a0 + (Math.PI * 2 * 0.62) / seg, true);
+      g.stroke();
+    }
   }
+  return g.node;
+}
+
+/** 提示框：圆角的描边框加一层很淡的底，圈住要拿的那一段花（宽 w 高 h，中心在节点原点） */
+export function drawOutline(parent: Node | null, w: number, h: number, c: Color, name = 'outline'): Node {
+  const g = pen(parent, name, w, h);
+  const r = Math.min(w, h) * 0.46;
+  g.fillColor = alpha(c, 40);
+  g.roundRect(-w / 2, -h / 2, w, h, r);
+  g.fill();
+  g.strokeColor = alpha(darken(c, 0.45), 120);
+  g.lineWidth = 9;
+  g.roundRect(-w / 2, -h / 2, w, h, r);
+  g.stroke();
+  g.strokeColor = c;
+  g.lineWidth = 5;
+  g.roundRect(-w / 2, -h / 2, w, h, r);
+  g.stroke();
   return g.node;
 }
 

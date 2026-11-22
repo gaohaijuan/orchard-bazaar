@@ -343,6 +343,7 @@ export class GamePage extends Page {
     const ui0 = App.config.ui;
     this.board = new Board(holder, Screen.W - 16, fh, this.s, ui0.board, ui0.flowers, {
       onMove: (from, first, to) => this.doMove(from, first, to),
+      onGrab: () => this.clearHint(),
       onCollect: (x, y, color, count, size) => this.collected(x, y + (this.fieldTop + this.fieldBottom) / 2, color, count, size),
       canTouch: () => !this.arg.demo && !this.ended && !this.paused && this.s.status === Status.PLAYING && !this.tutorNode,
       // 拿起、落下轻震一下，收满一盆震得重一点
@@ -868,13 +869,12 @@ export class GamePage extends Page {
     // 闲着不点：亮提示
     this.idle += dt;
     const hint = App.config.ui.hint;
-    const wait = this.arg.level <= hint.tutorialLevels ? hint.tutorialSeconds : hint.seconds;
-    if (!this.arg.demo && !this.hintNode && !this.tutorNode && this.idle > wait && this.s.status === Status.PLAYING) {
+    // 前几关等得短；第一关一步还没走时几乎马上演示（开局引导）
+    const early = this.arg.level <= hint.tutorialLevels;
+    const wait = early ? (this.moved || this.arg.level > 1 ? hint.tutorialSeconds : hint.firstSeconds) : hint.seconds;
+    if (!this.arg.demo && !App.flags.autoplay && !this.hintNode && !this.tutorNode && !this.board.busy && this.idle > wait && this.s.status === Status.PLAYING) {
       const m = Solver.hint(this.s, App.config.levels.hintBudget);
-      if (m) {
-        this.hintNode = this.board.hint(m);
-        if (this.hintNode && this.arg.level <= hint.tutorialLevels) addFinger(this.hintNode);
-      }
+      if (m) this.hintNode = this.board.hint(m);
     }
     if (this.tutor && !this.tutorNode) Flow.checkTutorial(this);
     // 玩法：演示（调试页）按参考解点；机器人代打（./run.sh auto）按提示点
