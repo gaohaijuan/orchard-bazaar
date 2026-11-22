@@ -134,81 +134,70 @@ function pen(parent: Node | null, name: string, w = 0, h = 0): Graphics {
 
 // ---------------------------------------------------------------- 花
 
-/** 一片花瓣（根在原点，尖朝上，长 r）。每种花一种瓣形：round 圆瓣、point 尖瓣、thin 细长瓣、heart 瓣尖带缺口 */
+/**
+ * 一片花瓣（根在原点，尖朝上，长 r）。九种花是同一套画法：都是圆润的花瓣，只有三种瓣形——
+ * round 圆瓣、heart 瓣尖带缺口、drop 水滴瓣；靠瓣形、瓣数、花心大小和颜色区分
+ */
 function petal(p: Pen, shape: string, r: number, n: number): void {
-  if (shape === 'point') {
-    const w = r * (n <= 6 ? 0.46 : 0.36);
-    p.M(0, 0).C(w, -r * 0.25, w, -r * 0.75, 0, -r).C(-w, -r * 0.75, -w, -r * 0.25, 0, 0).Z();
-  } else if (shape === 'thin') {
-    p.ellipse(0, -r * 0.62, r * (n >= 12 ? 0.2 : 0.25), r * 0.4);
-  } else if (shape === 'heart') {
-    const w = r * (n <= 4 ? 0.62 : 0.52);
+  if (shape === 'heart') {
+    const w = r * (n <= 4 ? 0.62 : n <= 5 ? 0.52 : 0.44);
     p.M(0, 0)
       .C(w * 1.25, -r * 0.18, w * 1.15, -r * 1.12, 0, -r * 0.78)
       .C(-w * 1.15, -r * 1.12, -w * 1.25, -r * 0.18, 0, 0)
       .Z();
+  } else if (shape === 'drop') {
+    const w = r * (n <= 5 ? 0.46 : 0.38);
+    p.M(0, 0).C(w, -r * 0.2, w * 1.35, -r * 0.96, 0, -r).C(-w * 1.35, -r * 0.96, -w, -r * 0.2, 0, 0).Z();
   } else {
-    p.ellipse(0, -r * 0.56, r * (n <= 5 ? 0.5 : n <= 6 ? 0.4 : 0.33), r * 0.46);
+    p.ellipse(0, -r * 0.56, r * (n <= 5 ? 0.5 : n <= 6 ? 0.42 : n <= 8 ? 0.34 : 0.28), r * 0.46);
   }
 }
 
+/** 各种瓣形画出来的外径不一样，这里换算成一样大：连同深色衬边，花的最外沿正好是直径 d */
+const PETAL_REACH: Record<string, number> = { round: 1.02, heart: 0.97, drop: 1.0 };
+const EDGE = 1.07;
+
 /** 在画笔的原点画一朵直径 d 的花：深色衬边 → 花瓣 → 瓣尖一层浅色 → 高光 → 花心 */
 function paintFlower(p: Pen, kind: FlowerKind, d: number): void {
-  const r = d / 2;
+  const full = d / 2;
+  const r = full / ((PETAL_REACH[kind.shape] ?? 1.02) * EDGE);
   const n = kind.petals;
   const base = hex(kind.petal);
   const center = hex(kind.center);
-  for (let i = 0; i < n; i++) petal(p.sub(0, 0, 1.07, (360 * i) / n), kind.shape, r, n);
+  for (let i = 0; i < n; i++) petal(p.sub(0, 0, EDGE, (360 * i) / n), kind.shape, r, n);
   p.fill(darken(base, 0.3));
   for (let i = 0; i < n; i++) petal(p.sub(0, 0, 1, (360 * i) / n), kind.shape, r, n);
   p.fill(base);
   for (let i = 0; i < n; i++) petal(p.sub(0, 0, 1, (360 * i) / n).sub(0, -r * 0.36, 0.6), kind.shape, r, n);
   p.fill(alpha(lighten(base, 0.5), 150));
-  if (kind.shape !== 'thin') {
-    for (let i = 0; i < n; i++) p.sub(0, 0, 1, (360 * i) / n).sub(-r * 0.1, -r * 0.74, 1, -25).ellipse(0, 0, r * 0.1, r * 0.055);
-    p.fill(alpha(WHITE, 140));
-  }
-  const cr = r * (kind.shape === 'thin' ? 0.4 : kind.shape === 'point' ? 0.3 : 0.24);
+  for (let i = 0; i < n; i++) p.sub(0, 0, 1, (360 * i) / n).sub(-r * 0.1, -r * 0.74, 1, -25).ellipse(0, 0, r * 0.1, r * 0.055);
+  p.fill(alpha(WHITE, 140));
+  const cr = full * kind.core;
+  if (cr <= 0) return;
   p.circle(0, 0, cr * 1.13).fill(darken(center, 0.32));
   p.circle(0, 0, cr).fill(center);
   p.ellipse(-cr * 0.3, -cr * 0.35, cr * 0.32, cr * 0.2).fill(alpha(WHITE, 165));
 }
 
-/** 问号花：一个没开的花苞（「?」由调用方叠字） */
-function paintBud(p: Pen, d: number): void {
-  const r = d / 2;
-  const body = (k: number, w: number): void => {
-    p.M(0, -r * k)
-      .C(r * w, -r * 0.35 * k, r * w * 0.95, r * 0.75 * k, 0, r * 0.92 * k)
-      .C(-r * w * 0.95, r * 0.75 * k, -r * w, -r * 0.35 * k, 0, -r * k)
-      .Z();
-  };
-  body(1, 0.95);
-  p.fill(hex('#7E9A8A'));
-  body(0.9, 0.84);
-  p.fill(hex('#B7CDBD'));
-  body(0.9, 0.32);
-  p.fill(hex('#CFE0D4'));
-  p.M(-r * 0.62, r * 0.5).C(-r * 0.2, r * 0.2, r * 0.2, r * 0.2, r * 0.62, r * 0.5).C(r * 0.4, r, -r * 0.4, r, -r * 0.62, r * 0.5).Z();
-  p.fill(hex('#5FA05A'));
-}
+/** 问号花：和别的花一样大的一朵灰花，没有花心（「?」由调用方叠字） */
+const HIDDEN: FlowerKind = { petal: '#9CA3AF', center: '#9CA3AF', petals: 5, shape: 'round', core: 0 };
 
 function kindOf(fc: FlowerCfg, color: number): FlowerKind {
   return fc.kinds[color % fc.kinds.length];
 }
 
 /**
- * 一朵花：每种颜色一种花形（瓣形、瓣数、花心都不同），不只靠颜色区分（docs/01 第 3 节）。
- * color < 0 = 问号花（花苞上一个「?」）
+ * 一朵花：九种颜色同一套画法、一样大，靠瓣形、瓣数、花心和颜色区分（docs/01 第 3 节）。
+ * color < 0 = 问号花（灰色的花上一个「?」）
  */
 export function drawFlower(parent: Node | null, color: number, s: number, fc: FlowerCfg, name = 'flower'): Node {
   const g = pen(parent, name, s, s);
   const p = new Pen(g);
   if (color >= 0) paintFlower(p, kindOf(fc, color), s);
   else {
-    paintBud(p, s * 0.92);
-    const q = text(g.node, '?', Math.round(s * 0.46), { color: hex('#FFFFFF'), outline: hex('#51685A'), outlineWidth: 4 });
-    at(q.node, 0, -s * 0.02);
+    paintFlower(p, HIDDEN, s);
+    const q = text(g.node, '?', Math.round(s * 0.52), { color: hex('#FFFFFF'), outline: hex('#5B6472'), outlineWidth: 4 });
+    at(q.node, 0, s * 0.01);
   }
   return g.node;
 }
@@ -406,16 +395,26 @@ export function drawLattice(parent: Node | null, w: number, h: number, fc: Flowe
   return g.node;
 }
 
-/** 收成花廊左头的圆牌（中心在节点原点，半径 r；「3/10」由调用方叠字） */
-export function drawBadge(parent: Node | null, r: number, fc: FlowerCfg, name = 'badge'): Node {
-  const g = pen(parent, name, r * 2, r * 2);
+/** 收成花廊上方居中的页签（中心在节点原点，宽 w 高 h；「3/10」由调用方叠字）：上边圆角，下边向两侧撇开、接在底板上 */
+export function drawTab(parent: Node | null, w: number, h: number, fc: FlowerCfg, name = 'tab'): Node {
+  const g = pen(parent, name, w, h);
   const p = new Pen(g);
-  const green = hex(fc.vine);
-  p.circle(0, 5, r).fill(alpha(hex('#1B3B5A'), 50));
-  p.circle(0, 0, r).fill(darken(green, 0.12));
-  p.circle(0, 0, r * 0.88).fill(lighten(green, 0.16));
-  p.circle(0, 0, r * 0.88).stroke(alpha(lighten(green, 0.6), 200), 4);
-  p.M(-r * 0.52, -r * 0.52).C(-r * 0.38, -r * 0.7, -r * 0.1, -r * 0.76, r * 0.1, -r * 0.7).stroke(alpha(WHITE, 140), 6);
+  const green = lighten(hex(fc.vine), 0.12);
+  const shape = (x: number, t: number, flare: number, r: number): void => {
+    p.M(-x - flare, h / 2)
+      .Q(-x, h / 2, -x, h / 2 - flare)
+      .L(-x, t + r)
+      .Q(-x, t, -x + r, t)
+      .L(x - r, t)
+      .Q(x, t, x, t + r)
+      .L(x, h / 2 - flare)
+      .Q(x, h / 2, x + flare, h / 2)
+      .Z();
+  };
+  shape(w / 2, -h / 2, 16, 20);
+  p.fill(green);
+  shape(w / 2 - 7, -h / 2 + 7, 10, 14);
+  p.fill(hex('#F4FBE8'));
   return g.node;
 }
 
@@ -488,64 +487,87 @@ export function drawBackdrop(parent: Node | null, w: number, h: number, name = '
   return g.node;
 }
 
-// ---------------------------------------------------------------- 结算页的大花篮
+// ---------------------------------------------------------------- 结算页的竹花架
+
+/** 一根竹竿（从 (x0, y0) 到 (x1, y1)，粗 t），画在画笔 p 上 */
+function bambooBar(p: Pen, x0: number, y0: number, x1: number, y1: number, t: number, c: Color): void {
+  p.M(x0, y0).L(x1, y1).stroke(darken(c, 0.35), t + 4);
+  p.M(x0, y0).L(x1, y1).stroke(c, t);
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  const nx = (-dy / len) * t * 0.22;
+  const ny = (dx / len) * t * 0.22;
+  p.M(x0 - nx, y0 - ny).L(x1 - nx, y1 - ny).stroke(alpha(WHITE, 110), t * 0.22);
+  // 竹节
+  const joints = Math.max(1, Math.round(len / 110));
+  for (let i = 1; i <= joints; i++) {
+    const f = i / (joints + 1);
+    const jx = x0 + dx * f;
+    const jy = y0 + dy * f;
+    p.M(jx + nx * 2.4, jy + ny * 2.4).L(jx - nx * 2.4, jy - ny * 2.4);
+  }
+  p.stroke(darken(c, 0.4), 4, false);
+}
 
 /**
- * 一篮收成（结算页的主角）：一只大藤篮，插满这一关收到的花，篮身系一条缎带。colors 是收盆的颜色（按先后）；
- * 照这个顺序轮着插，最少 3 朵、最多 7 朵。返回 { node, flowers }：flowers 是插着的花（演出时一朵朵冒出来）。
- * 篮底在节点原点，整体约 s 宽、1.05 s 高
+ * 这一关的收成（结算页的主角，docs/ux/result.md）：一座竹花架，每收一盆就摆上一篮那种花（照收盆的先后，最多 10 篮），
+ * 下面一块草地。几层按篮数定：3 篮以内 1 层，6 篮以内 2 层，再多 3 层。
+ * 返回 { node, items, height }：items 是一篮篮花（演出时一篮篮落到架子上）；架脚在节点原点，整体宽 s、高 height
  */
-export function drawHarvest(parent: Node | null, colors: number[], s: number, fc: FlowerCfg): { node: Node; flowers: Node[] } {
-  const n = box('harvest', parent, s, s * 1.05);
-  const k = s / 412;
-  const c = hex(fc.basket);
-  const dark = darken(c, 0.32);
+export function drawRack(parent: Node | null, colors: number[], s: number, fc: FlowerCfg): { node: Node; items: Node[]; height: number } {
+  const got = colors.filter((x) => x >= 0).slice(0, 10);
+  const n = got.length;
+  const tiers = n <= 3 ? 1 : n <= 6 ? 2 : 3;
+  const gap = 132;
+  const k = s / 440;
+  const top = -(tiers * gap + 26);
+  const root = box('rack', parent, s, -top * k + 60 * k);
+  const p = new Pen(pen(root, 'frame'), 0, 0, k);
+  const bamboo = hex(fc.beam);
   const green = hex(fc.vine);
-  // 后面：提手、叶子
-  const back = new Pen(pen(n, 'back'), 0, 0, k);
-  for (const [col, width] of [[dark, 30], [lighten(c, 0.25), 16]] as const) {
-    back.M(-160, -170).C(-160, -530, 160, -530, 160, -170).stroke(col, width);
+  // 草地和两丛叶子
+  p.ellipse(0, 6, 236, 40).fill(alpha(hex('#1B3B5A'), 60));
+  p.ellipse(0, 0, 230, 38).fill(lighten(green, 0.3));
+  p.ellipse(0, -6, 210, 28).fill(lighten(green, 0.42));
+  for (const sx of [-1, 1]) {
+    for (const [a, l] of [[-34, 96], [-8, 118], [20, 92]]) {
+      const q = p.sub(sx * 196, -8, 1, sx * a);
+      q.M(0, 0).C(-26, -l * 0.4, -20, -l * 0.85, 0, -l).C(20, -l * 0.85, 26, -l * 0.4, 0, 0).Z().fill(a === -8 ? lighten(green, 0.1) : darken(green, 0.06));
+    }
   }
-  for (const [a, l] of [[-70, 190], [-46, 210], [-22, 200], [22, 200], [46, 210], [70, 190]]) {
-    const q = back.sub(0, -160, 1, a);
-    q.M(0, 0).C(-44, -l * 0.4, -34, -l * 0.85, 0, -l).C(34, -l * 0.85, 44, -l * 0.4, 0, 0).Z().fill(Math.abs(a) === 46 ? lighten(green, 0.12) : darken(green, 0.05));
-    q.M(0, -10).L(0, -l + 20).stroke(darken(green, 0.3), 4);
+  // 两根斜着的立柱（人字架），每层一根横竿，交点缠麻绳
+  const half0 = 190;
+  const halfTop = 190 - tiers * 22;
+  for (const sx of [-1, 1]) bambooBar(p, sx * half0, -4, sx * halfTop, top, 20, bamboo);
+  const tan = hex(fc.basket);
+  const rails: { y: number; half: number }[] = [];
+  for (let t = 0; t < tiers; t++) {
+    const y = -(22 + t * gap);
+    const half = half0 + ((halfTop - half0) * (-y - 4)) / (-top - 4) + 26;
+    rails.push({ y, half });
+    bambooBar(p, -half, y, half, y, 18, bamboo);
+    for (const sx of [-1, 1]) {
+      p.rr(sx * (half - 26) - 12, y - 14, 24, 28, 7).fill(tan);
+      p.M(sx * (half - 26) - 12, y - 6).L(sx * (half - 26) + 12, y + 2);
+      p.M(sx * (half - 26) - 12, y + 4).L(sx * (half - 26) + 12, y + 10);
+      p.stroke(alpha(darken(tan, 0.35), 180), 2.5, false);
+    }
   }
-  // 花：后排在上、前排在下
-  const got = colors.filter((x) => x >= 0);
-  const count = got.length === 0 ? 0 : Math.max(3, Math.min(7, got.length));
-  const spots: [number, number, number, number][] =
-    count <= 3
-      ? [[-112, -252, 172, -12], [0, -326, 180, 0], [112, -252, 172, 12]]
-      : [[-150, -280, 136, -18], [-52, -338, 136, -6], [56, -338, 136, 6], [152, -280, 136, 18], [-104, -208, 146, -10], [0, -236, 146, 0], [104, -208, 146, 10]];
-  const order = count <= 3 ? [0, 1, 2] : count === 4 ? [1, 2, 4, 6] : count === 5 ? [0, 1, 2, 3, 5] : count === 6 ? [0, 1, 2, 3, 4, 6] : [0, 1, 2, 3, 4, 5, 6];
-  const flowers: Node[] = [];
-  order.slice(0, count).forEach((si, i) => {
-    const [x, y, d, rot] = spots[si];
-    const f = drawFlower(n, got[i % got.length], d * k, fc, `f${i}`);
-    at(f, x * k, -y * k);
-    f.angle = -rot;
-    flowers.push(f);
-  });
-  // 前面：篮身、编纹、篮沿、缎带蝴蝶结
-  const p = new Pen(pen(n, 'front'), 0, 0, k);
-  p.M(-190, -170).L(-150, -22).Q(-144, 0, -120, 0).L(120, 0).Q(144, 0, 150, -22).L(190, -170).Z().fill(c);
-  p.M(70, -170).L(190, -170).L(150, -22).Q(144, 0, 120, 0).L(40, 0).Q(84, -40, 70, -170).Z().fill(alpha(dark, 80));
-  for (const [y, half] of [[-128, 176], [-88, 165], [-48, 153]]) p.M(-half, y).L(half, y);
-  p.stroke(alpha(dark, 150), 9);
-  for (let x = -140; x <= 140; x += 40) p.M(x, -168).L(x * 0.8, -4);
-  p.stroke(alpha(dark, 100), 6, false);
-  p.rr(-206, -190, 412, 44, 22).fill(lighten(c, 0.25));
-  p.rr(-206, -166, 412, 20, 10).fill(alpha(dark, 140));
-  p.rr(-186, -182, 230, 10, 5).fill(alpha(WHITE, 130));
-  const bow = p.sub(0, -96);
-  const red = hex('#FF6B57');
-  const red2 = hex('#E23B34');
-  bow.M(0, 0).C(-50, -46, -96, -40, -92, 0).C(-96, 40, -50, 46, 0, 0).Z().fill(red);
-  bow.M(0, 0).C(50, -46, 96, -40, 92, 0).C(96, 40, 50, 46, 0, 0).Z().fill(red2);
-  bow.M(-10, 8).L(-40, 84).L(-16, 70).L(-2, 96).Z().fill(red2);
-  bow.M(10, 8).L(40, 84).L(16, 70).L(2, 96).Z().fill(red);
-  bow.circle(0, 0, 20).fill(lighten(red, 0.2));
-  bow.ellipse(-6, -7, 7, 4).fill(alpha(WHITE, 150));
-  return { node: n, flowers };
+  // 篮子：从下往上一层层摆，多出来的放在下面几层
+  const per = Math.floor(n / tiers);
+  const extra = n % tiers;
+  const items: Node[] = [];
+  let idx = 0;
+  for (let t = 0; t < tiers; t++) {
+    const count = per + (t < extra ? 1 : 0);
+    const rail = rails[t];
+    const bw = Math.min(118, ((rail.half - 30) * 2) / Math.max(1, count));
+    for (let i = 0; i < count; i++) {
+      const node = drawBasket(root, bw * 0.92 * k, fc, got[idx++]);
+      at(node, (i - (count - 1) / 2) * bw * k, (-rail.y + 9) * k);
+      items.push(node);
+    }
+  }
+  return { node: root, items, height: (-top + 70) * k };
 }

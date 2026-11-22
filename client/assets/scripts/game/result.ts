@@ -11,30 +11,18 @@ import { at, box, Btn, button, COLOR, fit, img, onTap, opacity, plate, slice, te
 import { cardItem, prizeCell, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page } from '../ui/shell';
-import { drawBackdrop, drawHarvest } from './draw';
+import { Board } from './board';
+import { drawBackdrop, drawRack } from './draw';
 import * as Flow from './flow';
 import { kindTag, levelKind } from './levelKind';
 
 /** 底部 Banner 广告的高度（设计单位） */
 const BANNER_H = 120;
 
-/** 收成花篮的常驻动效：左右轻晃 4°（docs/ux/result.md） */
-function sway(n: Node): void {
-  Tween.stopAllByTarget(n);
-  n.angle = 0;
-  tween(n)
-    .to(0.6, { angle: 4 }, { easing: 'sineOut' })
-    .call(() => {
-      tween(n)
-        .repeatForever(tween(n).to(1.2, { angle: -4 }, { easing: 'sineInOut' }).to(1.2, { angle: 4 }, { easing: 'sineInOut' }))
-        .start();
-    })
-    .start();
-}
-
 export class ResultPage extends Page {
   private d!: Flow.WinData;
   private content!: Node;
+  private behind!: Node;
   private skipTo: (() => void) | null = null;
 
   /** 演出播完：连击送的卡、宝箱开出的卡依次翻面；机器人代打时翻完自己进下一关 */
@@ -44,9 +32,10 @@ export class ResultPage extends Page {
   }
 
   build(root: Node): void {
-    // 背景和局内一样的小花园，上面压一层深蓝（设计稿：结算像是盖在场地上面）
+    // 结算像是盖在场地上面：背景和局内一样的小花园，中间垫着过关那一刻的场地（show 里画），上面压一层深蓝
     drawBackdrop(root, Screen.W, Screen.H);
-    opacity(tint(root, Screen.W, Screen.H, new Color(14, 42, 92, 255), 'dim')).opacity = 190;
+    this.behind = box('behind', root, Screen.W, Screen.H);
+    opacity(tint(root, Screen.W, Screen.H, new Color(12, 30, 66, 255), 'dim')).opacity = 196;
     this.content = box('content', root, Screen.W, Screen.H);
     onTap(root, () => this.skipTo?.(), { press: 0, sound: null });
   }
@@ -65,6 +54,16 @@ export class ResultPage extends Page {
     this.d = arg as Flow.WinData;
     this.content.destroyAllChildren();
     const d = this.d;
+    // 过关那一刻的场地（不能点），垫在深蓝层下面
+    this.behind.destroyAllChildren();
+    if (d.state) {
+      const ui0 = App.config.ui;
+      const fh = Screen.H * 0.58;
+      const holder = box('field', this.behind, Screen.W, fh);
+      at(holder, 0, Screen.H * 0.03);
+      const idle = { onMove: () => false, onGrab: () => undefined, onCollect: () => undefined, canTouch: () => false, sound: () => undefined };
+      new Board(holder, Screen.W - 16, fh, d.state, ui0.board, ui0.flowers, idle).build(d.state);
+    }
     const r = d.result;
     const c = this.content;
     const cfg = App.config.ui.win;
@@ -79,11 +78,9 @@ export class ResultPage extends Page {
     const ribbonY = top - 270;
     // 横幅下面一行小字说星级（三星「完美」，没到三星告诉怎么拿），宝箱让出这一行
     const noteY = ribbonY - 122;
-    // 中间的主角：这一关的收成（一只大藤篮）。hero* 是它的位置：heroY 是光芒和星星起飞的中心，baseY 是篮底
-    const room = noteY - 30 - (rowY + 95);
-    const hs = Math.min(360, room / 1.12);
-    const heroY = (noteY - 30 + rowY + 95) / 2;
-    const baseY = heroY - hs * 0.54;
+    // 中间的主角：这一关的收成（竹花架上一篮篮花）。heroY 是光芒和星星起飞的中心，baseY 是架脚
+    const room = noteY - 34 - (rowY + 95);
+    const heroY = (noteY - 34 + rowY + 95) / 2;
 
     // 横幅与星星
     const ribbon = plate(c, 'skin/f_ribbon', 700, 200, 'ribbon');
@@ -102,13 +99,22 @@ export class ResultPage extends Page {
       at(st, starPos[i][0], starPos[i][1]);
       stars.push(st);
     }
-    // 这一关的收成（docs/ux/result.md）：大藤篮插满这一关收到的花，后面一圈转着的光芒
-    const rays = fx.rays(c, hs * 1.7);
+    // 这一关的收成（docs/ux/result.md）：竹花架，每收一盆摆上一篮那种花；后面一圈转着的光芒。
+    // 先按最宽画一遍量出高度，放不下就按比例缩小
+    const fcs = App.config.ui.flowers;
+    let rack = drawRack(null, d.harvest ?? [], 440, fcs);
+    if (rack.height > room) {
+      rack.node.destroy();
+      rack = drawRack(null, d.harvest ?? [], Math.max(240, (440 * room) / rack.height), fcs);
+    }
+    const hero = rack.node;
+    const rays = fx.rays(c, Math.max(420, rack.height * 1.5));
     at(rays, 0, heroY);
     opacity(rays).opacity = 0;
-    const harvest = drawHarvest(c, d.harvest ?? [], hs, App.config.ui.flowers);
-    const hero = harvest.node;
+    c.addChild(hero);
+    const baseY = heroY - rack.height / 2 + 30;
     at(hero, 0, baseY);
+    const itemHome = rack.items.map((n) => n.position.clone());
 
     // 奖励一排：金币总数、技能、收藏卡、首胜（docs/01：图标 + 数字，不写明细）
     const pill = slice(c, 'kit/panel_glass', 660, 170, 'rewards');
@@ -233,11 +239,14 @@ export class ResultPage extends Page {
       hero.setScale(1, 1, 1);
       hero.angle = 0;
       opacity(hero).opacity = 255;
-      for (const f of harvest.flowers) {
-        Tween.stopAllByTarget(f);
-        f.setScale(1, 1, 1);
-      }
-      sway(hero);
+      rack.items.forEach((n, i) => {
+        Tween.stopAllByTarget(n);
+        Tween.stopAllByTarget(opacity(n));
+        n.active = true;
+        n.setScale(1, 1, 1);
+        n.setPosition(itemHome[i]);
+        fx.bob(n, 3, 2.2, i * 0.35);
+      });
       opacity(rays).opacity = 255;
       rays.setScale(1, 1, 1);
       tween(rays).repeatForever(tween(rays).by(6, { angle: 360 })).start();
@@ -283,23 +292,34 @@ export class ResultPage extends Page {
       .start();
     sfx('win');
 
-    // 2. 大花篮弹出来（压扁、拉长、回弹），花一朵朵冒出来（每朵 0.05 秒、各响一声），之后左右轻晃
+    // 2. 竹花架弹出来（压扁、拉长、回弹），一篮篮花从上面落到架子上（每篮 0.07 秒、各响一声、落下压一下），之后各自轻轻浮动
     const heroAt = 0.15;
-    hero.setScale(0.2, 0.2, 1);
+    hero.setScale(0.01, 0.01, 1);
     opacity(hero).opacity = 0;
-    for (const f of harvest.flowers) f.setScale(0, 0, 1);
+    for (const n of rack.items) n.active = false;
     tween(opacity(hero)).delay(heroAt).to(0.1, { opacity: 255 }).start();
     tween(hero)
       .delay(heroAt)
-      .to(0.2, { scale: new Vec3(1.14, 0.88, 1) }, { easing: 'quadOut' })
-      .to(0.1, { scale: new Vec3(0.94, 1.08, 1) })
+      .to(0.2, { scale: new Vec3(1.12, 0.9, 1) }, { easing: 'quadOut' })
+      .to(0.1, { scale: new Vec3(0.95, 1.06, 1) })
       .to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
       .start();
-    harvest.flowers.forEach((f, i) => {
-      tween(f)
-        .delay(heroAt + 0.25 + i * 0.05)
-        .call(() => live() && sfx('pop'))
-        .to(0.22, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
+    rack.items.forEach((n, i) => {
+      const home = itemHome[i];
+      tween(n)
+        .delay(heroAt + 0.3 + i * 0.07)
+        .call(() => {
+          n.active = true;
+          n.setPosition(home.x, home.y + 150, 0);
+        })
+        .to(0.2, { position: home }, { easing: 'quadIn' })
+        .call(() => {
+          if (!live()) return;
+          sfx('pop');
+          fx.squash(n, 0.8);
+          fx.sparkle(c, home.x, baseY + home.y + 30, 5, 70, COLOR.yellow, 22);
+          fx.bob(n, 3, 2.2, i * 0.35);
+        })
         .start();
     });
 
@@ -339,29 +359,33 @@ export class ResultPage extends Page {
       });
     });
 
-    // 4. 花都插好以后花篮一颤：白光一闪、光芒放大转起来、火花；过关宝箱开出的东西这时弹进奖励条
-    const openAt = at0('chestAt') + at0('chestShake');
-    tween(hero)
-      .delay(openAt - 0.12)
-      .to(0.06, { angle: 5 })
-      .to(0.06, { angle: -5 })
-      .call(() => {
+    // 4. 篮子都摆好以后：白光一闪、光芒放大转起来、火花，四发烟花；过关宝箱开出的东西这时弹进奖励条
+    const openAt = Math.max(at0('chestAt') + at0('chestShake'), heroAt + 0.5 + rack.items.length * 0.07);
+    fx.delay(c, openAt, () => {
+      if (!live()) return;
+      fx.flash(c, Screen.W, Screen.H, 110);
+      fx.rayBurst(c, 0, heroY, Math.hypot(Screen.W, Screen.H), COLOR.yellow, 0.6, 150);
+      fx.sparkle(c, 0, heroY, 18, 280, COLOR.yellow, 44);
+      fx.ring(c, 0, heroY, 100, 560, COLOR.yellow);
+      fx.trauma(c, 0.35, 14);
+      buzz('heavy');
+      sfx('chest');
+      extras.forEach((e, i) => {
+        e.active = true;
+        fx.popIn(e, 0.2 + i * 0.08, 0.25, rowK);
+      });
+    });
+    const cols = [new Color(255, 214, 64), new Color(110, 215, 255), new Color(255, 120, 200), new Color(140, 255, 120)];
+    [[-250, heroY + 170], [255, heroY + 90], [-230, heroY - 120], [240, heroY - 190]].forEach(([x, y], i) => {
+      fx.delay(c, openAt + 0.15 + i * 0.22, () => {
         if (!live()) return;
-        fx.flash(c, Screen.W, Screen.H, 120);
-        fx.rayBurst(c, 0, heroY, Math.hypot(Screen.W, Screen.H), COLOR.yellow, 0.6, 150);
-        fx.sparkle(c, 0, heroY, 18, 260, COLOR.yellow, 44);
-        fx.ring(c, 0, heroY, 100, 520, COLOR.yellow);
-        fx.trauma(c, 0.35, 14);
-        buzz('heavy');
-        sfx('chest');
-        extras.forEach((e, i) => {
-          e.active = true;
-          fx.popIn(e, 0.2 + i * 0.08, 0.25, rowK);
-        });
-      })
-      .to(0.1, { angle: 0 })
-      .call(() => live() && sway(hero))
-      .start();
+        fx.glowPop(c, x, y, 300, cols[i], 0.3);
+        fx.ring(c, x, y, 50, 340, cols[i]);
+        fx.sparkle(c, x, y, 22, 230, cols[i], 44);
+        fx.sparkle(c, x, y, 10, 120, COLOR.white, 26);
+        if (i % 2 === 0) sfx('firework');
+      });
+    });
     rays.setScale(0.4, 0.4, 1);
     tween(opacity(rays)).delay(openAt).to(0.25, { opacity: 255 }).start();
     tween(rays).delay(openAt).to(0.35, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();

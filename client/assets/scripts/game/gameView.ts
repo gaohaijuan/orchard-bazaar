@@ -22,7 +22,7 @@ import { popupCount } from '../ui/popup';
 import { skillName } from '../ui/popups';
 import { Page, ui } from '../ui/shell';
 import { Board } from './board';
-import { drawBackdrop, drawBadge, drawBasket, drawBouquet, drawLattice } from './draw';
+import { drawBackdrop, drawBasket, drawBouquet, drawLattice, drawTab } from './draw';
 import * as Flow from './flow';
 import { labRopes } from './labHooks';
 import { KIND_STYLE, kindBanner, kindTag, levelKind } from './levelKind';
@@ -96,9 +96,8 @@ export class GamePage extends Page {
   private stage!: Node;
   private fly!: Node;
   private board!: Board;
-  /** 收成花廊左头圆牌上的「收了几盆 / 要收几盆」 */
+  /** 收成花廊上方页签里的「收了几盆 / 要收几盆」 */
   private progress!: Label;
-  private badge!: Node;
   private coinsCap!: Capsule;
   private clockCap: Capsule | null = null;
   private clockSecond = -1;
@@ -314,23 +313,25 @@ export class GamePage extends Page {
     this.feverRays = img(this.under, 'kit/fx_rays', raysS, raysS, 'rays');
     opacity(this.feverRays).opacity = 0;
 
-    // ---- 收成花廊（docs/ux/game.md）：顶栏下面一条格子花架，左头圆牌写「收了几盆 / 要收几盆」，一排小藤篮，
-    // 收一盆就有一篮插上那种花（撤销、复活重画时照局面补上）
+    // ---- 收成花廊（docs/ux/game.md）：顶栏下面一条格子花架，上方居中的页签写「收了几盆 / 要收几盆」，
+    // 一排小藤篮横向铺满，收一盆就有一篮插上那种花（撤销、复活重画时照局面补上）
     const fc = App.config.ui.flowers;
     const rowH = 118;
     const rowW = Screen.W - 60;
-    const rowY = hudY - h / 2 - 16 - rowH / 2;
+    const tabW = 190;
+    const tabH = 56;
+    const rowY = hudY - h / 2 - 12 - tabH + 10 - rowH / 2;
+    const tab = drawTab(this.stage, tabW, tabH, fc);
+    at(tab, 0, rowY + rowH / 2 + tabH / 2 - 10);
     at(drawLattice(this.stage, rowW, rowH, fc), 0, rowY);
-    const badge = drawBadge(this.stage, 58, fc);
-    at(badge, -rowW / 2 + 62, rowY + 3);
-    this.badge = badge;
-    this.progress = text(badge, `${this.total}/${this.total}`, 40, { color: COLOR.white, outline: hex('#2A6A2A'), outlineWidth: 5 });
-    fit(this.progress, 92, 40, 24);
-    // 篮子少的时候不摊开：间距最多 96，整排在圆牌右边居中
-    const left = -rowW / 2 + 152;
-    const span = rowW / 2 - 28 - left;
-    const step = Math.min(96, span / this.total);
-    const bx0 = left + (span - step * this.total) / 2;
+    // 页签的字压在底板上面：页签自己垫在底板后面，字单独放一层
+    this.progress = text(this.stage, `${this.total}/${this.total}`, 38, { color: hex('#2F7A32'), outline: null });
+    at(this.progress.node, 0, rowY + rowH / 2 + tabH / 2 - 8);
+    fit(this.progress, tabW - 50, 38, 24);
+    // 篮子少的时候不摊太开：间距最多 110，整排居中
+    const span = rowW - 56;
+    const step = Math.min(110, span / this.total);
+    const bx0 = -(step * this.total) / 2;
     const bs = Math.min(72, step - 4);
     const baseY = rowY - rowH / 2 + 28;
     this.baskets = [];
@@ -563,7 +564,7 @@ export class GamePage extends Page {
       bq.destroy();
       this.shownDone = Math.max(this.shownDone, n);
       this.progress.string = `${this.shownDone}/${this.total}`;
-      fx.squash(this.badge, 1.15);
+      fx.squash(this.progress.node, 1.2);
       this.fillBasket(n - 1, color);
       sfx('coin');
       buzz('light');

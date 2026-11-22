@@ -140,7 +140,8 @@ export class Board {
     this.cellH = Math.min(this.flower * c.cellOfFlower, room / maxCap);
     this.flower = Math.min(this.flower, this.cellH / c.cellOfFlower);
     const total = this.potH + c.beamH + c.ropeTop + this.cellH * maxCap;
-    const top = Math.min(this.h / 2 - 8, total / 2 + this.h * 0.04);
+    // 场地紧贴在收成花廊下面（绳短的关往下让一点，不顶着花廊）
+    const top = Math.min(this.h / 2 - 8, total / 2 + this.h * 0.16);
     this.beamY = top - this.potH - c.beamH / 2;
     this.topCellY = this.beamY - c.beamH / 2 - c.ropeTop - this.cellH / 2;
   }

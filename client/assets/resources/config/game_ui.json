@@ -102,9 +102,9 @@
  "board": {
   "_comment": "场地布局和手感（game/board.ts）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，竹竿粗、绳线粗（不用了，绳由 draw.ts 画）、竹竿到第一朵花的距离，拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
   "maxColW": 176,
-  "maxFlower": 132,
-  "flowerOfCol": 0.9,
-  "cellOfFlower": 1.1,
+  "maxFlower": 124,
+  "flowerOfCol": 0.8,
+  "cellOfFlower": 1.28,
   "beamH": 34,
   "lineW": 6,
   "ropeTop": 26,
@@ -116,61 +116,70 @@
   "introStagger": 0.06
  },
  "flowers": {
-  "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；设计稿 docs/ux/design-v1.jpg）。kinds[颜色号]：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / point 尖瓣 / thin 细长瓣 / heart 瓣尖带缺口）——每种颜色的花形都不同，不只靠颜色认。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
+  "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；设计稿 docs/ux/design-v1.jpg）。kinds[颜色号]：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / heart 瓣尖带缺口 / drop 水滴瓣）、花心占花半径的比例——九种花同一套画法、一样大，靠瓣形、瓣数、花心和颜色区分。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
   "kinds": [
    {
     "petal": "#F0424F",
     "center": "#FFD34D",
     "petals": 5,
-    "shape": "round"
+    "shape": "round",
+    "core": 0.26
    },
    {
     "petal": "#FF8F1F",
     "center": "#7A3F12",
     "petals": 8,
-    "shape": "point"
+    "shape": "round",
+    "core": 0.32
    },
    {
     "petal": "#FFCF2E",
     "center": "#8A4B14",
-    "petals": 13,
-    "shape": "thin"
+    "petals": 6,
+    "shape": "drop",
+    "core": 0.38
    },
    {
     "petal": "#3FBF62",
     "center": "#FFF1A0",
     "petals": 4,
-    "shape": "heart"
+    "shape": "heart",
+    "core": 0.26
    },
    {
     "petal": "#37A6F2",
     "center": "#FFF6D8",
     "petals": 6,
-    "shape": "round"
+    "shape": "round",
+    "core": 0.26
    },
    {
     "petal": "#FF6FB0",
     "center": "#FFE27A",
     "petals": 5,
-    "shape": "heart"
+    "shape": "heart",
+    "core": 0.24
    },
    {
     "petal": "#A55BE0",
     "center": "#FFD34D",
     "petals": 5,
-    "shape": "point"
+    "shape": "drop",
+    "core": 0.24
    },
    {
     "petal": "#3A5FDB",
     "center": "#FFE08A",
-    "petals": 8,
-    "shape": "round"
+    "petals": 6,
+    "shape": "heart",
+    "core": 0.24
    },
    {
     "petal": "#17B3A3",
     "center": "#FFF6D8",
     "petals": 9,
-    "shape": "thin"
+    "shape": "round",
+    "core": 0.3
    }
   ],
   "park": "#F6F1E6",

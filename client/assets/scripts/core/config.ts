@@ -284,12 +284,13 @@ export interface LevelsConfig {
   pace: { tapSec: number; doneSec: number; normal: number; hard: number; boss: number };
 }
 
-/** 一种花的画法：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / point 尖瓣 / thin 细长瓣 / heart 瓣尖带缺口） */
+/** 一种花的画法：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / heart 瓣尖带缺口 / drop 水滴瓣）、花心占花半径的比例 */
 export interface FlowerKind {
   petal: string;
   center: string;
   petals: number;
   shape: string;
+  core: number;
 }
 
 /** 界面数值（动画时长、提示、教学），assets/resources/config/game_ui.json */

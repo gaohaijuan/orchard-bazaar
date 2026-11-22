@@ -14,6 +14,7 @@ import * as Settle from '../core/meta/settle';
 import * as Skills from '../core/meta/skills';
 import * as Tasks from '../core/meta/tasks';
 import { LoseReason, Status } from '../core/flower/rules';
+import type { GameState } from '../core/flower/rules';
 import * as Rules from '../core/flower/rules';
 import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
@@ -510,6 +511,8 @@ export interface WinData {
   stars: Stars.StarResult;
   /** 这一关收的盆是什么颜色（按先后）：结算页右边那一篮收成照它插花（docs/ux/result.md） */
   harvest: number[];
+  /** 过关那一刻的场地：结算页把它压暗垫在后面（像是盖在场地上面，docs/ux/result.md） */
+  state?: GameState;
 }
 
 export function win(g: GamePage): void {
@@ -556,6 +559,7 @@ export function win(g: GamePage): void {
     challenge: g.lv.kind !== 'normal',
     stars,
     harvest: g.s.collected.slice(),
+    state: g.s,
   } satisfies WinData);
 }
 
