@@ -1,17 +1,17 @@
 {
   "name": {
-    "en": "Garland Sort",
-    "zh_CN": "花串串",
-    "zh_TW": "花串串",
-    "ja": "はなつなぎ",
-    "ko": "꽃줄 정리",
-    "de": "Garland Sort",
-    "fr": "Garland Sort",
-    "es": "Garland Sort",
-    "pt": "Garland Sort",
-    "it": "Garland Sort",
-    "ru": "Garland Sort",
-    "tr": "Garland Sort"
+    "en": "Star Ring Charge Station",
+    "zh_CN": "星环充能站",
+    "zh_TW": "星環充能站",
+    "ja": "スターリング充電所",
+    "ko": "스타 링 충전소",
+    "de": "Star Ring Charge Station",
+    "fr": "Star Ring Charge Station",
+    "es": "Star Ring Charge Station",
+    "pt": "Star Ring Charge Station",
+    "it": "Star Ring Charge Station",
+    "ru": "Star Ring Charge Station",
+    "tr": "Star Ring Charge Station"
   },
   "version": "1.0.0",
   "languages": {

@@ -1,9 +1,9 @@
-# 花串串（Garland Sort）
+# 星环充能站（Star Ring Charge Station）
 
 > 基于开发底座 [game-scaffold](https://github.com/crazyniu/game-scaffold) 做的游戏。开工步骤见 `docs/00-新游戏开工清单.md`，当前进度见 `docs/07-里程碑.md`。
 >
-> - 游戏名：花串串 / Garland Sort（各语言的名字在 `game.json` 的 `name`）
-> - 代号：`flowersort`（`game.json` 的 `codeName`）
+> - 游戏名：星环充能站 / Star Ring Charge Station（各语言的名字在 `game.json` 的 `name`）
+> - 代号：`starringcharge`（`game.json` 的 `codeName`）
 > - 一句话玩法：把挂在绳上的花按颜色挪到对应的盆下面，一根绳挂满自己颜色的花就收成一盆，收够目标盆数过关（规则见 `docs/01` 第 1–3 节）
 > - 参考资料：同品类游戏的玩法和关卡统计在 `docs/reference/`、`docs/sort-streak-*.md`、`docs/reference-*.csv|md`，**只用来弄清规则和难度量级**；那里的截图和录像不得当出图参考、不得放进游戏（硬性约束 1）
 > - 规则原型：`reference/godot/`（Godot 版的规则核心和 8 道原创题，只作对照，不参与构建）

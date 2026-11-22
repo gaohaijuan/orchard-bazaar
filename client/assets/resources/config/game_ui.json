@@ -113,7 +113,7 @@
   "introStagger": 0.06
  },
  "flowers": {
-  "_comment": "花的样子（出图前的占位花，docs/01 第 3 节）：每种颜色一种花形（花瓣颜色、花心颜色、几瓣、花瓣大小、花瓣离中心多远、花心大小，都是花直径的比例）。hidden 是问号花；park 白盆、parkLine 白绳；beam 横梁；vine 藤蔓、plaque 锁牌；glowOk 能放的绳、glowFrom 出发的绳",
+  "_comment": "保留原排序规则的颜色 ID。hidden 是未知核心；park 和 parkLine 是中转舱及其轨道；beam 是横梁；vine 和 plaque 是能量锁；glowOk 和 glowFrom 指示合法目标与起点",
   "kinds": [
    {
     "petal": "#F2464E",
@@ -196,12 +196,12 @@
    "reach": 0.29,
    "core": 0.46
   },
-  "park": "#F5F1E8",
-  "parkLine": "#CFC6B4",
-  "beam": "#A8774E",
-  "vine": "#3E9A4A",
-  "plaque": "#C8925A",
-  "glowOk": "#7CF08A",
+  "park": "#E2EDFF",
+  "parkLine": "#9CADCF",
+  "beam": "#2A4777",
+  "vine": "#394C8E",
+  "plaque": "#637CCB",
+  "glowOk": "#63F3DA",
   "glowFrom": "#E5E7EB"
  }
 }

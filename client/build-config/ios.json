@@ -1,5 +1,5 @@
 {
-  "name": "GarlandSort",
+  "name": "StarRingChargeStation",
   "debug": false,
   "md5Cache": false,
   "buildPath": "project://build",
@@ -14,7 +14,7 @@
   "outputName": "ios",
   "packages": {
     "ios": {
-      "packageName": "com.example.flowersort",
+      "packageName": "com.example.starringcharge",
       "orientation": {
         "portrait": true,
         "upsideDown": false,

@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { LevelsConfig } from '../../assets/scripts/core/config';
 import { estimateSeconds, generate, paramsFor } from '../../assets/scripts/core/flower/level';
+import { generatePlanned } from './planned';
 
 const CONFIG = join(dirname(fileURLToPath(import.meta.url)), '../../assets/resources/config');
 const OUT = join(CONFIG, 'levels');
@@ -15,7 +16,7 @@ const t0 = Date.now();
 for (let id = from; id <= to; id++) {
   const t1 = Date.now();
   const p = paramsFor(cfg, id);
-  const r = generate(cfg, id);
+  const r = id <= 15 ? generate(cfg, id) : generatePlanned(cfg, id);
   const lv = r.level;
   const file = join(OUT, `level_${String(id).padStart(4, '0')}.json`);
   writeFileSync(file, JSON.stringify(lv) + '\n');

@@ -22,7 +22,7 @@ import { gameFrames, loadFrames } from '../ui/res';
 import { popupCount } from '../ui/popup';
 import { skillName } from '../ui/popups';
 import { Page, ui } from '../ui/shell';
-import { Board, drawFlower } from './board';
+import { Board, drawCore } from './board';
 import * as Flow from './flow';
 import { labRopes } from './labHooks';
 import { KIND_STYLE, kindBanner, kindTag, levelKind } from './levelKind';
@@ -486,7 +486,7 @@ export class GamePage extends Page {
   /** 收了一盆（场地播到盆弹起来时调）：盆飞到顶栏进度、进度跳一下、算一次连击 */
   private collected(x: number, y: number, color: number, count: number): void {
     const pot = box('potFly', this.fly, 60, 60);
-    drawFlower(pot, color, 56, App.config.ui.flowers);
+    drawCore(pot, color, 56, App.config.ui.flowers);
     at(pot, x, y);
     const tp = this.progress.node.position;
     fx.flyArc(pot, tp.x - 40, tp.y, 0.45, 80, 'quadIn', () => {

@@ -1,6 +1,6 @@
 {
  "_comment": "关卡参数（docs/01 第 2 节）。tools/level/gen.ts（./run.sh level-gen）按它离线出题，写成 config/levels/level_XXXX.json；改了参数要重新生成并提交题面文件。fixed 逐关写死（第 1–20 关：教学、出新东西），之后按 segments 插值，难关 hard / 超难关 boss 在同段参数上加减，难关后一关按 release 放松",
- "total": 15,
+ "total": 50,
  "hardEvery": 5,
  "bossEvery": 20,
  "fixed": [

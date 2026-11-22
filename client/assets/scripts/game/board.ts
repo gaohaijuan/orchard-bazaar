@@ -1,7 +1,7 @@
 // 花串串的场地（docs/01 第 3 节）：横梁、盆、绳、花，拖动 / 点选，按规则事件播动画。
 // 只管画和手势，不管规则：手势决定「从哪根绳第几朵拿到哪根绳」，交给 onMove；能不能拿、能不能放问 core/flower/rules.ts，
-// 走完由 GamePage 拿事件回来调 animate()。花、盆、绳全部用白图染色画（docs/01：出图前用程序画的占位花）。
-import { Color, EventTouch, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
+// 走完由 GamePage 拿事件回来调 animate()。轨道、核心和充能舱由局面驱动，保留各颜色的独立标记。
+import { Color, EventTouch, Graphics, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
 import type { GameUiConfig } from '../core/config';
 import * as Rules from '../core/flower/rules';
 import type { GameEvent, GameState } from '../core/flower/rules';
@@ -72,32 +72,50 @@ function dot(parent: Node, s: number, c: Color, name: string): Node {
   return n;
 }
 
-/**
- * 一朵花：每种颜色一种花形（花瓣数、花瓣长短、花心颜色不同），不只靠颜色区分（docs/01 第 3 节）。
- * color < 0 = 问号花（灰色、中间一个「?」）
- */
-export function drawFlower(parent: Node, color: number, s: number, fc: FlowerCfg, name = 'flower'): Node {
-  const n = box(name, parent, s, s);
-  const kind = color >= 0 ? fc.kinds[color % fc.kinds.length] : fc.hidden;
-  const petal = hex(kind.petal);
-  const edge = darken(petal, 0.18);
-  const count = kind.petals;
-  const ps = s * kind.size;
-  const r = s * kind.reach;
-  for (let pass = 0; pass < 2; pass++) {
-    for (let i = 0; i < count; i++) {
-      const a = (Math.PI * 2 * i) / count + Math.PI / 2;
-      const p = dot(n, pass === 0 ? ps * 1.08 : ps, pass === 0 ? edge : petal, `p${pass}_${i}`);
-      at(p, Math.cos(a) * r, Math.sin(a) * r);
+/** 规则颜色映射到亮色和符号，充能舱和能量锁用同一标记。 */
+export function drawCore(parent: Node, color: number, size: number, fc: FlowerCfg, name = 'core'): Node {
+  const node = box(name, parent, size, size);
+  const index = color >= 0 ? color % fc.kinds.length : 0;
+  const kind = color >= 0 ? fc.kinds[index] : fc.hidden;
+  const shell = hex(kind.petal);
+  const g = node.addComponent(Graphics);
+  const polygon = (sides: number, radius: number, y = 0): void => {
+    for (let i = 0; i < sides; i++) {
+      const angle = Math.PI / 2 + i * Math.PI * 2 / sides;
+      const x = Math.cos(angle) * radius;
+      const py = y + Math.sin(angle) * radius;
+      if (i === 0) g.moveTo(x, py);
+      else g.lineTo(x, py);
     }
-  }
-  dot(n, s * kind.core * 1.12, darken(hex(kind.center), 0.25), 'coreEdge');
-  dot(n, s * kind.core, hex(kind.center), 'core');
+    g.close();
+  };
+  g.fillColor = hex('#101C36');
+  polygon(6, size * 0.51);
+  g.fill();
+  g.fillColor = darken(shell, 0.16);
+  g.strokeColor = lighten(shell, 0.66);
+  g.lineWidth = Math.max(1, size * 0.042);
+  polygon(6, size * 0.45);
+  g.fill();
+  polygon(6, size * 0.45);
+  g.stroke();
+
+  g.fillColor = hex('#172645');
+  g.circle(0, size * 0.02, size * 0.275);
+  g.fill();
   if (color < 0) {
-    const q = text(n, '?', Math.round(s * 0.42), { color: hex('#FFFFFF'), outline: hex('#6B7280'), outlineWidth: 3 });
-    at(q.node, 0, 2);
+    text(node, '?', Math.round(size * 0.42), { color: hex('#F2F5FF') });
+    return node;
   }
-  return n;
+  g.fillColor = lighten(shell, 0.7);
+  polygon(3 + index % 3, size * 0.17, size * 0.04);
+  g.fill();
+  const marks = 1 + Math.floor(index / 3);
+  for (let i = 0; i < marks; i++) {
+    g.circle((i - (marks - 1) / 2) * size * 0.12, -size * 0.32, size * 0.036);
+  }
+  g.fill();
+  return node;
 }
 
 export class Board {
@@ -191,7 +209,7 @@ export class Board {
     this.lift.destroyAllChildren();
     this.measure(s);
     const n = s.ropes.length;
-    const beam = tint(this.layer, this.colW * n + 24, this.cfg.beamH, hex(this.fc.beam), 'beam');
+    const beam = roundBox(this.layer, this.colW * n + 24, this.cfg.beamH, hex(this.fc.beam), 'beam');
     at(beam, 0, this.beamY);
     const beamTop = tint(beam, this.colW * n + 24, 4, lighten(hex(this.fc.beam), 0.3), 'hi');
     at(beamTop, 0, this.cfg.beamH / 2 - 2);
@@ -211,7 +229,10 @@ export class Board {
     at(glow, 0, this.beamY - len / 2 + (this.potH + this.cfg.beamH) / 2);
     opacity(glow).opacity = 0;
     const col = this.colorOf(r.pot);
-    const line = tint(root, this.cfg.lineW, len, r.pot === PARK ? hex(this.fc.parkLine) : lighten(col, 0.25), 'line');
+    const railColor = r.pot === PARK ? hex(this.fc.parkLine) : lighten(col, 0.25);
+    const line = roundBox(root, this.cfg.lineW * 1.65, len, darken(railColor, 0.39), 'rail');
+    const spine = tint(line, Math.max(2, this.cfg.lineW * 0.32), len - 8, railColor, 'rail-inset');
+    opacity(spine).opacity = 175;
     at(line, 0, this.beamY - this.cfg.beamH / 2 - len / 2);
     const knot = dot(line, this.cfg.lineW * 2.4, r.pot === PARK ? hex(this.fc.parkLine) : lighten(col, 0.25), 'knot');
     at(knot, 0, -len / 2);
@@ -226,41 +247,43 @@ export class Board {
   private buildPot(parent: Node, c: number): Node {
     const col = this.colorOf(c);
     const pot = box('pot', parent, this.potW, this.potH);
-    const body = roundBox(pot, this.potW * 0.84, this.potH * 0.86, c === PARK ? col : col, 'body');
-    at(body, 0, -this.potH * 0.07);
-    const rim = roundBox(pot, this.potW, this.potH * 0.32, c === PARK ? darken(col, 0.08) : darken(col, 0.15), 'rim');
-    at(rim, 0, this.potH * 0.34);
+    const body = roundBox(pot, this.potW * 0.94, this.potH * 0.85, hex('#182840'), 'chamber');
+    at(body, 0, -this.potH * 0.03);
+    const panel = roundBox(body, this.potW * 0.80, this.potH * 0.61, darken(col, 0.51), 'chamber-panel');
+    at(panel, 0, -this.potH * 0.03);
+    const rim = roundBox(pot, this.potW * 0.84, this.potH * 0.14, lighten(col, 0.23), 'chamber-rim');
+    at(rim, 0, this.potH * 0.31);
     if (c !== PARK) {
-      // 盆上画一朵小花：不靠颜色也认得出是哪种
-      const mark = drawFlower(body, c, this.potH * 0.5, this.fc, 'mark');
-      at(mark, 0, -this.potH * 0.02);
+      const mark = drawCore(body, c, this.potH * 0.51, this.fc, 'mark');
+      at(mark, 0, -this.potH * 0.03);
     } else {
-      const band = tint(body, this.potW * 0.6, 4, hex(this.fc.parkLine), 'band');
-      at(band, 0, -this.potH * 0.05);
+      tint(body, this.potW * 0.4, 4, hex(this.fc.parkLine), 'buffer-mark');
     }
     return pot;
   }
 
   private buildFlower(parent: Node, c: number, k: number): Node {
-    const n = drawFlower(parent, c, this.flower, this.fc, `f${k}`);
+    const n = drawCore(parent, c, this.flower, this.fc, `f${k}`);
     at(n, 0, this.cellY(k));
     return n;
   }
 
-  /** 藤蔓锁：整列压一层绿，中间一块圆牌画要收的那种花 */
+  /** 能量锁：轨道隔离条和可解锁的核心标识。 */
   private buildLock(parent: Node, r: Rope, len: number): Node {
     const lock = box('lock', parent, this.colW, len);
     at(lock, 0, this.beamY - this.cfg.beamH / 2 - len / 2);
-    const vine = tint(lock, this.colW * 0.7, len, hex(this.fc.vine), 'vine');
-    opacity(vine).opacity = 200;
-    const leaves = Math.max(3, Math.round(len / 46));
-    for (let i = 0; i < leaves; i++) {
-      const lf = dot(lock, this.colW * 0.34, darken(hex(this.fc.vine), i % 2 ? 0.1 : -0.1), `leaf${i}`);
-      at(lf, (i % 2 ? 1 : -1) * this.colW * 0.24, len / 2 - 20 - (i * (len - 40)) / Math.max(1, leaves - 1));
+    const barrier = roundBox(lock, this.colW * 0.76, len, hex(this.fc.vine), 'energy-barrier');
+    opacity(barrier).opacity = 156;
+    const segments = Math.max(3, Math.round(len / 54));
+    for (let i = 0; i < segments; i++) {
+      const stripe = tint(lock, this.colW * 0.63, 4, hex('#B9CBFF'), `barrier-${i}`);
+      at(stripe, 0, len / 2 - 16 - i * (len - 32) / (segments - 1));
+      stripe.angle = -24;
+      opacity(stripe).opacity = 165;
     }
     const plaque = dot(lock, this.flower * 0.9, hex(this.fc.plaque), 'plaque');
     dot(plaque, this.flower * 0.76, lighten(hex(this.fc.plaque), 0.35), 'face');
-    drawFlower(plaque, r.lock, this.flower * 0.56, this.fc, 'need');
+    drawCore(plaque, r.lock, this.flower * 0.56, this.fc, 'need');
     return lock;
   }
 

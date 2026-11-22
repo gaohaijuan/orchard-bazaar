@@ -1,6 +1,6 @@
-# 花串串（Garland Sort）
+# 星环充能站（Star Ring Charge Station）
 
-竖屏休闲手游：把挂在绳上的花按颜色挪到对应的盆下面，一根绳挂满自己颜色的花就收成一盆，收够目标盆数过关。代号 `flowersort`。
+竖屏休闲手游：把能量核心沿导轨排序，用同色核心填满充能舱，达到本关充能目标即可过关。代号 `starringcharge`。
 
 Cocos Creator 3.8.8 + TypeScript，一个仓库出微信小游戏、iOS、Android、网页版。基于开发底座 [game-scaffold](https://github.com/crazyniu/game-scaffold)：界面、外围系统、平台层、打包照底座用，只换玩法、美术、数值和文案。
 
@@ -8,7 +8,9 @@ Cocos Creator 3.8.8 + TypeScript，一个仓库出微信小游戏、iOS、Androi
 
 - 底座已并入，游戏身份（名字、代号、包名占位）已改，`./run.sh check` 全绿。
 - 玩法规则、前 50 关排布、局内表现已写进 [`docs/01`](docs/01-玩法与外围系统.md) 第 1–3 节。
-- 玩法代码已换成花串排序（`client/assets/scripts/core/flower/`、`game/board.ts`），前 15 关题面已生成。还没在 Mac 上试玩，进度见 [`docs/07`](docs/07-里程碑.md)。
+- 排序玩法在 `client/assets/scripts/core/flower/`，充能主题的棋盘在 `game/board.ts`。首批 50 关及降档参考解可用 `./run.sh level-verify` 校验。
+
+美术方向见 [风格锚定任务单](art/briefs/star-ring-anchor.md)。
 
 ## 文档
 
@@ -56,7 +58,7 @@ tools/  store/  art/                # 工具、上架文案、出图需求
 
 ## 还是占位的
 
-卡面、背景、logo、应用图标是底座的占位图；包名是 `com.example.flowersort`；广告位是 Google 官方测试 ID。按 `docs/00` 第 1、5、8 步换。
+卡面、背景、logo、应用图标是底座的占位图；包名是 `com.example.starringcharge`；广告位是 Google 官方测试 ID。按 `docs/00` 第 1、5、8 步换。
 
 ## 许可
 

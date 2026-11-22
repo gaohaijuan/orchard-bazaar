@@ -1,19 +1,19 @@
 {
   "_comment": "游戏的身份信息（docs/10-开发底座.md 第 3 节）。做新游戏第一步改这里，然后 ./run.sh native-apply。打包前 tools/native/apply.mjs 按它改写各平台的构建配置和原生工程。下面带 TODO 的要换成自己的",
-  "codeName": "flowersort",
+  "codeName": "starringcharge",
   "name": {
-    "en": "Garland Sort",
-    "zh_CN": "花串串",
-    "zh_TW": "花串串",
-    "ja": "はなつなぎ",
-    "ko": "꽃줄 정리",
-    "de": "Garland Sort",
-    "fr": "Garland Sort",
-    "es": "Garland Sort",
-    "pt": "Garland Sort",
-    "it": "Garland Sort",
-    "ru": "Garland Sort",
-    "tr": "Garland Sort"
+    "en": "Star Ring Charge Station",
+    "zh_CN": "星环充能站",
+    "zh_TW": "星環充能站",
+    "ja": "スターリング充電所",
+    "ko": "스타 링 충전소",
+    "de": "Star Ring Charge Station",
+    "fr": "Star Ring Charge Station",
+    "es": "Star Ring Charge Station",
+    "pt": "Star Ring Charge Station",
+    "it": "Star Ring Charge Station",
+    "ru": "Star Ring Charge Station",
+    "tr": "Star Ring Charge Station"
   },
   "languages": {
     "_comment": "各端带哪些语言；第一个是认不出系统语言时的默认语言。加语言见 docs/10 第 8 节",
@@ -39,7 +39,7 @@
   "version": "1.0.0",
   "build": 1,
   "ios": {
-    "bundleId": "com.example.flowersort",
+    "bundleId": "com.example.starringcharge",
     "build": 1,
     "team": "",
     "_teamComment": "TODO：Apple 开发者账号的 Team ID（Xcode → Settings → Accounts 能看到），不填打不了真机包和 IPA",
@@ -62,7 +62,7 @@
     }
   },
   "android": {
-    "packageName": "com.example.flowersort",
+    "packageName": "com.example.starringcharge",
     "minSdk": 24,
     "targetSdk": 36,
     "admobAppId": "ca-app-pub-3940256099942544~3347511713",

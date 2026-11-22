@@ -86,6 +86,8 @@ export class LoadingView {
     const midY = Screen.H * 0.1;
     this.name = label(root, '', 64, WHITE, INK);
     this.name.node.setPosition(0, midY - 250, 0);
+    (this.name.node.getComponent(UITransform) as UITransform).setContentSize(Screen.W - 80, 86);
+    this.name.overflow = Label.Overflow.SHRINK;
 
     this.barNode = node('bar', root, BAR_W, BAR_H);
     this.barNode.setPosition(0, midY - 400, 0);
