@@ -317,7 +317,7 @@ export class GamePage extends Page {
     // 一排小藤篮横向铺满，收一盆就有一篮插上那种花（撤销、复活重画时照局面补上）
     const fc = App.config.ui.flowers;
     const rowH = 118;
-    const rowW = Screen.W - 60;
+    const rowW = Screen.W - 32;
     const tabW = 190;
     const tabH = 56;
     const rowY = hudY - h / 2 - 12 - tabH + 10 - rowH / 2;

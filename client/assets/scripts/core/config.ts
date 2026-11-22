@@ -334,6 +334,9 @@ export interface GameUiConfig {
     flySec: number;
     collectStep: number;
     introStagger: number;
+    /** 绳尾比最后一格再长出几格；场地和收成花廊之间最多留多少 */
+    tailOfCell: number;
+    topGap: number;
   };
   /** 花和场地的样子（出图前的程序画，game/draw.ts）：kinds[颜色号] 是这种颜色的花形，其余是各处的颜色 */
   flowers: {

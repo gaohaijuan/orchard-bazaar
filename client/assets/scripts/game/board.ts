@@ -67,6 +67,8 @@ export class Board {
   potH = 64;
   beamY = 0;
   topCellY = 0;
+  /** 绳尾比最后一格长出多少 */
+  tail = 0;
   private lift: Node;
   private layer: Node;
   /** 落点圈那一层：在绳上面、手里的花下面 */
@@ -136,12 +138,15 @@ export class Board {
     this.flower = Math.min(c.maxFlower, this.colW * c.flowerOfCol);
     this.potW = this.colW * 0.88;
     this.potH = this.potW * 0.94;
-    const room = this.h - this.potH - c.beamH - c.ropeTop - 24;
-    this.cellH = Math.min(this.flower * c.cellOfFlower, room / maxCap);
+    // 绳尾比最后一格再长出一截（tailOfCell 格），流苏结还要 24
+    const fixed = this.potH + c.beamH + c.ropeTop + 24;
+    this.cellH = Math.min(this.flower * c.cellOfFlower, (this.h - fixed - 16) / (maxCap + c.tailOfCell));
     this.flower = Math.min(this.flower, this.cellH / c.cellOfFlower);
-    const total = this.potH + c.beamH + c.ropeTop + this.cellH * maxCap;
-    // 场地紧贴在收成花廊下面（绳短的关往下让一点，不顶着花廊）
-    const top = Math.min(this.h / 2 - 8, total / 2 + this.h * 0.16);
+    this.tail = this.cellH * c.tailOfCell;
+    const total = fixed + this.cellH * maxCap + this.tail;
+    // 场地贴在收成花廊下面，中间留一段空（最多 topGap；放不下就少留）
+    const margin = Math.max(8, Math.min(c.topGap, (this.h - total) * 0.4));
+    const top = this.h / 2 - margin;
     this.beamY = top - this.potH - c.beamH / 2;
     this.topCellY = this.beamY - c.beamH / 2 - c.ropeTop - this.cellH / 2;
   }
@@ -206,7 +211,7 @@ export class Board {
     const glow = slice(root, 'kit/round_white', this.colW - 8, len + 14, 'glow');
     at(glow, 0, this.beamY - this.cfg.beamH / 2 - len / 2 - 4);
     opacity(glow).opacity = 0;
-    const line = drawRope(root, len + this.cfg.beamH / 2 + 14, r.pot, this.fc);
+    const line = drawRope(root, len + this.cfg.beamH / 2 + this.tail, r.pot, this.fc);
     at(line, 0, this.beamY);
     const pot = this.buildPot(root, r.pot);
     at(pot, 0, this.potY());

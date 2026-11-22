@@ -100,11 +100,11 @@
   ]
  },
  "board": {
-  "_comment": "场地布局和手感（game/board.ts）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，竹竿粗、绳线粗（不用了，绳由 draw.ts 画）、竹竿到第一朵花的距离，拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
-  "maxColW": 176,
-  "maxFlower": 124,
-  "flowerOfCol": 0.8,
-  "cellOfFlower": 1.28,
+  "_comment": "场地布局和手感（game/board.ts；比例见 docs/ux/game.md）：列宽、花的直径上限，花占列宽的比例，格高是花的几倍，竹竿粗、lineW（不用了，绳由 draw.ts 画）、竹竿到第一朵花的距离，绳尾比最后一格长出几格（tailOfCell），场地和收成花廊之间最多留多少（topGap），拿起放大、拖动时往上提、点选悬起多高，落花、收盆每朵、开局每根绳的间隔（秒）",
+  "maxColW": 144,
+  "maxFlower": 118,
+  "flowerOfCol": 0.84,
+  "cellOfFlower": 1.24,
   "beamH": 34,
   "lineW": 6,
   "ropeTop": 26,
@@ -113,7 +113,9 @@
   "pickLift": 24,
   "flySec": 0.17,
   "collectStep": 0.045,
-  "introStagger": 0.06
+  "introStagger": 0.06,
+  "tailOfCell": 0.4,
+  "topGap": 84
  },
  "flowers": {
   "_comment": "花和场地的样子（出图前的程序画，game/draw.ts；设计稿 docs/ux/design-v1.jpg）。kinds[颜色号]：花瓣颜色、花心颜色、几瓣、瓣形（round 圆瓣 / heart 瓣尖带缺口 / drop 水滴瓣）、花心占花半径的比例——九种花同一套画法、一样大，靠瓣形、瓣数、花心和颜色区分。park 白盆、parkLine 白绳和白盆上的小点；beam 竹竿；basket 藤篮、麻绳、纸签的边；vine 叶子、收成花廊的绿；glowOk 能放的绳、glowFrom 出发的绳；hint 提示框和提示的落点圈",
