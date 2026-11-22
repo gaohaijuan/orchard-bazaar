@@ -52,9 +52,11 @@
   "firstSeconds": 0.6
  },
  "tips": {
-  "1": "TIP_RULE",
   "6": "TIP_HIDDEN",
   "12": "TIP_LOCK"
+ },
+ "captions": {
+  "1": "TIP_DRAG"
  },
  "tutorial": {
   "delay": 0.4

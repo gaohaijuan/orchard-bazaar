@@ -103,10 +103,10 @@ export class ResultPage extends Page {
     const left = img(c, 'card/c01', 210, 210, 'heroL');
     at(left, -240, chestY);
     // 右边：这一关的收成（docs/ux/result.md）——一只篮子插着这一关收到的花，程序画
-    const hs = 170;
+    const hs = 190;
     const harvest = drawHarvest(c, d.harvest ?? [], hs, App.config.ui.flowers, hex(App.config.ui.flowers.basket));
     const right = harvest.node;
-    const rightY = chestY - hs * 0.42;
+    const rightY = chestY - hs * 0.62;
     at(right, 240, rightY);
     const rays = fx.rays(c, 420);
     at(rays, 0, chestY);

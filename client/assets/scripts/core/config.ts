@@ -314,6 +314,8 @@ export interface GameUiConfig {
   hint: { tutorialLevels: number; tutorialSeconds: number; firstSeconds: number; seconds: number };
   /** 第几关开局弹哪几条说明（文案键，逗号隔开） */
   tips: Record<string, string>;
+  /** 第几关开局在场地下面写一行说明（文案键）：不弹窗，收了第一盆就收掉（docs/ux/game.md） */
+  captions: Record<string, string>;
   tutorial: { delay: number };
   unlockGuide: { delay: number; lockSeconds: number; sparks: number };
   /** 结算页的演出时间点（秒）：celebrate、starAt、starGap、coinsAt、coinsRoll、chestAt、chestShake、buttonsAt */

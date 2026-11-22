@@ -188,14 +188,9 @@ export function drawTrellis(parent: Node | null, w: number, h: number, c: Color,
   return g.node;
 }
 
-/** 收花篮（中心在节点原点，边长 s）：提手、篮身、两道编纹。empty = 还没收到的（半透明） */
-export function drawBasket(parent: Node | null, s: number, c: Color, name = 'basket'): Node {
-  const g = pen(parent, name, s, s);
+function basketHandle(g: Graphics, s: number, c: Color): void {
   const top = s * 0.1;
-  const bot = -s * 0.42;
-  const dark = darken(c, 0.3);
-  // 提手
-  g.strokeColor = dark;
+  g.strokeColor = darken(c, 0.3);
   g.lineWidth = s * 0.1;
   g.arc(0, top, s * 0.34, 0, Math.PI, true);
   g.stroke();
@@ -203,10 +198,25 @@ export function drawBasket(parent: Node | null, s: number, c: Color, name = 'bas
   g.lineWidth = s * 0.05;
   g.arc(0, top, s * 0.34, 0, Math.PI, true);
   g.stroke();
-  // 篮身
+}
+
+function basketBody(g: Graphics, s: number, c: Color): void {
+  const top = s * 0.1;
+  const bot = -s * 0.42;
+  const dark = darken(c, 0.3);
   g.fillColor = c;
   tub(g, s * 0.84, s * 0.62, top, bot, s * 0.12);
   g.fill();
+  // 右侧暗面
+  g.fillColor = alpha(dark, 60);
+  g.moveTo(s * 0.2, top);
+  g.lineTo(s * 0.42, top);
+  g.lineTo(s * 0.31, bot + s * 0.12);
+  g.quadraticCurveTo(s * 0.31, bot, s * 0.19, bot);
+  g.lineTo(s * 0.12, bot);
+  g.close();
+  g.fill();
+  // 两道编纹
   g.strokeColor = alpha(dark, 150);
   g.lineWidth = Math.max(1.5, s * 0.04);
   for (const k of [0.36, 0.68]) {
@@ -223,6 +233,13 @@ export function drawBasket(parent: Node | null, s: number, c: Color, name = 'bas
   g.fillColor = alpha(Color.WHITE, 80);
   g.roundRect(-s * 0.38, top + s * 0.01, s * 0.4, s * 0.035, s * 0.017);
   g.fill();
+}
+
+/** 收花篮（中心在节点原点，边长 s）：提手、篮身、两道编纹 */
+export function drawBasket(parent: Node | null, s: number, c: Color, name = 'basket'): Node {
+  const g = pen(parent, name, s, s);
+  basketHandle(g, s, c);
+  basketBody(g, s, c);
   return g.node;
 }
 
@@ -288,32 +305,38 @@ export function drawOutline(parent: Node | null, w: number, h: number, c: Color,
 }
 
 /**
- * 一篮收成（结算页）：篮子里插着这一关收到的花，colors 是收盆的颜色（按先后，重复的只插一朵，最多 max 朵）。
- * 返回 { node, flowers }：flowers 是插着的花（演出时一朵朵冒出来）。底在节点原点偏下，整体约 s 宽、1.25 s 高
+ * 一篮收成（结算页）：篮子里插着这一关收到的花。colors 是收盆的颜色（按先后）；照这个顺序轮着插，最少 3 朵、最多 max 朵。
+ * 返回 { node, flowers }：flowers 是插着的花（演出时一朵朵冒出来）。篮底在节点原点，整体约 s 宽、1.35 s 高
  */
 export function drawHarvest(parent: Node | null, colors: number[], s: number, fc: FlowerCfg, basket: Color, max = 7): { node: Node; flowers: Node[] } {
-  const n = box('harvest', parent, s, s * 1.25);
-  const kinds: number[] = [];
-  for (const c of colors) if (c >= 0 && !kinds.includes(c) && kinds.length < max) kinds.push(c);
-  const g = pen(n, 'leaves');
+  const n = box('harvest', parent, s, s * 1.35);
+  const got = colors.filter((c) => c >= 0);
+  const count = got.length === 0 ? 0 : Math.max(3, Math.min(max, got.length));
+  // 从后往前：提手、叶子、后排花、前排花、篮身
+  const back = pen(n, 'back');
+  at(back.node, 0, s * 0.42);
+  basketHandle(back, s, basket);
   const green = hex(fc.vine);
-  const flowers: Node[] = [];
-  const count = Math.max(1, kinds.length);
-  // 花排成一个扇面：后排在上、前排在下，叶子垫在最后面
-  const fs = s * (count <= 3 ? 0.46 : count <= 5 ? 0.4 : 0.34);
-  const back = Math.ceil(count / 2);
+  const rim = s * 0.52;
+  for (let i = 0; i < 5; i++) leaf(back, (i - 2) * s * 0.13, rim - s * 0.42, s * 0.62, 156 - i * 33, i % 2 ? lighten(green, 0.1) : darken(green, 0.05));
+  const fs = s * (count <= 3 ? 0.5 : count <= 5 ? 0.44 : 0.38);
+  const nBack = Math.ceil(count / 2);
+  const nFront = count - nBack;
   const spots: [number, number][] = [];
-  for (let i = 0; i < back; i++) spots.push([(i - (back - 1) / 2) * fs * 0.86, s * 0.5 + fs * 0.42 - Math.abs(i - (back - 1) / 2) * fs * 0.16]);
-  const front = count - back;
-  for (let i = 0; i < front; i++) spots.push([(i - (front - 1) / 2) * fs * 0.9, s * 0.5 - fs * 0.12]);
-  for (let i = 0; i < 5; i++) leaf(g, (i - 2) * s * 0.12, s * 0.3, s * 0.5, 150 - i * 30, i % 2 ? lighten(green, 0.1) : darken(green, 0.05));
-  kinds.forEach((c, i) => {
-    const f = drawFlower(n, c, fs, fc, `f${i}`);
+  for (let i = 0; i < nBack; i++) {
+    const k = i - (nBack - 1) / 2;
+    spots.push([k * fs * 0.84, rim + fs * 0.78 - Math.abs(k) * fs * 0.2]);
+  }
+  for (let i = 0; i < nFront; i++) spots.push([(i - (nFront - 1) / 2) * fs * 0.88, rim + fs * 0.3]);
+  const flowers: Node[] = [];
+  for (let i = 0; i < count; i++) {
+    const f = drawFlower(n, got[i % got.length], fs, fc, `f${i}`);
     at(f, spots[i][0], spots[i][1]);
-    f.angle = (spots[i][0] / s) * -40;
+    f.angle = (spots[i][0] / s) * -36;
     flowers.push(f);
-  });
-  const b = drawBasket(n, s, basket);
-  at(b, 0, s * 0.22);
+  }
+  const front = pen(n, 'front');
+  at(front.node, 0, s * 0.42);
+  basketBody(front, s, basket);
   return { node: n, flowers };
 }

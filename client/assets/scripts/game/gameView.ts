@@ -128,6 +128,7 @@ export class GamePage extends Page {
   /** 顶栏进度显示到第几盆（盆飞到顶栏才加，比规则晚半拍） */
   private shownDone = 0;
   private fieldBottom = 0;
+  private captionNode: Node | null = null;
   private total = 0;
   /** 收花篮一排（docs/ux/game.md）：每盆一个篮子，收一盆就有一束花飞进去；位置是 fly 层的坐标 */
   private baskets: { node: Node; x: number; y: number; s: number }[] = [];
@@ -354,6 +355,15 @@ export class GamePage extends Page {
       },
     });
     this.board.build(this.s, intro);
+    // 开局说明（game_ui.json 的 captions：关卡号 → 文案键）：场地下面一行字，不弹窗；收了第一盆就收掉
+    this.captionNode = null;
+    const cap = this.arg.daily || this.arg.demo ? undefined : App.config.ui.captions[String(this.arg.level)];
+    if (cap && this.s.done === 0) {
+      const l = text(this.stage, tr(cap), 34, { color: COLOR.white, outline: COLOR.navy, outlineWidth: 5, width: 620, lineHeight: 44 });
+      at(l.node, 0, this.fieldBottom + 70);
+      this.captionNode = l.node;
+      if (intro) fx.fadeIn(l.node, 0.3, 0.5);
+    }
     this.shownDone = this.s.done;
     this.refreshHud();
     this.refreshSkills();
@@ -533,6 +543,11 @@ export class GamePage extends Page {
   private collected(x: number, y: number, color: number, count: number, size: number): void {
     const n = Math.min(count, this.total);
     const b = this.baskets[n - 1];
+    if (this.captionNode?.isValid) {
+      const cn = this.captionNode;
+      this.captionNode = null;
+      tween(opacity(cn)).to(0.3, { opacity: 0 }).call(() => cn.destroy()).start();
+    }
     const bq = drawBouquet(this.fly, color, size, App.config.ui.flowers);
     at(bq, x, y);
     const word = text(null, tr(`UI_PRAISE_${((count - 1) % 4) + 1}`), 48, { color: COLOR.yellow, outline: COLOR.navy, outlineWidth: 5 });
