@@ -1,0 +1,57 @@
+{
+  "name": {
+    "en": "Garland Sort",
+    "zh_CN": "花串串",
+    "zh_TW": "花串串",
+    "ja": "はなつなぎ",
+    "ko": "꽃줄 정리",
+    "de": "Garland Sort",
+    "fr": "Garland Sort",
+    "es": "Garland Sort",
+    "pt": "Garland Sort",
+    "it": "Garland Sort",
+    "ru": "Garland Sort",
+    "tr": "Garland Sort"
+  },
+  "version": "1.0.0",
+  "languages": {
+    "app": [
+      "en",
+      "zh_CN",
+      "zh_TW",
+      "ja",
+      "ko",
+      "de",
+      "fr",
+      "es",
+      "pt",
+      "it",
+      "ru",
+      "tr"
+    ],
+    "wechat": [
+      "zh_CN",
+      "en"
+    ]
+  },
+  "adsEnabled": true,
+  "privacyPolicy": "",
+  "levelLab": true,
+  "ads": {
+    "ios": {
+      "rewarded": "ca-app-pub-3940256099942544/1712485313",
+      "interstitial": "ca-app-pub-3940256099942544/4411468910",
+      "banner": "ca-app-pub-3940256099942544/2934735716"
+    },
+    "android": {
+      "rewarded": "ca-app-pub-3940256099942544/5224354917",
+      "interstitial": "ca-app-pub-3940256099942544/1033173712",
+      "banner": "ca-app-pub-3940256099942544/6300978111"
+    },
+    "wechat": {
+      "rewarded": "",
+      "interstitial": "",
+      "banner": ""
+    }
+  }
+}

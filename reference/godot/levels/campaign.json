@@ -1,0 +1,97 @@
+[
+  {
+    "id": "first-bloom",
+    "title": "初放",
+    "target": 2,
+    "ropes": [
+      {"capacity": 2, "pot": "amber", "flowers": ["amber", "teal"]},
+      {"capacity": 2, "pot": "teal", "flowers": ["teal"]},
+      {"capacity": 2, "flowers": ["amber"]}
+    ]
+  },
+  {
+    "id": "borrowed-space",
+    "title": "借绳",
+    "target": 2,
+    "ropes": [
+      {"capacity": 3, "pot": "amber", "flowers": ["amber", "amber", "iris"]},
+      {"capacity": 3, "pot": "iris", "flowers": ["iris", "iris", "amber"]},
+      {"capacity": 3, "flowers": []}
+    ]
+  },
+  {
+    "id": "mixed-cutting",
+    "title": "接枝",
+    "target": 3,
+    "ropes": [
+      {"capacity": 3, "pot": "amber", "flowers": ["amber", "iris", "teal"]},
+      {"capacity": 4, "pot": "iris", "flowers": ["iris", "iris"]},
+      {"capacity": 3, "pot": "teal", "flowers": ["teal", "amber"]},
+      {"capacity": 3, "flowers": ["amber", "teal", "iris"]}
+    ]
+  },
+  {
+    "id": "second-sowing",
+    "title": "再播",
+    "target": 4,
+    "ropes": [
+      {"capacity": 2, "pot": "amber", "flowers": ["amber", "teal"]},
+      {"capacity": 2, "pot": "teal", "flowers": ["teal"]},
+      {"capacity": 3, "flowers": ["iris", "amber"]}
+    ],
+    "waves": [
+      {"capacity": 3, "pot": "iris", "flowers": ["iris", "iris"]},
+      {"capacity": 2, "pot": "jade", "flowers": ["jade", "jade"]}
+    ]
+  },
+  {
+    "id": "hidden-bud",
+    "title": "藏苞",
+    "target": 3,
+    "ropes": [
+      {"capacity": 3, "pot": "amber", "flowers": ["amber", {"color": "amber", "hidden": true}, "iris"]},
+      {"capacity": 3, "pot": "iris", "flowers": ["iris", "teal"]},
+      {"capacity": 3, "pot": "teal", "flowers": ["teal", "teal"]},
+      {"capacity": 4, "flowers": ["iris", "amber"]}
+    ]
+  },
+  {
+    "id": "open-the-gate",
+    "title": "开篱",
+    "target": 3,
+    "ropes": [
+      {"capacity": 3, "pot": "amber", "flowers": ["amber", "iris"]},
+      {"capacity": 3, "pot": "iris", "flowers": ["iris", "iris"]},
+      {"capacity": 3, "pot": "teal", "flowers": ["teal", "amber", "teal"], "lock": {"color": "iris", "count": 1}},
+      {"capacity": 3, "flowers": ["teal", "amber"]}
+    ]
+  },
+  {
+    "id": "warm-window",
+    "title": "向阳",
+    "target": 3,
+    "sun_color": "amber",
+    "ice_blocks_join": true,
+    "ropes": [
+      {"capacity": 3, "pot": "amber", "flowers": ["amber", "amber"]},
+      {"capacity": 3, "pot": "teal", "flowers": ["teal", "teal", {"color": "teal", "frozen": true}], "frozen": true},
+      {"capacity": 3, "pot": "iris", "flowers": ["iris", "amber"]},
+      {"capacity": 3, "flowers": ["iris", "iris"]}
+    ]
+  },
+  {
+    "id": "garden-relay",
+    "title": "接力",
+    "target": 4,
+    "ropes": [
+      {"capacity": 3, "pot": "amber", "flowers": ["amber", {"color": "jade", "hidden": true}, "iris"]},
+      {"capacity": 4, "pot": "iris", "flowers": ["iris", "iris"]},
+      {"capacity": 4, "pot": "jade", "flowers": ["jade", "amber", "jade"], "lock": {"count": 1}},
+      {"capacity": 3, "flowers": ["jade", "amber", "iris"]}
+    ],
+    "waves": [
+      {"capacity": 3, "pot": "rose", "flowers": ["rose", "rose"]},
+      {"capacity": 2, "flowers": ["rose"]}
+    ]
+  }
+]
