@@ -128,7 +128,7 @@ export function fmt(n: number): string {
 }
 
 /** 顶栏、页头上的金币数：最多显示 9999（最多显示 4 个 9），条的宽度按它定 */
-export const COINS_SHOWN_MAX = 9999;
+export const COINS_SHOWN_MAX = 99999;
 export function fmtCoins(n: number): string {
   return fmt(Math.min(COINS_SHOWN_MAX, n));
 }
@@ -207,10 +207,20 @@ function showFrame(n: Node, path: string, w?: number, h?: number): void {
   if (f) return setFrame(n, f, w, h);
   (n.getComponent(Sprite) as Sprite).spriteFrame = null;
   size(n, w ?? h ?? 0, h ?? w ?? 0);
-  void frameAsync(path).then((sf) => {
-    if (sf && n.isValid && wanted.get(n) === seq) setFrame(n, sf, w, h);
-  });
+  const load = (wait: number): void => {
+    void frameAsync(path).then((sf) => {
+      if (!n.isValid || wanted.get(n) !== seq) return;
+      if (sf) return setFrame(n, sf, w, h);
+      // 包里有这张图但这次没读下来（微信弱网、没预读的图）：节点还在、还要显示这张图就过一会儿再试，
+      // 间隔逐次加倍、最多再试 5 次；节点销毁或换了别的图（seq 变了）就停（fishsort #212）
+      if (hasFrame(path) && wait <= IMG_RETRY_MAX) setTimeout(() => load(wait * 2), wait * 1000);
+    });
+  };
+  load(IMG_RETRY_FIRST);
 }
+
+const IMG_RETRY_FIRST = 3;
+const IMG_RETRY_MAX = 48;
 
 // ---- 特效小图的对象池（微信性能报告的建议：减少临时对象和垃圾回收）。
 // 火花、水波、彩纸、冒泡这类一闪而过、源源不断的小图，播完不销毁，收回来下次接着用。
@@ -710,8 +720,10 @@ export function button(parent: Node | null, o: BtnOpts): Btn {
     const gap = 10;
     const ic = icon && icon.active ? icon : null;
     const iw = ic ? sizeOf(ic).w : 0;
-    // 字比按钮宽（别的语言字长）就缩小字号，两边各留 20，不伸到按钮外面
-    if (label && !art) fit(label, (o.w - 40 - (ic ? iw + gap : 0)) / label.node.scale.x, fs * 2, 28);
+    // 字比按钮宽（别的语言字长）就缩小字号，两边各留 20，不伸到按钮外面。
+    // textWidth 已经乘了节点缩放（按钮字 2 倍渲染、节点缩 0.5），量出来就是设计尺寸，能放多宽也按设计尺寸给；
+    // 原来这里再除以缩放，等于让字占两倍的宽，日文、韩文的长字挤出按钮
+    if (label && !art) fit(label, o.w - 40 - (ic ? iw + gap : 0), fs * 2, 28);
     const lw = art ? sizeOf(art).w : label ? (label.node.getComponent(UITransform) as UITransform).width * label.node.scale.x : 0;
     const total = iw + (ic && label ? gap : 0) + lw;
     let x = -total / 2;

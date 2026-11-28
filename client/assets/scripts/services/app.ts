@@ -2,9 +2,13 @@
 import type { Capability, PlatformBase } from '../platform/platformBase';
 import { createPlatform } from '../platform/index';
 import * as Features from '../core/meta/features';
+import * as Meta from '../core/meta/meta';
+import { now, today } from './clock';
 import { Config } from './config';
 import { LaunchFlags, parseLaunch } from './launch';
+import { CloudSync } from './cloud';
 import { Save } from './save';
+import { clearRun, pendingRun } from './run';
 
 /** 平台初始化（只做一次；失败了清掉，加载页重试时再来） */
 let platformReady: Promise<PlatformBase> | null = null;
@@ -13,6 +17,7 @@ export class App {
   static platform: PlatformBase;
   static config: Config;
   static save: Save;
+  static cloud: CloudSync;
   static flags: LaunchFlags;
 
   /**
@@ -23,9 +28,17 @@ export class App {
     return App.flags.boost ? Math.max(App.save.data.level, App.config.levelCount) : App.save.data.level;
   }
 
-  /** 功能开没开：按存档进度；试玩模式下「选关」（地图、选关页）一直开着，好挑关 */
+  /**
+   * 按关号开放的东西（功能入口、技能、收藏册）拿哪一关来比：平时是 level（默认存档进度）；
+   * 试玩模式（./run.sh 不带 real）全部开放，进度本身不改
+   */
+  static unlockLevel(level = App.save.data.level): number {
+    return App.flags.boost ? Number.MAX_SAFE_INTEGER : level;
+  }
+
+  /** 功能开没开：按存档进度；试玩模式下全部开着 */
   static featureOpen(f: string): boolean {
-    return (App.flags.boost && f === 'levelSelect') || Features.isUnlocked(App.config.eco, f, App.save.data.level);
+    return Features.isUnlocked(App.config.eco, f, App.unlockLevel());
   }
 
   static async start(): Promise<void> {
@@ -47,5 +60,19 @@ export class App {
     if (tasks) tasks.pool = tasks.pool.filter((t) => t.cap === undefined || App.platform.hasCapability(t.cap as Capability));
     App.save = new Save(App.platform);
     App.save.load(App.config.eco, App.flags);
+    // 第一次打开的那天（新玩家插屏保护，docs/01 第 7 节）
+    if (App.save.data.installDay < 0) {
+      App.save.data.installDay = today();
+      App.save.write();
+    }
+    // 上次走过步后 App 被关掉了：现场存着就留给主页问「接着打吗」（不扣命）；现场没有、对不上，按中途离开扣命（docs/01 4.2）
+    if (App.save.data.playing && !pendingRun()) {
+      Meta.settleAbandoned(App.save.data, App.config.eco, now());
+      clearRun();
+      App.save.write();
+    }
+    // 云存档（docs/01 4.13）：和云端比一次，最多等几秒；云端的进度更多就换成云端那份（这台设备没打完的那一局作废）
+    App.cloud = new CloudSync(App.platform, App.save, App.config.eco, App.config.ui.cloud, App.flags.boost);
+    await App.cloud.boot();
   }
 }

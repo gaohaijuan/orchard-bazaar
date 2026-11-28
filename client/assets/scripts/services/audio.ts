@@ -1,4 +1,5 @@
-// 音效、背景音乐与震动。音效短，启动时一起读；背景音乐用到时再读。开关在存档 settings 里（docs/01）。
+// 音效、背景音乐与震动。音效短，启动后在后台分两批读（先读第一局就会响的，再读其余的），同时只读几个，不和图片抢网速；
+// 读不下来的在第一次要播时再读（这一次不响）。背景音乐用到时再读。开关在存档 settings 里（docs/01）。
 import { AudioClip, AudioSource, Input, Node, input, resources } from 'cc';
 import { App } from './app';
 
@@ -47,6 +48,43 @@ const VARIANTS: Record<string, number> = { bo: 3, bowl: 3, splash: 3, pop: 3 };
 /** 连击命中音的个数：hit_0 … hit_10，沿五声音阶逐级升调，到顶后停在最高的一个 */
 const HITS = 11;
 
+/** 第一局、主页上马上会响的：先读 */
+const FIRST = ['tap', 'tab', 'error', 'bowl_done', 'land', 'coin', 'win', 'star', ...['bo', 'bowl', 'pop'].flatMap((k) => Array.from({ length: VARIANTS[k] }, (_, i) => `${k}_${i}`))];
+/** 同时读几个音效文件 */
+const PARALLEL = 3;
+/** 读失败的音效，过多久再要播时再试 */
+const RETRY_MS = 10_000;
+const loading = new Set<string>();
+const failedAt = new Map<string, number>();
+
+/** 读一个音效（读过的、正在读的、刚失败过的跳过） */
+function loadClip(n: string): Promise<void> {
+  if (clips.has(n) || loading.has(n)) return Promise.resolve();
+  const last = failedAt.get(n);
+  if (last !== undefined && Date.now() - last < RETRY_MS) return Promise.resolve();
+  loading.add(n);
+  return new Promise<void>((resolve) =>
+    resources.load(`audio/${n}`, AudioClip, (err: Error | null, c: AudioClip) => {
+      loading.delete(n);
+      if (err) failedAt.set(n, Date.now());
+      else {
+        clips.set(n, c);
+        failedAt.delete(n);
+      }
+      resolve();
+    }),
+  );
+}
+
+/** 按顺序读一串，同时最多 parallel 个 */
+async function loadAll(names: string[], parallel: number): Promise<void> {
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < names.length) await loadClip(names[next++]);
+  };
+  await Promise.all(Array.from({ length: parallel }, worker));
+}
+
 export async function initAudio(root: Node): Promise<void> {
   fx = root.addComponent(AudioSource);
   const musicNode = new Node('music');
@@ -59,17 +97,8 @@ export async function initAudio(root: Node): Promise<void> {
     Array.from({ length: 4 }, (_, i) => `tier_${i + 1}`),
     Object.entries(VARIANTS).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => `${k}_${i}`)),
   );
-  await Promise.all(
-    names.map(
-      (n) =>
-        new Promise<void>((resolve) =>
-          resources.load(`audio/${n}`, AudioClip, (err: Error | null, c: AudioClip) => {
-            if (!err) clips.set(n, c);
-            resolve();
-          }),
-        ),
-    ),
-  );
+  await loadAll(FIRST, PARALLEL);
+  await loadAll(names.filter((n) => !FIRST.includes(n)), PARALLEL);
 }
 
 /**
@@ -86,6 +115,8 @@ export function sfx(name: string, n = 0, volume = 1): void {
   else if (VARIANTS[name]) file = `${name}_${Math.floor(Math.random() * VARIANTS[name])}`;
   const c = clips.get(file);
   if (c) fx.playOneShot(c, volume);
+  // 还没读到（弱网、上次读失败）：这次不响，接着读，下次就有了
+  else void loadClip(file);
 }
 
 /** 震动（设置里能关）。轻：点一下、连击命中；中：升档、满缸；重：高档升档、过关、开箱 */

@@ -14,7 +14,7 @@ import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { at, box, button, COLOR, fmt, img, lazyImg, opacity, setImg, slice, text, twoLines } from '../ui/kit';
-import { PrizeItem, cardItem, needCoins, revealCards, rewardPopup, skillIcon, skillName, watchAd } from '../ui/popups';
+import { PrizeItem, cardItem, needCoins, offerAd, revealCards, rewardPopup, skillIcon, skillName, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, headBottom, pageHead, ui } from '../ui/shell';
 
@@ -22,7 +22,7 @@ import { Page, headBottom, pageHead, ui } from '../ui/shell';
 export function spinItem(r: Wheel.SpinResult): PrizeItem {
   if (r.card) return cardItem(r.card);
   if (r.kind === 'coins') return { icon: 'icon/coin', amount: fmt(r.coins), name: tr('PRIZE_COINS') };
-  if (r.kind === 'skill') return { icon: skillIcon(r.skill || 'shuffle'), amount: '×1', name: skillName(r.skill || 'shuffle') };
+  if (r.kind === 'skill') return { icon: skillIcon(r.skill || 'hint'), amount: '×1', name: skillName(r.skill || 'hint') };
   if (r.kind === 'unlimited') return { icon: 'icon/heart_inf', amount: tr('UI_MINUTES', Math.round(r.unlimited / 60)) };
   return { icon: 'icon/gift', amount: '' };
 }
@@ -35,7 +35,7 @@ const SHOWCASE: [string, number, number, number, number][] = [
   ['icon/coin', 152, 128, 78, 78],
   ['icon/card_back', 90, 136, 62, 83],
   ['icon/heart_inf', 28, 128, 80, 80],
-  ['icon/skill_shuffle', 205, 108, 74, 74],
+  ['icon/skill_hint', 205, 108, 74, 74],
   ['icon/skill_undo', -25, 108, 74, 74],
 ];
 /** 蓄力的 9 拍（秒），和 wheel_charge 音效里的 9 个音对齐（client/tools/audio/kenney.py） */
@@ -147,7 +147,7 @@ export class WheelPage extends Page {
     twoLines(ten, tr('H_TEN_PULL'), `${fmt(eco.wheel.tenCost)}`, 'icon/coin');
     row.push(ten.node);
     // 看广告 +1：拉不到广告时不出现，剩下的居中排
-    if (App.platform.hasCapability('ads') && App.platform.adsAvailable()) {
+    if (offerAd('rv_wheel')) {
       const adLeft = Wheel.adLeft(s, eco, day);
       const ad = button(v, {
         color: 'yellow',

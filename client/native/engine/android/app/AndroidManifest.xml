@@ -12,8 +12,11 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
-    <!-- 广告 ID：game.json 关了广告时 apply.mjs 改成 tools:node="remove" -->
+    <!-- 广告 ID：game.json 关了广告时 apply.mjs 改成 tools:node="remove"。下面两个 Privacy Sandbox 的权限同样处理
+         （AdMob 和 Firebase Analytics 的库都会合并进来；关了广告时也去掉，Analytics 本来就不读广告 ID，见 application 里的设置） -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"/>
     <!-- 应用内购买：这一版不做内购（CLAUDE.md 第 9 条）。依赖库（Cocos 的 libservice 等）合并进来的，这里删掉，
          免得 Google Play 把游戏标成「含应用内购买」，和后台填的不一致 -->
     <uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>
@@ -34,6 +37,16 @@
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
 
+        <!-- 云存档：Play 游戏服务的项目 ID（docs/01 4.13）。tools/native/apply.mjs 按 game.json 的 android.playGamesAppId 加上或去掉
+             （空着时是下面这行占位注释），值在 res/values/games.xml -->
+        <!-- GAME_PGS_APP_ID -->
+
+        <!-- Firebase Analytics 只做游戏内统计（docs/06）：不收广告 ID，也不把数据用于广告个性化 -->
+        <meta-data android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
+
         <activity
             android:name="com.cocos.game.AppActivity"
             android:screenOrientation="portrait"
@@ -49,6 +62,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- AdMob 的全屏广告页：SDK 自带的主题（Theme.Translucent）没让画面铺进刘海，而游戏铺进去了（values-v28 的 GameGameTheme），
+             刘海屏上广告从刘海下面才开始画，顶上那条透明、露出后面的游戏。换成多了 shortEdges 的同款主题（res/values*/styles.xml 的 GameAdTheme）。
+             game.json 关了广告时 apply.mjs 改成 tools:node="remove"（那时没有广告 SDK，也就没有这个类） -->
+        <activity
+            android:name="com.google.android.gms.ads.AdActivity"
+            android:theme="@style/GameAdTheme"
+            tools:replace="android:theme"/>
         <activity
             android:name="com.cocos.lib.CocosEditBoxActivity"
             android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize"

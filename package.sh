@@ -33,6 +33,26 @@ cocos_build() {
   echo "构建完成：client/build/$platform"
 }
 
+# ---------------------------------------------------------------- 网页版（docs/10 第 4 节）
+
+# 正式网页版：build-config/web-mobile.json 是给 ./run.sh 试玩用的调试构建（debug: true，带试玩模式、调试页），
+# 这里另生成一份 debug: false 的构建参数（不进仓库）再构建，网址参数的试玩开关在正式构建里不生效
+web_build() {
+  local cfg="$CLIENT/build-config/.web-mobile.local.json"
+  # 平台配置（platform.json）按这一端重新生成：它是各端共用、就地改写的，先打过 IPA / AAB 再打网页版会带上那一次的
+  # 正式广告位（复查 issue #1）。网页版不是商店包（GAME_RELEASE=0，测试广告位），但和商店包一样关掉测试模式（GAME_WEB_RELEASE=1）
+  GAME_RELEASE=0 GAME_WEB_RELEASE=1 node tools/native/apply.mjs
+  node -e '
+    const fs = require("fs");
+    const [src, dst] = process.argv.slice(1);
+    const c = JSON.parse(fs.readFileSync(src, "utf8"));
+    c.debug = false;
+    fs.writeFileSync(dst, JSON.stringify(c, null, 2) + "\n");
+  ' "$CLIENT/build-config/web-mobile.json" "$cfg"
+  COCOS_BUILD_CONFIG="$cfg" cocos_build web-mobile
+  echo "· 这是正式网页版（不带试玩模式、调试页）；要试玩用 ./run.sh"
+}
+
 # ---------------------------------------------------------------- 微信小游戏（docs/10 第 4 节）
 
 # 构建 → resources 挪到网上并瘦身（tools/wechat/remote.mjs）→ 有 tcb（云开发命令行）就传到云开发的静态网站托管；NO_UPLOAD=1 只打包不传
@@ -87,6 +107,36 @@ ios_sdk() {
   ls "$dir"
 }
 
+# iOS 的 Firebase Analytics（统计，docs/04 第 5 节）：从 Firebase 官方的 Firebase.zip 里取 FirebaseAnalytics 那一组 xcframework，
+# 放到 client/native/engine/ios/sdk/firebase/（不进仓库），iOS 工程的 CMakeLists 链它。版本钉在 FIREBASE_IOS_VERSION，换版本会重新下载。
+# 不带 GoogleAppMeasurementIdentitySupport：Analytics 不读 IDFA（Firebase 的 README：要关掉广告 ID 就不拷它）。
+# 上架包（ipa）拿不到就停下；测试包按没有统计编译
+FIREBASE_IOS_VERSION=13.2.0
+ios_firebase() {
+  local mode="${1:-}" dir="$CLIENT/native/engine/ios/sdk/firebase" tmp
+  if [ "$(cat "$dir/VERSION" 2>/dev/null)" != "$FIREBASE_IOS_VERSION" ] || [ ! -d "$dir/FirebaseAnalytics.xcframework" ]; then
+    echo "· 下载 Firebase iOS SDK ${FIREBASE_IOS_VERSION}（约 390 MB，只留 Analytics）…"
+    rm -rf "$dir"
+    tmp="$(mktemp -d)"
+    if curl -fL --progress-bar -o "$tmp/Firebase.zip" "https://github.com/firebase/firebase-ios-sdk/releases/download/${FIREBASE_IOS_VERSION}/Firebase.zip" \
+      && (cd "$tmp" && unzip -q Firebase.zip 'Firebase/FirebaseAnalytics/*') \
+      && [ -d "$tmp/Firebase/FirebaseAnalytics/FirebaseAnalytics.xcframework" ]; then
+      rm -rf "$tmp/Firebase/FirebaseAnalytics/GoogleAppMeasurementIdentitySupport.xcframework"
+      mkdir -p "$(dirname "$dir")"
+      # 整个目录挪过去（不用拷）：xcframework 里的符号链接和签名原样保留
+      mv "$tmp/Firebase/FirebaseAnalytics" "$dir"
+      echo "$FIREBASE_IOS_VERSION" > "$dir/VERSION"
+    fi
+    rm -rf "$tmp"
+  fi
+  if [ ! -d "$dir/FirebaseAnalytics.xcframework" ]; then
+    [ "$mode" = ipa ] && die "Firebase SDK 没下载下来：上架包不能没有统计，检查网络后重试"
+    echo "! 缺 Firebase SDK（下载失败），这次按没有统计编译（测试包）"
+    return 0
+  fi
+  echo "· Firebase Analytics ${FIREBASE_IOS_VERSION}：$(cd "$dir" && ls -d *.xcframework | sed 's/\.xcframework//' | tr '\n' ' ')"
+}
+
 # Cocos 3.8.8 预编译的 libwebp.a 和 Xcode 27 的链接器不兼容（成员没对齐），用 libtool 重新打包一份对齐的（iOS 工程的 CMakeLists 用它）
 ios_fix_webp() {
   local src dst="$CLIENT/native/engine/ios/sdk/libwebp/libwebp.a"
@@ -108,8 +158,9 @@ ios_project() {
 ios_build() {
   local mode="${1:-}" proj scheme team
   # 只有 IPA（传 App Store）用真实广告位，其它产物用 Google 的测试广告位（tools/native/apply.mjs）
-  GAME_RELEASE="$([ "$mode" = ipa ] && echo 1 || echo 0)" node tools/native/apply.mjs
+  GAME_PLATFORM=ios GAME_RELEASE="$([ "$mode" = ipa ] && echo 1 || echo 0)" node tools/native/apply.mjs
   ios_sdk "$mode"
+  ios_firebase "$mode"
   ios_fix_webp
   # Preserve the working tree's launch artwork while Creator exports its templates.
   (
@@ -176,6 +227,7 @@ ios_build() {
       xcodebuild -project "$proj" -scheme "$scheme" -sdk iphoneos -configuration Release \
         -archivePath "$out/app.xcarchive" DEVELOPMENT_TEAM="$team" -allowProvisioningUpdates archive > "$out/archive.log" 2>&1 \
         || { grep -E "error:|ARCHIVE FAILED" "$out/archive.log" | head -30; die "归档失败（全文 client/build/ios/release/archive.log）"; }
+      ios_check_archive "$out/app.xcarchive"
       cat > "$out/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -192,6 +244,22 @@ PLIST
       ;;
     *) die "未知的 iOS 产物" ;;
   esac
+}
+
+# 归档里的 App 要带齐构建完才拷进去的文件（CMakeLists 的 game_copy_into_app）。原来这些文件只拷到了普通构建的目录，
+# 归档里没有，装手机测不出来（fishsort 1.0.0（4）缺 GoogleService-Info.plist、Firebase 一启动就崩，被 App Store 拒，2026-11-27）
+ios_check_archive() {
+  local app f missing=""
+  app="$(ls -d "$1"/Products/Applications/*.app 2>/dev/null | head -1)"
+  [ -n "$app" ] || die "归档里没找到 App（$1/Products/Applications/）"
+  for f in PrivacyInfo.xcprivacy en.lproj/InfoPlist.strings; do
+    [ -e "$app/$f" ] || missing="$missing $f"
+  done
+  if [ -d "$CLIENT/native/engine/ios/sdk/firebase/FirebaseAnalytics.xcframework" ]; then
+    [ -e "$app/GoogleService-Info.plist" ] || missing="$missing GoogleService-Info.plist"
+  fi
+  [ -z "$missing" ] || die "归档里的 App 缺这些文件：${missing}（CMakeLists 的 game_copy_into_app 没拷进去），这样的包传上去会被拒"
+  echo "✓ 归档里的 App 带齐了隐私清单、各语言应用名$([ -e "$app/GoogleService-Info.plist" ] && echo '、Firebase 配置')"
 }
 
 # 把上一次「4 IPA」打好的归档传到 App Store Connect：用 Xcode 里登录的开发者账号（Xcode → Settings → Accounts），不另要密码。
@@ -219,6 +287,9 @@ PLIST
 }
 
 # Google Play 的上传密钥（docs/10 第 4 节）：签名配置写在 ~/.gradle/gradle.properties（不进仓库）。
+# 按项目分开：变量名带代号前缀（FLOWERSORT_RELEASE_STORE_FILE 等），一台 Mac 上几款游戏各用各的密钥；
+# 打包时把这款游戏的四项交给 Gradle（环境变量 ORG_GRADLE_PROJECT_RELEASE_*，比 gradle.properties 里不带前缀的全局项优先）。
+# 只有不带前缀的旧配置时照用，但会提醒（可能是别的项目的密钥），打完再核对证书指纹。
 # 第一次打 AAB 时没有就在这里生成：密码由用户自己输入，密钥文件放在仓库外面，提醒备份（丢了要找 Google 重置）
 GRADLE_PROPS="$HOME/.gradle/gradle.properties"
 find_keytool() {
@@ -229,9 +300,29 @@ find_keytool() {
     if [ -n "$k" ] && [ -x "$k" ] && "$k" -help >/dev/null 2>&1; then echo "$k"; return; fi
   done
 }
+SIGN_PREFIX="$(node -p "require('./game.json').codeName.toUpperCase().replace(/[^A-Z0-9]/g, '_')")_"
+# 没有这个文件、没有这一项都输出空串、返回 0（set -euo pipefail 下 grep 找不到会让 x="$(gradle_prop …)" 直接退出整个脚本）
+gradle_prop() {
+  { grep -E "^$1=" "$GRADLE_PROPS" 2>/dev/null || true; } | tail -1 | cut -d= -f2-
+}
+# 把这款游戏的签名配置交给 Gradle：带前缀的优先，没有就退回不带前缀的旧配置（提醒）
+android_sign_env() {
+  local k v from="$SIGN_PREFIX"
+  [ -n "$(gradle_prop "${SIGN_PREFIX}RELEASE_STORE_FILE")" ] || from=""
+  if [ -z "$from" ]; then
+    echo "! ~/.gradle/gradle.properties 里没有 ${SIGN_PREFIX}RELEASE_*（这款游戏自己的签名配置），用的是不带前缀的全局配置——"
+    echo "  一台 Mac 上有几款游戏时它可能是别的项目的密钥。打完会核对证书指纹（game.json 的 android.uploadCertSha256）"
+  fi
+  for k in STORE_FILE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+    v="$(gradle_prop "${from}RELEASE_${k}")"
+    [ -n "$v" ] || die "~/.gradle/gradle.properties 里缺 ${from}RELEASE_${k}"
+    export "ORG_GRADLE_PROJECT_RELEASE_${k}=${v}"
+  done
+}
 android_upload_key() {
   local store pw pw2 kt
-  store="$(grep -E '^RELEASE_STORE_FILE=' "$GRADLE_PROPS" 2>/dev/null | tail -1 | cut -d= -f2-)"
+  store="$(gradle_prop "${SIGN_PREFIX}RELEASE_STORE_FILE")"
+  [ -n "$store" ] || store="$(gradle_prop RELEASE_STORE_FILE)"
   if [ -n "$store" ]; then
     [ -f "$store" ] || die "~/.gradle/gradle.properties 里的上传密钥 ${store} 不存在（换了电脑？从备份拷回来）"
     echo "· 上传密钥：${store}"
@@ -244,7 +335,7 @@ android_upload_key() {
   printf '密钥文件放哪（回车 = %s）：' "$HOME/keys/$(node -p "require('./game.json').codeName")-upload.jks"
   IFS= read -r store || exit 1
   store="${store:-$HOME/keys/$(node -p "require('./game.json').codeName")-upload.jks}"
-  [ ! -e "$store" ] || die "${store} 已经存在：要用它就手动把四个 RELEASE_ 变量写进 ~/.gradle/gradle.properties（docs/10 第 4 节）"
+  [ ! -e "$store" ] || die "${store} 已经存在：要用它就手动把四个 ${SIGN_PREFIX}RELEASE_ 变量写进 ~/.gradle/gradle.properties（docs/10 第 4 节）"
   while :; do
     printf '设一个密码（至少 6 位，输入时不显示）：'; IFS= read -rs pw || exit 1; echo
     printf '再输一遍：'; IFS= read -rs pw2 || exit 1; echo
@@ -259,10 +350,10 @@ android_upload_key() {
   {
     echo ""
     echo "# Google Play 上传密钥（./package.sh 生成于 $(date +%F)）"
-    echo "RELEASE_STORE_FILE=$store"
-    echo "RELEASE_STORE_PASSWORD=$pw"
-    echo "RELEASE_KEY_ALIAS=upload"
-    echo "RELEASE_KEY_PASSWORD=$pw"
+    echo "${SIGN_PREFIX}RELEASE_STORE_FILE=$store"
+    echo "${SIGN_PREFIX}RELEASE_STORE_PASSWORD=$pw"
+    echo "${SIGN_PREFIX}RELEASE_KEY_ALIAS=upload"
+    echo "${SIGN_PREFIX}RELEASE_KEY_PASSWORD=$pw"
   } >> "$GRADLE_PROPS"
   chmod 600 "$GRADLE_PROPS" "$store"
   echo "✓ 上传密钥：${store}（签名配置写进了 ~/.gradle/gradle.properties）——现在就把这个文件和密码备份到别处"
@@ -303,7 +394,7 @@ android_build() {
   local mode="${1:-apk}" proj
   # 只有 AAB（传 Google Play）用真实广告位，其它产物用 Google 的测试广告位（tools/native/apply.mjs）
   [ "$mode" != aab ] || android_upload_key
-  GAME_RELEASE="$([ "$mode" = aab ] && echo 1 || echo 0)" node tools/native/apply.mjs
+  GAME_PLATFORM=android GAME_RELEASE="$([ "$mode" = aab ] && echo 1 || echo 0)" node tools/native/apply.mjs
   local sdk ndk cfg cand
   # SDK：ANDROID_HOME，或者 Android Studio 的默认位置，或者外接盘上的 /Volumes/*/Android/sdk（Mac 上的 SDK 装在外接盘 /Volumes/Lexar/Android/sdk）
   sdk="${ANDROID_HOME:-}"
@@ -331,26 +422,54 @@ android_build() {
   NDK_ROOT="$ndk" ANDROID_SDK_ROOT="$sdk" ANDROID_HOME="$sdk" COCOS_BUILD_CONFIG="$cfg" cocos_build android
   proj="$CLIENT/build/android/proj"
   [ -x "$proj/gradlew" ] || die "没找到 Gradle 工程：$proj"
-  # 最低 Android 版本按 game.json 的 android.minSdk 写进 Gradle 工程（Cocos 生成的不跟它走； 在 Mac 上打 AAB 时补的）
+  # 最低 Android 版本按 game.json 的 android.minSdk 写进 Gradle 工程（Cocos 生成的不跟它走； 在 Mac 上打 AAB 时补的）；再打开优化型资源缩减
   node -e '
     const fs = require("node:fs");
     const props = process.argv[1];
     const minSdk = require("./game.json").android.minSdk;
     const content = fs.readFileSync(props, "utf8");
-    fs.writeFileSync(props, content.replace(/^PROP_MIN_SDK_VERSION=.*$/m, `PROP_MIN_SDK_VERSION=${minSdk}`));
+    let out = content.replace(/^PROP_MIN_SDK_VERSION=.*$/m, `PROP_MIN_SDK_VERSION=${minSdk}`);
+    // 优化型资源缩减（R8 连同代码一起判断哪些资源用不到；Android Gradle 插件 9 起默认打开）：
+    // Play 管理中心「请使用 R8 优化」的一项（docs/06）。Cocos 生成的工程没有，这里补上；AGP 8.10 认的名字是 android.r8.optimizedShrinking
+    if (!/^android\.r8\.optimizedShrinking=/m.test(out)) out = out.trimEnd() + "\nandroid.r8.optimizedShrinking=true\n";
+    fs.writeFileSync(props, out);
   ' "$proj/gradle.properties"
   case "$mode" in
     project) echo "Gradle 工程：$proj" ;;
     apk) (cd "$proj" && ./gradlew assembleDebug) && echo "✓ apk：$(find "$proj" -name '*.apk' -path '*debug*' | head -1)" ;;
     aab)
-      # 签名：RELEASE_STORE_FILE 等四个变量写在 ~/.gradle/gradle.properties（不进仓库，docs/10）
-      local aab
+      # 签名：这款游戏的四个签名变量写在 ~/.gradle/gradle.properties（不进仓库，docs/10），由 android_sign_env 交给 Gradle
+      local aab pkg want got
+      android_sign_env
+      # 旧的输出先清掉：原来取「找到的第一个 .aab」，可能拿到上一次、甚至别的产物
+      find "$proj" -type d -path '*/outputs/bundle' -prune -exec rm -rf {} + 2>/dev/null || true
       (cd "$proj" && ./gradlew bundleRelease) || die "AAB 编译失败"
-      aab="$(find "$proj" -path '*/outputs/bundle/release/*.aab' | head -1)"
+      aab="$(find "$proj" -path '*/outputs/bundle/release/*.aab')"
       [ -n "$aab" ] || die "没找到打好的 AAB"
-      "$(find_keytool)" -printcert -rfc -jarfile "$aab" 2>/dev/null | grep -q -- '-----BEGIN CERTIFICATE-----' || die "${aab} 没有签名（检查 ~/.gradle/gradle.properties 的 RELEASE_ 变量）"
+      [ "$(printf '%s\n' "$aab" | wc -l | tr -d ' ')" = 1 ] || die "打出了不止一个 AAB，不知道传哪个：${aab}"
+      # 包名：AAB 的清单（protobuf）里直接存着包名字符串
+      pkg="$(node -p "require('./game.json').android.packageName")"
+      unzip -p "$aab" base/manifest/AndroidManifest.xml 2>/dev/null | LC_ALL=C grep -aq -- "$pkg" || die "${aab} 的包名不是 game.json 的 ${pkg}"
+      "$(find_keytool)" -printcert -rfc -jarfile "$aab" 2>/dev/null | grep -q -- '-----BEGIN CERTIFICATE-----' || die "${aab} 没有签名（检查 ~/.gradle/gradle.properties 的 ${SIGN_PREFIX}RELEASE_ 变量）"
+      # 上传证书指纹：和 game.json 的 android.uploadCertSha256（Play Console → 应用完整性 → 上传密钥证书的 SHA-256）对上才算用对了密钥
+      got="$({ "$(find_keytool)" -printcert -jarfile "$aab" 2>/dev/null || true; } | { grep -i 'SHA256:' || true; } | head -1 | sed 's/.*SHA256: *//' | tr -d ' ')"
+      [ -n "$got" ] || die "读不出 ${aab} 的签名证书 SHA-256（keytool -printcert -jarfile 没输出指纹），不要传"
+      want="$(node -p "require('./game.json').android.uploadCertSha256 || ''" | tr -d ' ')"
+      if [ -z "$want" ]; then
+        echo "! game.json 还没记上传证书指纹。这次签名用的证书 SHA-256：${got}"
+        echo "  核对和 Play Console 里的上传密钥一致后，填进 game.json 的 android.uploadCertSha256，以后每次打包都会核对"
+      elif [ "$(printf '%s' "$got" | tr 'a-f' 'A-F')" != "$(printf '%s' "$want" | tr 'a-f' 'A-F')" ]; then
+        die "${aab} 的签名证书指纹（${got}）和 game.json 的 android.uploadCertSha256 不一样：用错了上传密钥（多半是别的项目的），不要传"
+      fi
       android_check_16k "$aab" "$ndk" || die "16 KB 内存页检查没过，这个 AAB 不要传（${aab}）"
-      echo "✓ aab：${aab}（已用上传密钥签名、真实广告位；传到 Google Play Console）" ;;
+      # R8 不能整包保留第三方库（Play 管理中心会提示「请使用 R8 优化」，docs/06）：查合并后的规则
+      local r8cfg broad
+      r8cfg="$(find "$proj/build" -path '*/outputs/mapping/release/configuration.txt' | head -1)"
+      [ -n "$r8cfg" ] || die "没找到 R8 合并后的规则（outputs/mapping/release/configuration.txt）"
+      broad="$(grep -E '^-keep[a-z,]* (public )?class (com\.google|com\.android|androidx|google\.[a-z]+)\.\*\* *\{' "$r8cfg" || true)"
+      [ -z "$broad" ] || die "R8 规则里还有整包保留，这个 AAB 不要传：${broad}"
+      echo "✓ R8：没有整包保留 Google / androidx 库的规则"
+      echo "✓ aab：${aab}（包名 ${pkg}、已用这款游戏的上传密钥签名、真实广告位；传到 Google Play Console）" ;;
     *) die "未知的 Android 产物" ;;
   esac
 }
@@ -392,7 +511,7 @@ while :; do
           *) echo '请输入 0 至 3。' ;;
         esac
       done ;;
-    4) cocos_build web-mobile; break ;;
+    4) web_build; break ;;
     0) exit 0 ;;
     *) echo '请输入 0 至 4。' ;;
   esac

@@ -52,7 +52,17 @@ export interface ComboTier {
 }
 
 export interface ComboConfig {
+  /** 两次命中相隔不超过这么多秒算连上 */
   windowSeconds: number;
+  /**
+   * 或者相隔不超过这么多步也算连上（容量 + base + 关卡难度，docs/01 4.10）。
+   * 难度按关卡类型取 normal / hard / boss；不给就只看秒数（底座的示例玩法）
+   */
+  stepWindow?: { base: number; normal: number; hard: number; boss: number };
+  /** 连击条和背景特效每次收盆后亮几秒就淡出（连击本身不断）；不给 = windowSeconds */
+  showSeconds?: number;
+  /** 实验：连上的判法。'either'（默认）= 秒数、步数有一样没超就连上；'steps' = 只看步数（docs/01 4.10） */
+  trigger?: 'either' | 'steps';
   startAt: number;
   maxCoinsPerLevel: number;
   tiers: ComboTier[];
@@ -116,9 +126,97 @@ export interface TasksConfig {
   weekTiers: TaskTier[];
 }
 
+/** 难关、超难关结算看广告的一项奖励（docs/01 第 6 节）：金币，或者某个技能几个 */
+export interface FinishAdEntry {
+  kind: 'coins' | 'skill';
+  /** kind = skill 时是技能 id；没开放的技能不进奖池 */
+  id?: string;
+  amount: number;
+  weight: number;
+}
+
+/** 计时无尽（docs/01 4.17，core/flower/endless.ts） */
+export interface EndlessConfig {
+  /** 开局几秒、每收一盆加几秒 */
+  seconds: number;
+  perPot: number;
+  /** 开局几根绳（含 1 根白绳，局内另给一根空白绳）、容量、几种颜色、每批换绳几根 */
+  ropes: number;
+  cap: number;
+  colors: number;
+  batch: number;
+  /** 难度往上走（docs/01 4.17）：每收 colorEvery 盆多一种颜色，最多 colorsMax 种 */
+  colorEvery?: number;
+  colorsMax?: number;
+  /** 每批换绳的混色程度（0–1）：从 mixFrom 涨到 mixTo（收到 mixAt 盆时到顶）；每 reliefEvery 批乘 relief 松一口气 */
+  mixFrom?: number;
+  mixTo?: number;
+  mixAt?: number;
+  reliefEvery?: number;
+  relief?: number;
+  /** 每批试几种摆法，挑混色程度最接近目标的 */
+  candidates?: number;
+  /** 每收一盆结算几金币 */
+  coinsPerPot: number;
+  /** 结算看广告抽奖（finishAd）：这一局至少收了几盆才给、每天最多几次；不给 = 收 1 盆就给、不限次数 */
+  adMinPots?: number;
+  adDaily?: number;
+}
+
+/** 特殊挑战的一个奖包（docs/01 4.16） */
+export interface SpecialReward {
+  weight: number;
+  coins?: number;
+  tools?: Record<string, number>;
+}
+
+/** 特殊挑战（docs/01 4.16，core/meta/special.ts） */
+export interface SpecialConfig {
+  /** 过了第 from 关开放，之后每过 every 关多一次机会 */
+  from: number;
+  every: number;
+  /** 题库几题（config/special/sc_XXXX.json） */
+  bank: number;
+  rewards: SpecialReward[];
+}
+
+/** 结算 IQ 分（docs/01 4.15，core/meta/iq.ts） */
+export interface IqConfig {
+  /** 第几关起有 */
+  from: number;
+  base: number;
+  perCombo: number;
+  comboMax: number;
+  effPoints: number;
+  effCap: number;
+  clean: number;
+  fast: number;
+  min: number;
+  max: number;
+}
+
+/** 玩家分档（docs/01 2.4） */
+export interface TierConfig {
+  /** 过了第几关从 start 档起步（之前都是 1 档） */
+  startAfter: number;
+  start: number;
+  /** 第 n 档（下标 n − 1）干净过关连胜几局升一档 */
+  promote: number[];
+  /** 在当前进度关连着失败几次降一档 */
+  demoteAfterFails: number;
+  /** 同一关失败几次，这一关临时低一档 */
+  lowerAfterRetries: number;
+  /** 实验（docs/01 2.4）：每天前几次开当前进度关低一档；不给 = 0（不开） */
+  dailyEasyStarts?: number;
+}
+
 export interface EconomyConfig {
-  /** 过关金币 = 本关目标盆数 × 每盆金币（docs/01 第 6 节）；按关卡类型分普通、难关、超难关 */
-  potCoins: { normal: number; hard: number; boss: number };
+  /** 每收一盆给几个金币：过关金币 = 目标盆数 × coinsPerPot（难关同样按盆计算）；不给就按 levelCoins / challengeCoins / bossCoins */
+  coinsPerPot?: number;
+  levelCoins: number;
+  challengeCoins: number;
+  /** 超难关的过关金币（docs/01）；没配按 challengeCoins */
+  bossCoins?: number;
   /** 全部免费的那几关（skills.freeAllUntil 以前）某几个技能单独的每关次数上限（撤销 3 次，docs/01） */
   toolMaxFreeById?: Record<string, number>;
   /**
@@ -132,6 +230,12 @@ export interface EconomyConfig {
     earlyCoins: number;
   };
   adCoinMultiplier: number;
+  /**
+   * 结算看广告抽奖励（只在 kinds 这几种关有；endless = 计时无尽结束时，看广告前就抽好写在按钮上，看完发）。给了就不再有每关的「领双倍」
+   */
+  finishAd?: { kinds: ('normal' | 'hard' | 'boss' | 'endless')[]; entries: FinishAdEntry[] };
+  /** 技能没库存时看一次广告给几个（按各道具配置发放）；不给 = 1 个 */
+  toolAdGrant?: Record<string, number>;
   toolStart: Record<string, number>;
   toolPrice: Record<string, number>;
   /**
@@ -141,9 +245,25 @@ export interface EconomyConfig {
   dupeCoins: Record<Rarity, number>;
   freeCoin: { amount: number; daily: number };
   easeAfterFails: number[];
+  /** 双倍金币（docs/01 4.14）：第 from 关起、kinds 里这几种关首次通关，过关金币 ×2，每天最多 daily 次；不给 = 没有 */
+  doubleCoins?: { from: number; kinds: string[]; daily: number };
+  /** 存钱罐奖励关（docs/01 4.14）：第 from 关起每 every 关，首次打时一种只有一盆的颜色换成金币和存钱罐，收满通关多得 coins；不给 = 没有 */
+  piggy?: { from: number; every: number; coins: number };
+  /** 结算 IQ 分（docs/01 4.15）；不给 = 不显示 */
+  iq?: IqConfig;
+  /** 特殊挑战（docs/01 4.16）；不给 = 没有 */
+  special?: SpecialConfig;
+  /** 计时无尽（docs/01 4.17）；不给 = 没有 */
+  endless?: EndlessConfig;
+  /** 主题轮换（docs/01 4.18）：第 from 关起每 every 关，花换成 list 里的主题造型（轮着来）；special = 特殊挑战也换；不给 = 不换 */
+  themes?: { from: number; every: number; list: string[]; special: boolean };
+  /** 玩家分档（docs/01 2.4，core/meta/ladder.ts）；不给 = 不分档，都用默认题 */
+  tiers?: TierConfig;
   combo: ComboConfig;
   rarities: Rarity[];
   lives: {
+    /** 有没有生命系统；false = 没有生命：开局不要命、输了离开不扣、顶栏和商店不显示 */
+    enabled?: boolean;
     max: number;
     regenSeconds: number;
     freeUntilLevel: number;
@@ -201,11 +321,22 @@ export interface EconomyConfig {
 
 export interface AdsConfig {
   placements: Record<string, { type: 'rewarded' | 'interstitial' | 'banner' }>;
+  /**
+   * 这一关以前不主动出广告：横幅、插屏（interstitial.minLevel 另算）、结算的看广告按钮都不出。
+   * 玩家自己点的（道具没库存时看广告、商店领金币）不受它管。不给 = 0
+   */
+  quietUntilLevel?: number;
   interstitial: {
     minLevel: number;
     minSeconds: number;
     minLevelsBetween: number;
     skipAfterRewardedSeconds: number;
+    /**
+     * 新玩家保护（docs/01 第 7 节）：装好的第 d 天（当天 = 0）当天打完 protectByDay[d] 局以后才弹插屏，冷却 cdByDay[d] 秒；
+     * 超出数组的天数不限局数、冷却用 minSeconds
+     */
+    protectByDay?: number[];
+    cdByDay?: number[];
   };
 }
 
@@ -217,6 +348,8 @@ export interface LevelParams {
   id: number;
   /** 开局几根绳（含 1 根白绳） */
   ropes: number;
+  /** 换绳里新彩盆之后接几根白绳；不给 = 1 */
+  parkWaves?: number;
   /** 每根绳的容量 */
   cap: number;
   /** 一共几种颜色 */
@@ -227,10 +360,33 @@ export interface LevelParams {
   free: number;
   /** 开局几朵问号花 */
   hidden: number;
-  /** 开局几根藤蔓锁 */
+  /** 换绳里一共几朵问号花（每次换绳最多 2 朵）；不给 = 0 */
+  waveHidden?: number;
+  /** 开局几根藤蔓锁（收 1 盆指定颜色） */
   locks: number;
+  /** 开局另有几根「累计收够 N 盆」的锁，每根的 N；不给 = 没有 */
+  countLocks?: number[];
+  /** 开局几根彩绳是空的；不给 = 0 */
+  emptyPots?: number;
   /** 开局的白绳是空的 */
   emptyPark: boolean;
+  /** 有锁的关：每根锁绳开局挂几朵花（先 locks 根指定颜色的锁，再 countLocks 的锁，同序）。给了就挑花数最接近的绳上锁；不给 = 优先锁花少的绳 */
+  lockSizes?: number[];
+  /** 开局几根绳（含白绳）是挂满的：空位只从别的绳上挖，空位集中在少数几根绳上。不给 = 空位随机摊开 */
+  fullRopes?: number;
+  /** 这一关开整串互换（docs/01 1.3；主线不开，特殊挑战用）；不给 = 不开 */
+  swap?: boolean;
+  /** 双排绳（docs/01 1.2）：2 = 开局的绳分上下两排挂；不给 = 单排 */
+  rows?: number;
+  /** 同关不同容量（docs/01 1.2）：每个彩盆的容量在 [cap − capVary, cap] 里挑，白绳都是 cap；不给 = 都是 cap */
+  capVary?: number;
+  /** 开局几朵冰冻花、几个冰冻盆（docs/01 1.6；阳光盆的颜色由出题器从没锁的开局彩盆里挑）；不给 = 0 */
+  ice?: number;
+  frozenPots?: number;
+  /** 开局一共有几种合法的走法（同一批候选里挑最接近的，见 LevelsConfig.pick）。不给 = 不挑，第一个有解的就用 */
+  legal?: number;
+  /** 开局各绳相邻两朵不同色的次数（混得多碎），至少这么多；摆完后在没上锁的开局绳之间换花来凑。不给 = 不调 */
+  breaks?: number;
 }
 
 /** 第 from 关起的一段：[起, 止] 在段内线性变化 */
@@ -253,14 +409,38 @@ export interface KindMod {
   target: number;
 }
 
+/** 分段集束搜索的参数（core/flower/solver.ts 的 beamSolve，docs/01 2.1） */
+export interface BeamConfig {
+  /** 每层留几个局面、最多几步收到下一盆 */
+  width: number;
+  depth: number;
+  /** 收不到时放宽再找一次 */
+  wideWidth: number;
+  wideDepth: number;
+  /** 整关失败后换宽度、换目标盆的先后再试几轮 */
+  retries: number;
+  /** 一次整关求解最多展开几个局面 */
+  budget: number;
+}
+
 export interface LevelsConfig {
-  /** 关卡总数（有题面文件的关）：超过后在后一半里循环（Meta.levelFile） */
+  /** 关卡总数（有题面文件的关）。关卡不循环，超过就是全部通关（Meta.allCleared） */
   total: number;
   /** 每几关一个难关、每几关一个超难关（0 = 没有） */
   hardEvery: number;
   bossEvery: number;
   /** 逐关写死的参数（教学和出新东西的关） */
   fixed: LevelParams[];
+  /**
+   * 玩家分档的题（docs/01 2.4）：tiers[关号][档位 2–5] = 这一档的出题参数（同 fixed，不含 id），
+   * 写 1 = 这一档用默认题；没写的档往下找最近的一档。没有这一关 = 各档都用默认题
+   */
+  tiers?: Record<string, Record<string, Omit<LevelParams, 'id'> | 1>>;
+  /**
+   * 主线阳光盆改编（docs/01 2.5）：from 起每 every 关有一份改编题（默认题上加阳光盆、ice 朵冰冻花、frozenPots 个冰冻盆，level_XXXX_sun）。
+   * enabled 打开后这些关位改打改编题（不分档）；关着主线照旧。改编题不管开没开都要生成、校验
+   */
+  sunAdapt?: { enabled: boolean; from: number; every: number; to?: number; ice: number; frozenPots: number };
   /** fixed 以外的关按段插值 */
   segments: LevelSegment[];
   hard: KindMod;
@@ -269,12 +449,26 @@ export interface LevelsConfig {
   release: { free: number };
   /** 连输降一档 = 开局多给几根空白绳（每档 1 根，最多这么多） */
   easeRopesMax: number;
-  /** 出题：每关最多试几次、求解器最多展开几个局面 */
+  /** 出题：每关最多试几次、求解器（A*）最多展开几个局面 */
   maxTries: number;
+  /** 给了 legal 的关：每批摆几个候选，按开局走法数和 legal 的差排好再求解，第一个有解的就用；不给 = 1 */
+  pick?: number;
   solveBudget: number;
+  /** 出题：A* 找不到时改用分段集束搜索（BeamConfig） */
+  beam: BeamConfig;
+  /** 出题：花按盆的先后放，第 i 盆的花最多错开 spread 盆（core/flower/level.ts 的 layout） */
+  spread: number;
+  /** 出题：换绳的花在相邻 window 次换绳之间打散；每次换绳同色最多 maxSame 朵、带自己盆色最多 maxOwn 朵 */
+  waveMix: { window: number; maxSame: number; maxOwn: number };
+  /** 局内提示：A*（hintBudget）找不到过关的路时，用小一号的集束找「下一盆」的路，给第一步 */
+  hintBeam: { width: number; depth: number; budget: number };
   /** 局内：提示、死局提醒最多展开几个局面（在玩家手机上同步算，不能太大） */
   hintBudget: number;
   deadBudget: number;
+  /** 卡住或死局时撤销一次最多往回找几步，退到最近一个还能过的局面（docs/01 1.7） */
+  deadUndoMax: number;
+  /** 实验（docs/01 1.7）：撤销时翻开过的问号花不再盖回去（按花的编号认）。不给 = false（撤销整个局面退回，问号照样盖着） */
+  undoKeepsReveal?: boolean;
   /**
    * 单局时长（docs/02 第 5 节）：估算秒数 = 拖动次数 × tapSec + 收盆次数 × doneSec；
    * normal / hard / boss 是三种关的上限（秒），level-verify 报超标的关、测试会拦
@@ -283,13 +477,11 @@ export interface LevelsConfig {
 }
 
 /**
- * 一种花的画法：花瓣颜色、花心颜色、是哪种花（plum 梅花 / marigold 金盏花 / sunflower 向日葵 / clover 四叶草 /
- * forgetmenot 勿忘我 / sakura 樱花 / violet 紫罗兰 / bellflower 桔梗 / aster 翠菊；画法在 game/draw.ts 的 SHAPES）
+ * 一种花：颜色（绳子、粒子、按花盆图取的色）和是哪种花（只作说明；图在 ui/flower/f_<颜色号>，docs/ux/game.md）
  */
 export interface FlowerKind {
   petal: string;
-  center: string;
-  shape: string;
+  name: string;
 }
 
 /** 界面数值（动画时长、提示、教学），assets/resources/config/game_ui.json */
@@ -351,6 +543,6 @@ export interface GameUiConfig {
   };
   /** 技能、数量角标最多显示到几 */
   badgeCap: number;
-  /** 主页中间的展示：[收藏卡 id, x, y, 尺寸]（换成自己的吉祥物、主角） */
-  homeDeco: { hero: [color: number, x: number, y: number, size: number][] };
+  /** 云存档（docs/01 4.13，services/cloud.ts）：启动时最多等云端几秒、存档变了攒几秒再传、切回前台隔多久才再和云端比 */
+  cloud: { bootWait: number; uploadDelay: number; resumeGap: number };
 }

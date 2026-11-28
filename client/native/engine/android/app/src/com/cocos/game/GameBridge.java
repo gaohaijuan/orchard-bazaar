@@ -1,27 +1,35 @@
 // 脚本和 Android 原生之间的桥，事件表见 assets/scripts/platform/platformNative.ts 的文件头（和 iOS 的 GameBridge.mm 同一组）。
 // 广告在 GameAds：开着广告时是 app/ads/on 里的 AdMob 实现，关掉时是 app/ads/off 里的空实现（app/build.gradle 的 GAME_ADS）。
+// 统计（game.track）交给 Firebase Analytics（app/google-services.json 的项目）。
+// 云存档（game.cloudLoad / game.cloudSave）在 GameCloud：配了 Play 游戏服务时是 app/cloud/on 里的实现，没配时是 app/cloud/off 里的空实现（app/build.gradle 的 GAME_CLOUD）。
 package com.cocos.game;
 
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 
 import com.cocos.lib.CocosHelper;
 import com.cocos.lib.JsbBridgeWrapper;
+import com.google.firebase.analytics.FirebaseAnalytics;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Iterator;
+
 public final class GameBridge {
     private static Activity activity;
+    private static FirebaseAnalytics analytics;
 
     private GameBridge() {}
 
     /** AppActivity.onCreate 里调一次：注册事件 */
     public static void setup(Activity act) {
         activity = act;
+        analytics = FirebaseAnalytics.getInstance(act.getApplicationContext());
         JsbBridgeWrapper bridge = JsbBridgeWrapper.getInstance();
         bridge.addScriptEventListener("game.init", arg -> ui(() -> GameAds.start(activity, parse(arg).optJSONObject("ads"))));
         bridge.addScriptEventListener("game.rewarded", arg -> ui(GameAds::showRewarded));
@@ -30,6 +38,34 @@ public final class GameBridge {
         bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));
         bridge.addScriptEventListener("game.vibrate", arg -> ui(() -> vibrate(parse(arg).optString("kind", "medium"))));
         bridge.addScriptEventListener("game.share", arg -> ui(() -> share(parse(arg).optString("text", ""))));
+        bridge.addScriptEventListener("game.track", arg -> track(parse(arg)));
+        GameCloud.start(act);
+        bridge.addScriptEventListener("game.cloudLoad", arg -> ui(GameCloud::load));
+        bridge.addScriptEventListener("game.cloudSave", arg -> {
+            String data = parse(arg).optString("data", "");
+            ui(() -> GameCloud.save(data));
+        });
+    }
+
+    // ---------------------------------------------------------------- 统计
+
+    /** {name, params}：参数只留字符串和数字（Analytics 只认这两种），true / false 记成 1 / 0 */
+    private static void track(JSONObject ev) {
+        String name = ev.optString("name", "");
+        if (name.isEmpty()) return;
+        JSONObject p = ev.optJSONObject("params");
+        Bundle b = new Bundle();
+        if (p != null) {
+            for (Iterator<String> it = p.keys(); it.hasNext(); ) {
+                String k = it.next();
+                Object v = p.opt(k);
+                if (v instanceof Boolean) b.putLong(k, (Boolean) v ? 1L : 0L);
+                else if (v instanceof Integer || v instanceof Long) b.putLong(k, ((Number) v).longValue());
+                else if (v instanceof Number) b.putDouble(k, ((Number) v).doubleValue());
+                else if (v instanceof String) b.putString(k, (String) v);
+            }
+        }
+        analytics.logEvent(name, b);
     }
 
     // ---------------------------------------------------------------- 震动、分享

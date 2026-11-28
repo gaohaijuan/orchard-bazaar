@@ -1,5 +1,15 @@
 // 存档结构，见 core/meta/save.ts。存档就是一个可直接转 JSON 的对象。
 
+/** 玩家分档（core/meta/ladder.ts） */
+export interface TierSave {
+  /** 现在第几档（1–5） */
+  lv: number;
+  /** 干净过关连胜几局 */
+  streak: number;
+  /** 在当前关连着失败几次 */
+  misses: number;
+}
+
 export interface LivesSave {
   count: number;
   stamp: number;
@@ -17,6 +27,14 @@ export interface DailySave {
   lifeAd: number;
   replay: number;
   toolFree: Record<string, boolean>;
+  /** 今天拿了几次双倍金币（docs/01 4.14） */
+  doubled: number;
+  /** 今天打完了几局（过关、输了、走过步后离开；新玩家插屏保护按它，docs/01 第 7 节） */
+  games: number;
+  /** 今天开了几次当前进度关（不算续局；实验 dailyEasyStarts 用，docs/01 2.4） */
+  starts: number;
+  /** 今天看了几次无尽结算广告（docs/01 4.17）；旧存档没有 = 0 */
+  endlessAd?: number;
 }
 
 export interface WeekSave {
@@ -52,7 +70,8 @@ export interface SaveData {
   tools: Record<string, number>;
   cards: Record<string, number>;
   album: { claimed: number[]; final: boolean; frame: boolean };
-  challenge: { wonDay: number; streak: number; tryDay: number; tries: number };
+  /** adDay：哪天看完了重试广告、还没进成关（读关卡失败、弱网），那天再点重试不用重看；进关时用掉，过了那天作废 */
+  challenge: { wonDay: number; streak: number; tryDay: number; tries: number; adDay?: number };
   signin: { count: number; lastDay: number; doubledDay: number };
   week: WeekSave;
   tasks: TasksSave;
@@ -60,11 +79,27 @@ export interface SaveData {
   ads: { interstitialAt: number; interstitialLevel: number; rewardedAt: number };
   seenTips: Record<string, boolean>;
   fails: { level: number; count: number };
+  /** 正在打、已经走过步的关（0 = 没有）。正常结束（过关、退出、失败）时清掉；启动时还在 = 上次走过步后直接关了 App，补扣 1 条命（docs/01 4.2） */
+  playing: number;
+  /** 玩家分档（docs/01 2.4） */
+  tier: TierSave;
+  /** 第一次打开游戏是哪一天（today() 的天数；-1 = 还没记，启动时补）：新玩家插屏保护按装了第几天算 */
+  installDay: number;
+  /** 结算 IQ 分的最好成绩（docs/01 4.15） */
+  bestIq: number;
+  /** 主线连胜（docs/01 4.19）：当前进度关接连过关几关、最高几关；在当前进度关失败（含中途离开）清零 */
+  streak: { now: number; best: number };
+  /** 特殊挑战打赢了几次（docs/01 4.16） */
+  special: { done: number };
+  /** 计时无尽最好收过几盆（docs/01 4.17） */
+  endlessBest: number;
   settings: { sound: boolean; music: boolean; vibrate: boolean; lang?: string };
   /** 头像换成的收藏生物 id；没有 = 用平台头像（docs/01） */
   avatar?: string;
   /** 每关拿过最好几颗星（docs/01），键是关卡号 */
   stars: Record<string, number>;
+  /** 最后一次存档内容变了是什么时候（unix 秒，services/save.ts 写档时记）：云存档两份关数一样时比它（docs/01 4.13）；0 = 还没写过 */
+  savedAt: number;
 }
 
 /** 一件奖品（开奖弹窗用） */

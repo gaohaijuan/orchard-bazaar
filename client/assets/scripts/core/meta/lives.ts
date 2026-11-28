@@ -53,15 +53,20 @@ export function secondsToNext(save: SaveData, eco: EconomyConfig, now: number): 
   return eco.lives.regenSeconds - (now - lv.stamp);
 }
 
-/** 能不能开始这一关（前几关、无限生命期间、有命） */
+/** 这个游戏有没有生命系统（economy.json 的 lives.enabled，不写 = 有） */
+export function enabled(eco: EconomyConfig): boolean {
+  return eco.lives.enabled !== false;
+}
+
+/** 能不能开始这一关（没有生命系统、前几关、无限生命期间、有命） */
 export function canStart(save: SaveData, eco: EconomyConfig, levelId: number, now: number): boolean {
-  return levelId <= eco.lives.freeUntilLevel || isUnlimited(save, now) || count(save, eco, now) > 0;
+  return !enabled(eco) || levelId <= eco.lives.freeUntilLevel || isUnlimited(save, now) || count(save, eco, now) > 0;
 }
 
 /** 失败 / 退出 / 重试时扣 1 条。过关不要调。没走过步、前几关、无限生命期间不扣。返回是否真的扣了 */
 export function lose(save: SaveData, eco: EconomyConfig, levelId: number, moved: boolean, now: number): boolean {
   refresh(save, eco, now);
-  if (!moved || levelId <= eco.lives.freeUntilLevel || isUnlimited(save, now) || save.lives.count <= 0) {
+  if (!enabled(eco) || !moved || levelId <= eco.lives.freeUntilLevel || isUnlimited(save, now) || save.lives.count <= 0) {
     return false;
   }
   const lv = save.lives;
@@ -96,10 +101,19 @@ export function buyOne(save: SaveData, eco: EconomyConfig, now: number): boolean
   return true;
 }
 
-/** 金币补满。已满或金币不够返回 false */
+/**
+ * 补满要多少金币：refillCoins 封顶，但不比一条条买贵（缺 1–3 条时按条数 × buyOneCoins）。
+ * 原来固定 refillCoins，缺 1 条补满也要 300、单买只要 80（复查 issue #1）。已满返回 0
+ */
+export function refillPrice(save: SaveData, eco: EconomyConfig, now: number): number {
+  const missing = Math.max(0, eco.lives.max - count(save, eco, now));
+  return Math.min(eco.lives.refillCoins, missing * eco.lives.buyOneCoins);
+}
+
+/** 金币补满（价钱见 refillPrice）。已满或金币不够返回 false */
 export function buyRefill(save: SaveData, eco: EconomyConfig, now: number): boolean {
   refresh(save, eco, now);
-  const price = eco.lives.refillCoins;
+  const price = refillPrice(save, eco, now);
   if (save.lives.count >= eco.lives.max || save.coins < price) return false;
   save.coins -= price;
   add(save, eco, eco.lives.max, now);

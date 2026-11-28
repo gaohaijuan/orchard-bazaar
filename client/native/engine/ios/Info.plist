@@ -22,7 +22,7 @@
 		<string>tr</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Star Ring Charge Station</string>
+	<string>Orchard Market</string>
 	<key>CFBundleExecutable</key>
 	<string>${CC_EXECUTABLE_NAME}</string>
 	<key>CFBundleIcons~ipad</key>
@@ -54,17 +54,9 @@
 	<array>
 		<string>arm64</string>
 	</array>
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>This lets us show you ads that are more relevant to you.</string>
-	<key>SKAdNetworkItems</key>
-	<array>
-		<dict>
-			<key>SKAdNetworkIdentifier</key>
-			<string>cstr6suwn9.skadnetwork</string>
-		</dict>
-	</array>
+	<!-- Firebase Analytics 只做游戏内统计（docs/06）：不把数据用于广告个性化；SDK 里也不带读 IDFA 的那一块（package.sh 的 ios_firebase） -->
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>NSUserTrackingUsageDescription</key>

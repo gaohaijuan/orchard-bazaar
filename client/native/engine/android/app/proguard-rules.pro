@@ -35,7 +35,14 @@
 -keep public class android.net.http.SslError
 -keep public class android.webkit.WebViewClient
 
--keep public class com.google.** { *; }
+# 原来这里整个留着 com.google.**（AdMob、UMP、Firebase、Play 服务），R8 对它们既不删也不优化，Play Console 因此提示没用 R8。
+# 这些库的 AAR 自带混淆规则（consumer proguard rules），不用再手写；我们自己的 com.cocos.game.GameAds / GameBridge 在上面的 com.cocos.** 里。
+# Cocos 引擎库自带的整包保留（com.google.**、androidx.** 等）在 app/build.gradle 里删掉了，
+# 只保留引擎 C++ 经 JNI 按名字调用的游戏 SDK（GameActivity、Swappy、手柄）和 GameActivity 取窗口边距用的两个 androidx 类
+-keep class com.google.androidgamesdk.** { *; }
+-keep class com.google.android.games.paddleboat.** { *; }
+-keep class androidx.core.view.WindowInsetsCompat$Type { *; }
+-keep class androidx.core.graphics.Insets { *; }
 
 -dontwarn android.webkit.WebView
 -dontwarn android.net.http.SslError

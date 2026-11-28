@@ -20,7 +20,9 @@ export interface RankEntry {
 /** ads：这一版有广告（game.json 的 ads.enabled、配了广告位、包里有广告 SDK）；没有时看广告的入口整个隐藏；有但暂时拉不到广告（adsAvailable 为假）时入口也不出现（docs/01） */
 /** health_notice：加载页显示健康游戏忠告（中国大陆上线的版本，即微信版） */
 /** privacy_policy：设置里有「隐私政策」，点了打开 game.json 的 privacyPolicy 网页（只有 App；微信小游戏打不开网页，不放这个入口） */
-export type Capability = 'ads' | 'health_notice' | 'iap' | 'sidebar' | 'add_to_desktop' | 'friend_rank' | 'share' | 'vibrate' | 'ad_test' | 'privacy_options' | 'privacy_policy';
+/** banner：这一版配了横幅广告位（和有没有填充无关，界面按它决定留不留横幅的位置） */
+/** cloud_save：这一版有云存档（iOS 的 iCloud、Android 的 Play 游戏存档、微信的云开发数据库，game.json 里配好了才有，docs/01 4.13） */
+export type Capability = 'ads' | 'banner' | 'cloud_save' | 'health_notice' | 'iap' | 'sidebar' | 'add_to_desktop' | 'friend_rank' | 'share' | 'vibrate' | 'ad_test' | 'privacy_options' | 'privacy_policy' | 'rate';
 
 export type VibrateKind = 'light' | 'medium' | 'heavy';
 
@@ -87,6 +89,22 @@ export abstract class PlatformBase {
 
   saveData(_key: string, _value: string): void {}
 
+  /**
+   * 云存档：读回云端那一份（hasCapability('cloud_save') 时才调）。云端还没有返回 ''；读不到（没登录、没网、超时）返回 null，
+   * 这时调用方不往上传（不知道云端有什么，不能盖掉）
+   */
+  async cloudLoad(): Promise<string | null> {
+    return null;
+  }
+
+  /** 云存档：整份写上去，写成了返回 true */
+  async cloudSave(_text: string): Promise<boolean> {
+    return false;
+  }
+
+  /** 云端被别的设备改了（iCloud 推过来的）：services/cloud.ts 接上，再比一次 */
+  onCloudChange: () => void = () => undefined;
+
   /** 调起普通分享（不发奖励：微信禁止诱导分享，docs/01）。true 表示平台报告分享完成 */
   async share(_payload: Record<string, unknown>): Promise<boolean> {
     return false;
@@ -98,11 +116,21 @@ export abstract class PlatformBase {
 
   track(_event: string, _params: Record<string, unknown> = {}): void {}
 
-  /** 打开广告的隐私选项（欧洲等地的同意设置）；hasCapability('privacy_options') 时设置里才有入口 */
-  openPrivacyOptions(): void {}
+  /** 原生广告现在的状态（SDK、同意、拉没拉到、最近的失败错误码），广告测试页显示；没有就空 */
+  adStatus(): string[] {
+    return [];
+  }
+
+  /** 打开广告的隐私选项（欧洲等地的同意设置）；hasCapability('privacy_options') 时设置里才有入口。表单打不开返回 false（界面提示） */
+  async openPrivacyOptions(): Promise<boolean> {
+    return false;
+  }
 
   /** 打开隐私政策；hasCapability('privacy_policy') 时设置里才有入口 */
   openPrivacyPolicy(): void {}
+
+  /** 打开商店的评分页；hasCapability('rate') 时设置里才有「给个好评」 */
+  openRating(): void {}
 
   hasCapability(_cap: Capability): boolean {
     return false;

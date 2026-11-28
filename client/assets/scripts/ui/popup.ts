@@ -2,7 +2,7 @@
 // 有标题时底板往上长 HEAD，蓝色标题牌骑在上沿正中；右上角红色关闭键压在板角上。标题区加在 h 之外，内容坐标不受影响。
 import { Node, tween } from 'cc';
 import { popIn, popOut } from './fx';
-import { COLOR, blockInput, box, LIGHT_INK, fit, keyButton, onTap, opacity, plate, resizePlate, setInk, slice, text, textWidth, tint } from './kit';
+import { COLOR, blockInput, box, LIGHT_INK, fit, keyButton, onTap, opacity, plate, resizePlate, setInk, size, slice, text, textWidth, tint } from './kit';
 
 /** 标题区高度 */
 export const HEAD = 64;
@@ -43,6 +43,16 @@ export function popupCount(): number {
 
 export function closeAllPopups(): void {
   while (stack.length) stack[stack.length - 1].close();
+}
+
+/** 屏幕尺寸变了（Shell.relayout）：开着的弹窗不关（复活、暂停关了会卡住），挡点击的整屏和压暗遮罩改成新尺寸，框本身居中不动 */
+export function relayoutPopups(): void {
+  for (const p of stack) {
+    if (!p.root.isValid) continue;
+    size(p.root, Screen.W, Screen.H);
+    const dim = p.root.getChildByName('dim');
+    if (dim) size(dim, Screen.W, Screen.H);
+  }
 }
 
 export function openPopup(o: PopupOpts): Popup {

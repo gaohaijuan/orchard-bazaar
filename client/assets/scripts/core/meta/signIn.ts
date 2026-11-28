@@ -21,8 +21,9 @@ export interface SignInResult {
   doubled: boolean;
 }
 
+/** 今天能签吗：只认往后的日期（日期往回调不能重签，同 Daily.roll） */
 export function canClaim(save: SaveData, day: number): boolean {
-  return save.signin.lastDay !== day;
+  return day > save.signin.lastDay;
 }
 
 /** 下一次领的是第几天（0 起，0–6） */
@@ -60,7 +61,7 @@ export function doubleToday(
   now: number,
   last: SignInResult | null,
 ): SignInResult | null {
-  if (canClaim(save, day) || (save.signin.doubledDay ?? -1) === day || last === null) return null;
+  if (canClaim(save, day) || (save.signin.doubledDay ?? -1) >= save.signin.lastDay || last === null) return null;
   const res = deepCopy(last);
   double(save, eco, species, rng, now, res);
   return res;

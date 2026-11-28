@@ -6,7 +6,8 @@
 //   每次打包，tools/wechat/remote.mjs 把这个包用到的文件写进 remote/_builds/<编号>.json，跟资源一起传上去，并打印编号；
 //   微信开发者工具上传时把编号写进版本备注。清理时到小程序后台看线上版、审核版、体验版各是哪个编号，全部填进 --keep。
 // 用法：node tools/wechat/prune.mjs <云开发环境 ID> --keep <编号,编号,...> [--yes]
-//   不加 --yes 只列出要删的文件（预演）；加了才删。给的编号在托管上找不到清单就整个停下，一个都不删。
+//   不加 --yes 只列出要删的文件（预演）；加了才删。给的编号在托管上找不到清单、或者清单里列的文件网上已经缺了
+//   （那个包现在就不完整，先重新上传它的资源），都整个停下、非零退出，一个都不删。
 import { execFile, execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -59,9 +60,11 @@ for (const id of keepIds) {
     console.error(`✗ ${key} 里没有文件列表。一个都不删`);
     process.exit(1);
   }
+  // 原来缺了只警告、接着删别的文件（复查 issue #1）：要留的包已经不完整时不该再回收，先把它补齐
   const missing = used.filter((k) => !remoteSet.has(k));
   if (missing.length) {
-    console.error(`! ${id} 要的文件网上已经缺 ${missing.length} 个（如 ${missing[0]}）：这个包现在就可能读不到资源，先重新上传它的资源`);
+    console.error(`✗ ${id} 要的文件网上已经缺 ${missing.length} 个（如 ${missing[0]}）：这个包现在就可能读不到资源，先重新上传它的资源。一个都不删`);
+    process.exit(1);
   }
   for (const k of used) keep.add(k);
   console.log(`· 留 ${id}：${used.length} 个文件`);

@@ -44,14 +44,12 @@ export class MapPage extends Page {
     const bg = lazyImg(v, 'bg/home', Math.max(Screen.W, Screen.H / 1.5), Math.max(Screen.H, Screen.W * 1.5));
     bg.setSiblingIndex(0);
     pageHead(v, tr('MAP_TITLE'));
-    const seas = Chapters.list(App.config.eco);
+    const total = App.config.levelCount;
+    // 关卡不循环（docs/01 4.12）：起始关超过总关数的章节不出，最后一章到最后一关为止
+    const seas = Chapters.list(App.config.eco).filter((sea) => sea.levelFrom <= total);
     const level = App.save.data.level;
     const reach = App.reach();
-    const total = App.config.levelCount;
-    // 第 360 关之后关卡在后半段循环（docs/01）：「当前」跟着这一关实际用的关卡文件走，卡上写第几轮
-    const file = Meta.levelFile(level, total);
-    const cur = Chapters.forLevel(App.config.eco, Math.min(file, total));
-    const round = Meta.loopRound(level, total);
+    const cur = Chapters.forLevel(App.config.eco, Meta.levelFile(level, total));
     const y0 = Screen.headTop - HEAD_BOTTOM - 10;
     const y1 = Screen.bottom + PAGE_BOTTOM;
     const sc = new Scroller(v, Screen.W, y0 - y1);
@@ -59,12 +57,8 @@ export class MapPage extends Page {
     const rowH = CARD_H + GAP_Y;
     const cards = seas.map((sea, i) => {
       const from = sea.levelFrom;
-      const to = (seas[i + 1]?.levelFrom ?? total + 1) - 1;
-      // 第 2 轮起，当前章节写这一轮的关号和这一轮的进度（第 365 关用第 185 关的文件：第 361–380 关，过了 4 关）
-      const loop = round > 1 && i === cur ? level - (file - from) : 0;
-      const c = loop
-        ? this.card(sc.content, i, sea.id, loop, loop + (to - from), level, true, true, round)
-        : this.card(sc.content, i, sea.id, from, to, level, reach >= from, i === cur);
+      const to = Math.min((seas[i + 1]?.levelFrom ?? total + 1) - 1, total);
+      const c = this.card(sc.content, i, sea.id, from, to, level, reach >= from, i === cur);
       at(c, (i % 2 === 0 ? -1 : 1) * (CARD_W + GAP_X) / 2, -CARD_H / 2 - Math.floor(i / 2) * rowH - 10);
       return c;
     });
@@ -75,17 +69,19 @@ export class MapPage extends Page {
   }
 
   /** 一张章节卡（竖版）：整张局内背景当画面，上面章节名牌，下面一条关卡范围 + 进度 */
-  private card(parent: Node, i: number, id: string, from: number, to: number, level: number, open: boolean, current: boolean, round = 1): Node {
+  private card(parent: Node, i: number, id: string, from: number, to: number, level: number, open: boolean, current: boolean): Node {
     const n = slice(parent, 'kit/panel_blue', CARD_W, CARD_H, `sea${i}`);
-    // 画面：局内背景是 2:3 的竖图，差不多整张放得下，四边留出卡的边
+    // 画面：局内背景是 2:3 的竖图，四边留出卡的边
     const pw = CARD_W - 22;
     const ph = CARD_H - 30;
     const pic = box('pic', n, pw, ph);
     at(pic, 0, 4);
     pic.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+    // 章节背景的景物都在底部和两边、上面是空天空：图按卡宽铺满、底边对齐，卡里看到的是下半截的景物。
+    // 用 512×768 的缩略图（client/tools/art/thumbs.py），不用整张 1024×1536 的背景（6 张解开约 36 MB）
     const iw = Math.max(pw, ph / 1.5);
-    const im = lazyImg(pic, `bg/chapter_${id}`, iw, iw * 1.5);
-    at(im, 0, 0);
+    const im = lazyImg(pic, `bg/thumb/chapter_${id}`, iw, iw * 1.5);
+    at(im, 0, -ph / 2 + (iw * 1.5) / 2);
     if (!open) {
       const sp = im.getComponent(Sprite);
       if (sp) {
@@ -97,12 +93,6 @@ export class MapPage extends Page {
     const name = slice(n, 'kit/title_plate', 270, 62, 'name');
     at(name, 0, ph / 2 - 30);
     fit(text(name, tr(`CHAPTER_${i + 1}`), 32), 240, 32, 22);
-    if (round > 1) {
-      // 第几轮：名牌下面一枚小牌
-      const rp = slice(n, 'kit/btn_blue', 150, 46, 'round');
-      at(rp, 0, ph / 2 - 30 - 58);
-      fit(text(rp, tr('MAP_ROUND', round), 24), 130, 24, 18);
-    }
     // 下：半透明深色底，第一行关卡范围，第二行进度条或「第 N 关解锁」
     const lowH = 100;
     const low = box('low', n, pw, lowH);
@@ -141,8 +131,7 @@ export class MapPage extends Page {
         return;
       }
       sfx('tap');
-      // 第 2 轮起的当前章节：进当前关那一页（这一轮的关号）；别的章节进第 1 轮那一页重玩
-      ui.go('levels', round > 1 ? undefined : { sea: i });
+      ui.go('levels', { sea: i });
     }, { sound: null });
     return n;
   }

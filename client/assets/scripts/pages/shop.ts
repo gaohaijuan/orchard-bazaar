@@ -38,7 +38,8 @@ const SOFT = hex('#D4ECFF');
 
 export class ShopPage extends Page {
   private cards: SkillCard[] = [];
-  private lifeBtn!: Btn;
+  /** 生命卡：没有生命系统（economy.json 的 lives.enabled）时不建 */
+  private lifeBtn: Btn | null = null;
   private lifeTitle!: ReturnType<typeof text>;
   private adTitle!: ReturnType<typeof text>;
   private smallRoom = 0;
@@ -70,10 +71,12 @@ export class ShopPage extends Page {
     const rowH = 168;
     const ids = Skills.ids(eco);
     const ads = App.platform.hasCapability('ads');
-    const lifeInGrid = ids.length % 2 === 1;
+    // 没有生命系统：不放生命卡，最下面一行只有「免费金币」（没有广告时这一行也不要）
+    const lives = Lives.enabled(eco);
+    const lifeInGrid = lives && ids.length % 2 === 1;
     const slots = ids.length + (lifeInGrid ? 1 : 0);
     const rows = Math.ceil(slots / 2);
-    const bottomRow = !lifeInGrid || ads;
+    const bottomRow = lives ? !lifeInGrid || ads : ads;
     // 页头下面（微信小游戏里金币条在胶囊那一行下面，再往下让出那一行）
     const top = headBottom(true) - 14;
     const room = top - y1;
@@ -93,7 +96,7 @@ export class ShopPage extends Page {
       this.rows.push(this.lifeCard(root, x, y, cardW, cardH));
     }
     const rowY = y0 - rows * (cardH + G) - rowH / 2;
-    if (lifeInGrid) {
+    if (lifeInGrid || !lives) {
       if (ads) this.rows.push(this.adRow(root, 0, rowY, Screen.W - M * 2, rowH));
     } else if (ads) {
       this.rows.push(this.lifeRow(root, -cx, rowY, cardW, rowH));
@@ -248,21 +251,34 @@ export class ShopPage extends Page {
     const t = now();
     this.coins.set(fmtCoins(s.coins));
     for (const c of this.cards) {
-      const open = Skills.isUnlocked(eco, c.id, s.level);
+      const open = Skills.isUnlocked(eco, c.id, App.unlockLevel());
       (c.icon.getComponent(Sprite) as Sprite).grayscale = !open;
       c.buy.node.active = open;
       c.lock.active = !open;
       c.owned.string = open ? tr('UI_OWNED', Skills.count(s, c.id)) : '';
       fitPair(c.name, c.owned, c.room, 38, 26);
     }
+    if (this.lifeBtn) this.refreshLife(t);
+    this.refreshAd();
+  }
+
+  private refreshLife(t: number): void {
+    const s = App.save.data;
+    const eco = App.config.eco;
+    const lifeBtn = this.lifeBtn as Btn;
     Lives.refresh(s, eco, t);
     const unlimited = Lives.isUnlimited(s, t);
     const full = unlimited || Lives.count(s, eco, t) >= eco.lives.max;
     this.lifeCount.string = unlimited ? '∞' : `${Lives.count(s, eco, t)}/${eco.lives.max}`;
     fitPair(this.lifeTitle, this.lifeCount, this.smallRoom, 36, 26);
-    this.lifeBtn.setEnabled(!full);
-    if (this.lifeBtn.icon) this.lifeBtn.icon.active = !full;
-    this.lifeBtn.setLabel(full ? tr('UI_FULL') : fmt(eco.lives.buyOneCoins));
+    lifeBtn.setEnabled(!full);
+    if (lifeBtn.icon) lifeBtn.icon.active = !full;
+    lifeBtn.setLabel(full ? tr('UI_FULL') : fmt(eco.lives.buyOneCoins));
+  }
+
+  private refreshAd(): void {
+    const s = App.save.data;
+    const eco = App.config.eco;
     if (!this.adBtn) return;
     const left = Meta.freeCoinLeft(s, eco, today());
     this.adLeft.string = tr('SHOP_AD_LEFT', left, eco.freeCoin.daily);

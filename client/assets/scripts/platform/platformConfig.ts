@@ -17,9 +17,18 @@ export interface PlatformConfig {
   adsEnabled: boolean;
   /** 隐私政策网页（game.json 的 privacyPolicy），设置里的「隐私政策」打开它 */
   privacyPolicy?: string;
-  /** 难度调试页：开发版才有（PlatformBase.isDevBuild）；写 false 连开发版也不出 */
+  /** 设置里「给个好评」打开的商店页（apply.mjs 按 game.json 生成），空 = 这一端没有入口 */
+  store?: { android?: string; ios?: string };
+  /** App Store IPA 或 Google Play AAB，关闭测试模式和难度调试 */
+  storeRelease?: boolean;
+  /** 非商店发行包的难度调试页配置 */
   levelLab?: boolean;
   ads: Record<string, AdUnits>;
+  /**
+   * 云存档（docs/01 4.13）：ios = 开了 iCloud（game.json 的 ios.cloudSave）；android = 配了 Play 游戏服务（android.playGamesAppId 不空）；
+   * wechat = 云开发环境 ID（wechat.cloudEnv，空 = 微信版没有云存档）
+   */
+  cloud?: { ios?: boolean; android?: boolean; wechat?: string };
 }
 
 const EMPTY: PlatformConfig = { name: {}, version: '', adsEnabled: false, ads: {} };

@@ -12,7 +12,7 @@ import * as Flow from '../game/flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { COLOR, at, box, button, fmt, hex, img, lazyImg, opacity, setImg, slice, text, tint } from '../ui/kit';
-import { needCoins, prizeCell, prizeItems, revealCards, rewardPopup, watchAd } from '../ui/popups';
+import { needCoins, offerAd, prizeCell, prizeItems, revealCards, rewardPopup, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, pageHead, ui } from '../ui/shell';
 
@@ -70,7 +70,7 @@ export class DailyPage extends Page {
     // （原来进度条和宝箱各自浮在背景上，和任务中心不是一个样子）
     const btnY = Screen.bottom + PAGE_BOTTOM + 40 + 64;
     // 这一版没有广告、或者现在拉不到广告时，再试一次只能用金币，看广告的按钮不出现
-    const hasAds = App.platform.hasCapability('ads') && App.platform.adsAvailable();
+    const hasAds = offerAd('rv_daily_retry');
     const hint = text(v, won ? tr('DAILY_TOMORROW') : free ? tr('DAILY_FREE') : tr(hasAds ? 'DAILY_RETRY_HINT' : 'DAILY_RETRY_HINT_COINS'), 30);
     at(hint.node, 0, btnY + 64 + 40);
     const PANEL_H = 400;
@@ -137,22 +137,26 @@ export class DailyPage extends Page {
       at(b.node, 0, btnY);
       fx.breathe(b.node, 0.03, 1.3);
     } else {
-      if (hasAds) {
+      const paid = DailyChallenge.adPaid(App.save.data, today());
+      const two = hasAds || paid;
+      // 看完了重试广告、还没进成关（读关卡失败、重启过）：重试键不带广告图标、不看广告也在，点了直接进
+      if (two) {
         const ad = button(v, {
           color: 'yellow',
           w: 320,
           h: 120,
-          icon: 'kit/ic_video',
+          icon: paid ? undefined : 'kit/ic_video',
           label: tr('DAILY_RETRY'),
           fontSize: 40,
           onTap: async () => {
-            // 看完广告就记下；进关成功才算用掉这次重试，读关卡失败的话再点不用重看
+            // 看完广告就记进存档；进关成功才算用掉这次重试，读关卡失败、重启以后再点不用重看
             const day = today();
             // 过了零点今天第一局免费：不用看广告（Flow.startDaily 里也会改成免费）
             if (DailyChallenge.canStartFree(App.save.data, day)) return Flow.startDaily();
-            if (!Flow.dailyAdPaidFor(day)) {
+            if (!DailyChallenge.adPaid(App.save.data, day)) {
               if (!(await watchAd('rv_daily_retry'))) return;
-              Flow.markDailyAd(day);
+              DailyChallenge.markAd(App.save.data, day);
+              App.save.write();
             }
             if (DailyChallenge.wonToday(App.save.data, day)) return;
             Flow.startDaily('ad');
@@ -162,7 +166,7 @@ export class DailyPage extends Page {
       }
       const coins = button(v, {
         color: 'green',
-        w: hasAds ? 300 : 420,
+        w: two ? 300 : 420,
         h: 120,
         icon: 'icon/coin',
         label: fmt(cfg.retryCoins),
@@ -180,7 +184,7 @@ export class DailyPage extends Page {
           Flow.startDaily('coins');
         },
       });
-      at(coins.node, hasAds ? 170 : 0, btnY);
+      at(coins.node, two ? 170 : 0, btnY);
     }
     if (enter) {
       fx.popIn(this.chest, 0, 0.3);

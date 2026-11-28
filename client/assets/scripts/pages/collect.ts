@@ -143,7 +143,7 @@ export class CollectPage extends Page {
   private bookCard(parent: Node, i: number, cards: string[], unlock: number, w: number, h: number): Node {
     const s = App.save.data;
     const eco = App.config.eco;
-    const open = Album.isOpen(eco, i, s.level);
+    const open = Album.isOpen(eco, i, App.unlockLevel());
     const card = slice(parent, 'kit/panel_blue', w, h, `book${i}`);
     // 卡片矮的时候（屏幕矮）封面跟着缩
     const cs = Math.min(150, h * 0.5);
@@ -152,7 +152,7 @@ export class CollectPage extends Page {
     at(cover, 0, h / 2 - 18 - cs / 2);
     const star = App.config.cardById.get(cards[cards.length - 1]);
     const art = img(cover, `card/${star?.id ?? cards[0]}`, cs * 0.78, cs * 0.78, 'art');
-    const name = text(card, tr(`CHAPTER_${i + 1}`), 32);
+    const name = text(card, tr(`CHAPTER_${Album.books(App.config.eco)[i].chapter ?? i + 1}`), 32);
     at(name.node, 0, h / 2 - 18 - cs - 30);
     fit(name, w - 36, 32, 20);
     const lowY = -h / 2 + 50;
@@ -215,7 +215,7 @@ export class CollectPage extends Page {
     const eco = App.config.eco;
     const b = Album.books(eco)[i];
     const top = Screen.headTop;
-    pageHead(v, tr(`CHAPTER_${i + 1}`), { onBack: () => this.back() });
+    pageHead(v, tr(`CHAPTER_${Album.books(App.config.eco)[i].chapter ?? i + 1}`), { onBack: () => this.back() });
 
     // 大奖条：金币 + 每种技能 ×n + 进度
     const strip = slice(v, 'kit/panel_glass', 690, 150, 'prize');

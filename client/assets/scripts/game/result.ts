@@ -1,28 +1,43 @@
-// 过关结算页。横幅砸下 → 三颗星依次点亮 → 金币数字滚动 → 宝箱晃动、弹开亮出奖品 → 按钮出现、
-// 「下一关」呼吸；点任意处跳到最终状态；全程 ≤ 3 秒（docs/09）。
+// 过关结算页「收成花环」（docs/ux/result.md）。
+// 花环转着出现 → 吉祥物从花环里弹起来 → 这一关收的每一盆变成一朵花，从下面沿弧线飞上花环 → 收齐一鼓、光芒转起来 →
+// 木牌标题落下 → 星星依次点亮 → 奖励条滑上来、金币滚动 → 按钮升起。点任意处跳到最终状态；常驻花瓣雨。
 // 三颗星按成绩亮（docs/01）：一个道具都没用三颗；没拿到的星位留着、是灰的。第一次三星在奖励条里多一格。
-import { Color, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
+import { Color, Label, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
+import * as Chapters from '../core/meta/chapters';
+import * as Meta from '../core/meta/meta';
 import * as Settle from '../core/meta/settle';
+import * as Skills from '../core/meta/skills';
+import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, Btn, button, COLOR, fit, img, onTap, opacity, plate, slice, text, textWidth, tint } from '../ui/kit';
-import { cardItem, prizeCell, watchAd } from '../ui/popups';
+import { at, box, Btn, button, COLOR, fit, hex, img, lazyImg, onTap, opacity, size, slice, text, textWidth, tint } from '../ui/kit';
+import { cardItem, offerAd, prizeCell, skillName, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
-import { Page } from '../ui/shell';
-import { Board } from './board';
-import { drawBackdrop, drawRack } from './draw';
+import { Page, ui } from '../ui/shell';
+import { drawFlower } from './draw';
 import * as Flow from './flow';
 import { kindTag, levelKind } from './levelKind';
+import { propMascot } from './props';
 
 /** 底部 Banner 广告的高度（设计单位） */
 const BANNER_H = 120;
+/** 花环图（ui/result/wreath.png，720 见方）的几何：圆心在图高 0.46 处，叶带中线半径是图宽的 0.383 */
+const WREATH = { cy: 0.46, r: 0.383 };
+/** 花沿叶带从左下经过顶上排到右下（角度，逆时针、0 = 右），避开底下的蝴蝶结 */
+const ARC_FROM = 215;
+const ARC_SPAN = 250;
+const BROWN = hex('#7A4A1E');
 
 export class ResultPage extends Page {
   private d!: Flow.WinData;
+  private bg!: Node;
+  private veil!: Node;
   private content!: Node;
-  private behind!: Node;
+  /** 画这一页时的屏幕尺寸（改窗口大小时按它等比缩放，见 relayout） */
+  private shownW = 0;
+  private shownH = 0;
   private skipTo: (() => void) | null = null;
 
   /** 演出播完：连击送的卡、宝箱开出的卡依次翻面；机器人代打时翻完自己进下一关 */
@@ -32,10 +47,10 @@ export class ResultPage extends Page {
   }
 
   build(root: Node): void {
-    // 结算像是盖在场地上面：背景和局内一样的小花园，中间垫着过关那一刻的场地（show 里画），上面压一层深蓝
-    drawBackdrop(root, Screen.W, Screen.H);
-    this.behind = box('behind', root, Screen.W, Screen.H);
-    opacity(tint(root, Screen.W, Screen.H, new Color(12, 30, 66, 255), 'dim')).opacity = 196;
+    // 这一章的花园背景 + 一层浅奶白（整页是亮的，不压暗）；背景图在 show 里按关卡换
+    this.bg = box('bg', root, Screen.W, Screen.H);
+    this.veil = tint(root, Screen.W, Screen.H, hex('#FFF6E0'), 'veil');
+    opacity(this.veil).opacity = 120;
     this.content = box('content', root, Screen.W, Screen.H);
     onTap(root, () => this.skipTo?.(), { press: 0, sound: null });
   }
@@ -49,210 +64,304 @@ export class ResultPage extends Page {
     App.platform.hideBanner();
   }
 
+  /**
+   * 屏幕尺寸变了（网页改窗口、折叠屏展开）而结算页正开着：不重播结算（开箱、翻卡会重来），
+   * 整页、浅奶白改成新尺寸，背景铺满、内容等比缩放到放得下（按钮一定在屏幕里、点得到）
+   */
+  override relayout(): boolean {
+    if (!this.shownW || !this.shownH) return false;
+    const kx = Screen.W / this.shownW;
+    const ky = Screen.H / this.shownH;
+    size(this.node, Screen.W, Screen.H);
+    size(this.veil, Screen.W, Screen.H);
+    const cover = Math.max(kx, ky);
+    this.bg.setScale(cover, cover, 1);
+    const k = Math.min(kx, ky);
+    this.content.setScale(k, k, 1);
+    return true;
+  }
+
   override show(arg?: unknown): void {
-    App.platform.showBanner('bn_result');
-    this.d = arg as Flow.WinData;
-    this.content.destroyAllChildren();
-    const d = this.d;
-    // 过关那一刻的场地（不能点），垫在深蓝层下面
-    this.behind.destroyAllChildren();
-    if (d.state) {
-      const ui0 = App.config.ui;
-      const fh = Screen.H * 0.58;
-      const holder = box('field', this.behind, Screen.W, fh);
-      at(holder, 0, Screen.H * 0.03);
-      const idle = { onMove: () => false, onGrab: () => undefined, onCollect: () => undefined, canTouch: () => false, sound: () => undefined };
-      new Board(holder, Screen.W - 16, fh, d.state, ui0.board, ui0.flowers, idle).build(d.state);
-    }
+    const d = (this.d = arg as Flow.WinData);
+    // 按这一刻的屏幕画（上一次改窗口留下的缩放清掉）
+    this.shownW = Screen.W;
+    this.shownH = Screen.H;
+    size(this.node, Screen.W, Screen.H);
+    size(this.veil, Screen.W, Screen.H);
+    size(this.bg, Screen.W, Screen.H);
+    size(this.content, Screen.W, Screen.H);
+    this.bg.setScale(1, 1, 1);
+    this.content.setScale(1, 1, 1);
+    // 前几关不主动出广告（ads.json 的 quietUntilLevel，前 10 关关闭）
+    const quiet = Meta.adsQuiet(App.config.ads, d.level);
+    if (quiet) App.platform.hideBanner();
+    else App.platform.showBanner('bn_result');
+    const eco = App.config.eco;
+    const s = App.save.data;
     const r = d.result;
-    const c = this.content;
     const cfg = App.config.ui.win;
-    const at0 = (k: string) => Number(cfg[k] ?? 0);
-    const top = Screen.top;
-    // 从下往上排：底部给 Banner 留位（docs/01），最下面一行「主页」「分享」「翻倍」并排 → 下一关 → 奖励条 → 宝箱；
-    // 横幅和星星贴顶（翻倍和主页放一行）
-    const hasDouble = r.rewarded && r.coins > 0 && App.platform.adsAvailable();
-    const homeY = Screen.bottom + BANNER_H + 64;
-    const nextY = homeY + 140;
-    const rowY = nextY + 175;
-    const ribbonY = top - 270;
-    // 横幅下面一行小字说星级（三星「完美」，没到三星告诉怎么拿），宝箱让出这一行
-    const noteY = ribbonY - 122;
-    // 中间的主角：这一关的收成（竹花架上一篮篮花）。heroY 是光芒和星星起飞的中心，baseY 是架脚
-    const room = noteY - 34 - (rowY + 95);
-    const heroY = (noteY - 34 + rowY + 95) / 2;
-
-    // 横幅与星星
-    const ribbon = plate(c, 'skin/f_ribbon', 700, 200, 'ribbon');
-    at(ribbon, 0, ribbonY);
-    const title = text(ribbon, tr('WIN_TITLE'), 80);
-    at(title.node, 0, 14);
-    fit(title, 470, 80, 44);
-    const got = d.stars ? d.stars.stars : 3;
-    const note = text(c, tr(got >= 3 ? 'RESULT_PERFECT' : 'RESULT_TRY_3STAR'), 30, { color: got >= 3 ? COLOR.yellow : COLOR.white, outline: COLOR.navy, outlineWidth: 4 });
-    at(note.node, 0, noteY);
-    fit(note, 640, 30, 20);
-    const stars: Node[] = [];
-    const starPos: [number, number][] = [0, 1, 2].map((i) => [(i - 1) * 170, top - 130 + (i === 1 ? 30 : 0)]);
-    for (let i = 0; i < 3; i++) {
-      const st = img(c, 'icon/star', i === 1 ? 150 : 120, i === 1 ? 150 : 120, 'star');
-      at(st, starPos[i][0], starPos[i][1]);
-      stars.push(st);
-    }
-    // 这一关的收成（docs/ux/result.md）：竹花架，每收一盆摆上一篮那种花；后面一圈转着的光芒。
-    // 先按最宽画一遍量出高度，放不下就按比例缩小
+    const T = (k: string) => Number(cfg[k] ?? 0);
     const fcs = App.config.ui.flowers;
-    let rack = drawRack(null, d.harvest ?? [], 440, fcs);
-    if (rack.height > room) {
-      rack.node.destroy();
-      rack = drawRack(null, d.harvest ?? [], Math.max(240, (440 * room) / rack.height), fcs);
-    }
-    const hero = rack.node;
-    const rays = fx.rays(c, Math.max(420, rack.height * 1.5));
-    at(rays, 0, heroY);
-    opacity(rays).opacity = 0;
-    c.addChild(hero);
-    const baseY = heroY - rack.height / 2 + 30;
-    at(hero, 0, baseY);
-    const itemHome = rack.items.map((n) => n.position.clone());
+    const harvest = (d.harvest ?? []).slice(0, 16);
 
-    // 奖励一排：金币总数、技能、收藏卡、首胜（docs/01：图标 + 数字，不写明细）
-    const pill = slice(c, 'kit/panel_glass', 660, 170, 'rewards');
-    at(pill, 0, rowY);
-    opacity(pill).opacity = 235;
-    const items: Node[] = [];
-    // 金币一格：图标 + 左对齐的数字。格宽按最后会跳到的数（翻倍后）量出来，数字跳动变长也不压到右边的格子，
-    // 也不在右边空一大块（奖励一排一边挤一边空）
-    const coinCell = box('coins', pill, 270, 150);
-    const coinLabel = text(coinCell, `+${r.coins * 2}`, 50, { align: 'left' });
-    const coinW = 96 + 14 + Math.max(60, textWidth(coinLabel)) + 16;
+    // 背景：这一关所在章节的花园
+    this.bg.destroyAllChildren();
+    const chs = Chapters.list(eco);
+    const bgPath = chs.length ? `bg/chapter_${chs[Chapters.forLevel(eco, Meta.levelFile(d.level, App.config.levelCount))].id}` : 'bg/home';
+    const bgH = Math.max(Screen.H, Screen.W * 1.5);
+    lazyImg(this.bg, bgPath, (bgH * 1024) / 1536, bgH);
+
+    const c = this.content;
+    c.destroyAllChildren();
+    const petals = box('petals', c, Screen.W, Screen.H);
+
+    // 结算广告：配了 finishAd只在难关有，看广告前先抽好奖励写在按钮上；没配就是底座的每关「领双倍」
+    // 先抽（这一关有没有结算广告，难关才有），有了再问广告拉没拉到：offerAd 只在入口本该出现时记 ad_offer（docs/05 第 7 节）
+    const draw = eco.finishAd && r.rewarded && !quiet ? Settle.drawFinishAd(eco, levelKind(d.level), Skills.unlockedIds(eco, s.level), new Rng(Date.now() >>> 0)) : null;
+    const prize = draw && offerAd('rv_finish') ? draw : null;
+    const hasAd = eco.finishAd ? prize !== null : r.rewarded && !quiet && r.coins > 0 && offerAd('rv_double_coin');
+    const extraCoins = prize ? (prize.kind === 'coins' ? prize.amount : 0) : hasAd ? r.coins : 0;
+
+    // ---- 版式（从下往上量）：按钮一排 → 下一关 → 奖励条；从上往下：木牌 → 星星 → 一行小字；中间剩下的都给花环
+    // 横幅的位置：这一版配了横幅（banner 能力，和这一刻有没有填充无关，加载失败主按钮也不会突然挪）才留；没有横幅不留空
+    const bottom = Screen.bottom + (quiet || !App.platform.hasCapability('banner') ? 0 : BANNER_H);
+    const rowY = bottom + 70;
+    const nextY = rowY + 128;
+    const pillY = nextY + 150;
+    const plaqueW = 600;
+    const plaqueH = (plaqueW * 288) / 900;
+    const plaqueY = Screen.top - 40 - plaqueH / 2;
+    const starY = plaqueY - plaqueH / 2 - 26;
+    const noteY = starY - 86;
+    const roomTop = noteY - 30;
+    const roomBot = pillY + 80;
+    const ws = Math.max(320, Math.min(600, Screen.W - 80, roomTop - roomBot));
+    const wreathY = (roomTop + roomBot) / 2;
+    const ringY = (0.5 - WREATH.cy) * ws; // 叶带圆心相对花环节点
+    const ringR = WREATH.r * ws;
+
+    // 光芒（花环后面）
+    const rays = fx.rays(c, ws * 1.55);
+    at(rays, 0, wreathY + ringY);
+    opacity(rays).opacity = 0;
+    Tween.stopAllByTarget(rays);
+
+    // 花环 + 吉祥物 + 花
+    const garland = box('garland', c, ws, ws);
+    at(garland, 0, wreathY);
+    const mascot = propMascot(garland, 'cheer', ws * 0.6);
+    at(mascot, 0, ringY - ws * 0.02);
+    const wreath = img(garland, 'result/wreath', ws, ws, 'wreath');
+    const n = harvest.length;
+    const fs = Math.min(ws * 0.17, n > 1 ? ((2 * Math.PI * ringR * (ARC_SPAN / 360)) / (n - 1)) * 1.05 : ws * 0.17);
+    const slots = harvest.map((_, i) => {
+      const deg = n > 1 ? ARC_FROM - (i * ARC_SPAN) / (n - 1) : 90;
+      const a = (deg * Math.PI) / 180;
+      return new Vec3(Math.cos(a) * ringR, ringY + Math.sin(a) * ringR, 0);
+    });
+    const flowers = harvest.map((col, i) => {
+      const f = drawFlower(garland, col, fs, fcs, `f${i}`);
+      f.setPosition(slots[i]);
+      f.active = false;
+      return f;
+    });
+
+    // 木牌标题
+    const plaque = img(c, 'result/plaque', plaqueW, plaqueH, 'plaque');
+    at(plaque, 0, plaqueY);
+    const title = text(plaque, tr('WIN_TITLE'), 56, { color: BROWN, outline: null });
+    at(title.node, 0, -4);
+    fit(title, plaqueW * 0.66, 56, 34);
+    const lv = text(plaque, tr('UI_LEVEL', d.level), 26, { color: COLOR.white, outline: BROWN, outlineWidth: 4 });
+    at(lv.node, 0, plaqueH / 2 - 14);
+
+    // 星星挂在木牌下沿：灰色星位先在，金星依次点亮
+    const got = d.stars ? d.stars.stars : 3;
+    const starPos: [number, number][] = [0, 1, 2].map((i) => [(i - 1) * 118, starY - (i === 1 ? 10 : 0)]);
+    const starSize = (i: number) => (i === 1 ? 116 : 94);
+    const stars = starPos.map(([x, y], i) => {
+      const slot = img(c, 'icon/star', starSize(i), starSize(i), 'slot');
+      at(slot, x, y);
+      (slot.getComponent(Sprite) as Sprite).grayscale = true;
+      opacity(slot).opacity = 120;
+      const st = img(c, 'icon/star', starSize(i), starSize(i), 'star');
+      at(st, x, y);
+      opacity(st).opacity = 0;
+      return st;
+    });
+    // 评语后面接 IQ 分（docs/01 4.15）：「完美！ · IQ 128 新纪录！」
+    const iqText = d.iq ? `  ·  IQ ${d.iq.score}${d.iq.best ? ` ${tr('RESULT_IQ_BEST')}` : ''}` : '';
+    const note = text(c, tr(got >= 3 ? 'RESULT_PERFECT' : 'RESULT_TRY_3STAR') + iqText, 28, { color: COLOR.white, outline: BROWN, outlineWidth: 4 });
+    at(note.node, 0, noteY);
+    fit(note, 640, 28, 18);
+    opacity(note.node).opacity = 0;
+
+    // 奖励条：金币、宝箱开出的、首次三星、卡（图标 + 数字）
+    const pill = slice(c, 'kit/round_white', 640, 140, 'rewards');
+    for (const sp of pill.getComponentsInChildren(Sprite)) sp.color = hex('#FFF8E8');
+    at(pill, 0, pillY);
+    const coinCell = box('coins', pill, 260, 130);
+    const coinLabel = text(coinCell, `+${r.coins + extraCoins}`, 48, { align: 'left', color: BROWN, outline: null });
+    const coinW = 84 + 12 + Math.max(60, textWidth(coinLabel)) + 12;
     coinLabel.string = '+0';
-    (coinCell.getComponent(UITransform) as UITransform).setContentSize(coinW, 150);
-    const coinIcon = img(coinCell, 'icon/coin', 96, 96, 'icon');
-    at(coinIcon, -coinW / 2 + 48, 0);
-    at(coinLabel.node, -coinW / 2 + 96 + 14, 0);
-    // 难关、超难关：金币那一格左上角压同色小牌子（过关金币 60 / 90，docs/09）
+    (coinCell.getComponent(UITransform) as UITransform).setContentSize(coinW, 130);
+    const coinIcon = img(coinCell, 'icon/coin', 84, 84, 'icon');
+    at(coinIcon, -coinW / 2 + 42, 0);
+    at(coinLabel.node, -coinW / 2 + 84 + 12, 0);
     const kind = levelKind(d.level);
     if (kind !== 'normal' && r.rewarded) {
-      const t = kindTag(coinCell, kind, 34);
+      const t = kindTag(coinCell, kind, 30);
       const tw = (t.getComponent(UITransform) as UITransform).width;
-      at(t, -coinW / 2 + tw / 2 - 6, 70);
+      at(t, -coinW / 2 + tw / 2 - 4, 58);
     }
-    items.push(coinCell);
+    // 双倍金币（docs/01 4.14）：金币右上角贴一枚「×2」
+    if (r.doubled) {
+      const x2 = slice(coinCell, 'kit/tag_red', 64, 38, 'x2');
+      at(text(x2, '×2', 26).node, 0, 2);
+      at(x2, coinW / 2 - 20, 50);
+    }
     const extras: Node[] = [];
-    const chestPrize = d.chest;
-    if (chestPrize && chestPrize.kind === 'skill' && chestPrize.skill) {
-      extras.push(prizeCell(pill, { icon: `icon/skill_${chestPrize.skill}`, amount: '×1' }, 96));
-    }
-    if (chestPrize && chestPrize.kind === 'coins') {
-      extras.push(prizeCell(pill, { icon: 'icon/gift', amount: `+${chestPrize.coins}` }, 96));
-    }
-    // 首次三星（docs/01）：奖章 + 金币一格，上面一行金色小字；送的技能各一格（送的卡和别的卡一起排在后面）
+    // 存钱罐奖励关收满了：一格存钱罐 + 奖励金币
+    if (r.coins_piggy > 0) extras.push(prizeCell(pill, { icon: 'pot/full_coin', amount: `+${r.coins_piggy}` }, 88));
+    const chest = d.chest;
+    if (chest && chest.kind === 'skill' && chest.skill) extras.push(prizeCell(pill, { icon: `icon/skill_${chest.skill}`, amount: '×1' }, 88));
+    if (chest && chest.kind === 'coins') extras.push(prizeCell(pill, { icon: 'icon/gift', amount: `+${chest.coins}` }, 88));
     const f3 = d.stars?.first3;
     if (f3) {
-      const cell = prizeCell(pill, { icon: 'icon/first3', amount: `+${f3.coins}` }, 96);
-      const cap = text(cell, tr('RESULT_FIRST_3STAR'), 20, { color: COLOR.yellow, outline: COLOR.navy, outlineWidth: 4 });
-      at(cap.node, 0, 72);
-      fit(cap, 124, 20, 14);
+      const cell = prizeCell(pill, { icon: 'icon/first3', amount: `+${f3.coins}` }, 88);
+      const cap = text(cell, tr('RESULT_FIRST_3STAR'), 18, { color: COLOR.yellow, outline: BROWN, outlineWidth: 4 });
+      at(cap.node, 0, 64);
+      fit(cap, 120, 18, 13);
       extras.push(cell);
-      for (const id of f3.skills) extras.push(prizeCell(pill, { icon: `icon/skill_${id}`, amount: '×1' }, 96));
+      for (const id of f3.skills) extras.push(prizeCell(pill, { icon: `icon/skill_${id}`, amount: '×1' }, 88));
     }
-    for (const card of d.cards) extras.push(prizeCell(pill, cardItem(card), 96));
-    if (r.first_win) extras.push(prizeCell(pill, { icon: 'icon/heart_inf', amount: tr('UI_MINUTES', Math.round(r.unlimited / 60)) }, 96));
-    // 今天重玩的奖励领完了：金币那一格换成一句话；后面还有卡（连击送的）时，话放左边、卡排在右边，不叠在一起
+    for (const card of d.cards) extras.push(prizeCell(pill, cardItem(card), 88));
+    // 今天重玩的奖励领完了：金币那一格换成一句话
     let first: Node = coinCell;
-    let firstW = coinW + 20;
+    let firstW = coinW + 16;
     if (!r.rewarded) {
       coinCell.active = false;
-      const noReward = box('note', pill, 10, 150);
-      const maxW = extras.length > 0 ? 620 - extras.length * 128 : 600;
-      const l = text(noReward, tr('UI_REPLAY_NO_REWARD'), 34);
-      fit(l, maxW, 34, 22);
-      firstW = Math.min(maxW, textWidth(l)) + 24;
+      const noReward = box('note', pill, 10, 130);
+      const maxW = extras.length > 0 ? 600 - extras.length * 116 : 580;
+      const l = text(noReward, tr('UI_REPLAY_NO_REWARD'), 30, { color: BROWN, outline: null });
+      fit(l, maxW, 30, 20);
+      firstW = Math.min(maxW, textWidth(l)) + 20;
       first = noReward;
     }
-    const all = [first, ...extras];
-    const widths = all.map((_n, i) => (i === 0 ? firstW : 128));
+    // 奖励格里的数字：奶白底上用深棕字（prizeCell 默认是白字描边，看不清）；首次三星那行小金字保留
+    for (const e of extras) {
+      for (const l of e.getComponentsInChildren(Label)) {
+        if (l.color.equals(COLOR.yellow)) continue;
+        l.color = BROWN;
+        l.enableOutline = false;
+        l.enableShadow = false;
+      }
+    }
+    const cells = [first, ...extras];
+    const widths = cells.map((_n, i) => (i === 0 ? firstW : 116));
     const total = widths.reduce((a, b) => a + b, 0);
-    // 格子多了（首次三星 + 技能 + 几张卡）一排放不下：整排等比缩小到奖励条里
-    const rowK = Math.min(1, 630 / total);
+    const rowK = Math.min(1, 610 / total);
     let x = -total / 2;
-    all.forEach((n, i) => {
-      at(n, (x + widths[i] / 2) * rowK, 0);
-      n.setScale(rowK, rowK, 1);
+    cells.forEach((cell, i) => {
+      at(cell, (x + widths[i] / 2) * rowK, 0);
+      cell.setScale(rowK, rowK, 1);
       x += widths[i];
     });
-    for (const e of extras) e.active = false;
 
-    // 按钮
-    const s = App.save.data;
-    const eco = App.config.eco;
-    let dbl: Btn | null = null;
-    // 最下面一行：主页（蓝）· 翻倍（黄，今天重玩奖励领完时没有），按个数等宽排开。
-    // 不放分享键（游戏里不要分享按钮；只留微信右上角菜单的转发，docs/01）
-    const bw = hasDouble ? 290 : 340;
-    if (hasDouble) {
-      dbl = button(c, {
+    // 按钮：下一关（绿，大）；下面一排主页（蓝）+ 看广告领奖（黄，难关才有）
+    let adBtn: Btn | null = null;
+    // 有看广告键时两键各 330：奖励字（+600 monedas、もどす ×3）按 32 号字要 230 左右，300 宽的键放不下
+    const bw = hasAd ? 330 : 360;
+    if (hasAd) {
+      adBtn = button(c, {
         color: 'yellow',
         w: bw,
-        h: 90,
+        h: 92,
         icon: 'kit/ic_video',
-        label: tr('WIN_DOUBLE'),
+        fontSize: 32,
+        label: prize ? (prize.kind === 'coins' ? tr('FINISH_AD_COINS', prize.amount) : tr('FINISH_AD_SKILL', skillName(prize.id ?? ''), prize.amount)) : tr('WIN_DOUBLE'),
         onTap: async () => {
-          if (!dbl || !dbl.enabled) return;
+          if (!adBtn || !adBtn.enabled) return;
+          if (prize) {
+            if (!(await watchAd('rv_finish'))) return;
+            Settle.grantFinishAd(s, prize);
+            App.save.write();
+            adBtn.setEnabled(false);
+            if (prize.kind === 'coins') fx.countUp(coinLabel, r.coins, r.coins + prize.amount, 0.5, (v) => `+${v}`);
+            else ui.toast(tr('FINISH_AD_GOT', skillName(prize.id ?? ''), prize.amount));
+            sfx('coins');
+            return;
+          }
           if (!(await watchAd('rv_double_coin'))) return;
           const extra = Settle.doubleCoins(s, eco, r);
           App.save.write();
-          dbl.setEnabled(false);
+          adBtn.setEnabled(false);
           fx.countUp(coinLabel, r.coins, r.coins + extra, 0.5, (v) => `+${v}`);
           sfx('coins');
         },
       });
     }
-    const next = button(c, { color: 'green', w: 540, h: 130, label: tr('UI_NEXT_LEVEL'), fontSize: 64, onTap: () => void Flow.afterResult(d, true) });
+    const next = button(c, { color: 'green', w: 520, h: 124, label: tr('UI_NEXT_LEVEL'), fontSize: 60, onTap: () => void Flow.afterResult(d, true) });
     at(next.node, 0, nextY);
-    const home = button(c, { color: 'blue', w: bw, h: 90, label: tr('RETURN_HOME'), onTap: () => void Flow.afterResult(d, false) });
-    const row = [home, dbl].filter((b): b is Btn => b !== null);
-    row.forEach((b, i) => at(b.node, (i - (row.length - 1) / 2) * (bw + 16), homeY));
-    const buttons = [dbl?.node, next.node, home.node].filter((n): n is Node => !!n);
-    for (const b of buttons) b.active = false;
-    const btnHome = buttons.map((b) => b.position.y);
+    const home = button(c, { color: 'blue', w: bw, h: 92, label: tr('RETURN_HOME'), onTap: () => void Flow.afterResult(d, false) });
+    const row = [home, adBtn].filter((b): b is Btn => b !== null);
+    row.forEach((b, i) => at(b.node, (i - (row.length - 1) / 2) * (bw + 18), rowY));
+    const buttons = [next.node, ...row.map((b) => b.node)];
+    const btnHome = buttons.map((b) => b.position.clone());
 
-    // ---- 演出时间表（docs/01）：横幅砸下 → 三颗星从宝箱飞上去依次落位 → 宝箱掉下、越晃越大、弹开 → 金币飞进奖励条、数字滚动 →
-    // 按钮从下往上升起，「下一关」呼吸。全程约 2 秒，点任意处跳到最终状态
+    // ---- 时间表
+    // 花一朵接一朵飞，但整串最多拉开 flowerSpan 秒：盆多的长关（十几盆）不把后面的星星、金币、按钮一路往后推
+    const flowerGap = n > 1 ? Math.min(T('flowerGap'), T('flowerSpan') / (n - 1)) : 0;
+    const flowerEnd = T('flowerAt') + Math.max(0, n - 1) * flowerGap + T('flowerFly');
+    const plaqueAt = flowerEnd + T('plaqueAfter');
+    const starAt = plaqueAt + T('plaqueDrop');
+    const coinsAt = starAt + Math.max(1, got) * T('starGap') + T('coinsAfter');
+    // 按钮最晚 buttonsMaxAt 秒出来（docs/09：全程 ≤ 3 秒），金币还在滚也先让人能点
+    const buttonsAt = Math.min(coinsAt + T('buttonsAfter'), T('buttonsMaxAt'));
+
+    const settleIdle = () => {
+      tween(garland)
+        .repeatForever(tween(garland).to(1.6, { angle: 1.6 }, { easing: 'sineInOut' }).to(1.6, { angle: -1.6 }, { easing: 'sineInOut' }))
+        .start();
+      fx.bob(mascot, 5, 1.8);
+      flowers.forEach((f, i) => fx.bob(f, 2.5, 2.2, i * 0.3));
+      tween(rays).repeatForever(tween(rays).by(8, { angle: 360 })).start();
+    };
+
     const finalState = () => {
       this.skipTo = null;
-      for (const n of [ribbon, ...stars, hero, pill, rays, ...buttons, ...extras]) {
-        Tween.stopAllByTarget(n);
-        Tween.stopAllByTarget(opacity(n));
+      for (const nd of [garland, wreath, mascot, rays, plaque, note.node, pill, coinLabel.node, ...stars, ...flowers, ...buttons, ...extras]) {
+        Tween.stopAllByTarget(nd);
+        Tween.stopAllByTarget(opacity(nd));
       }
-      ribbon.setScale(1, 1, 1);
-      opacity(ribbon).opacity = 255;
-      at(ribbon, 0, ribbonY);
+      garland.setScale(1, 1, 1);
+      garland.angle = 0;
+      opacity(garland).opacity = 255;
+      wreath.setScale(1, 1, 1);
+      mascot.setScale(1, 1, 1);
+      at(mascot, 0, ringY - ws * 0.02);
+      opacity(mascot).opacity = 255;
+      flowers.forEach((f, i) => {
+        f.active = true;
+        f.setPosition(slots[i]);
+        f.setScale(1, 1, 1);
+        f.angle = 0;
+      });
+      opacity(rays).opacity = 200;
+      rays.setScale(1, 1, 1);
+      plaque.setScale(1, 1, 1);
+      plaque.angle = 0;
+      at(plaque, 0, plaqueY);
+      opacity(plaque).opacity = 255;
       stars.forEach((st, i) => {
         st.setScale(1, 1, 1);
         st.angle = 0;
-        at(st, starPos[i][0], starPos[i][1]);
         opacity(st).opacity = i < got ? 255 : 0;
       });
-      at(hero, 0, baseY);
-      hero.setScale(1, 1, 1);
-      hero.angle = 0;
-      opacity(hero).opacity = 255;
-      rack.items.forEach((n, i) => {
-        Tween.stopAllByTarget(n);
-        Tween.stopAllByTarget(opacity(n));
-        n.active = true;
-        n.setScale(1, 1, 1);
-        n.setPosition(itemHome[i]);
-        fx.bob(n, 3, 2.2, i * 0.35);
-      });
-      opacity(rays).opacity = 255;
-      rays.setScale(1, 1, 1);
-      tween(rays).repeatForever(tween(rays).by(6, { angle: 360 })).start();
-      pill.setScale(1, 1, 1);
-      opacity(pill).opacity = 235;
-      at(pill, 0, rowY);
+      opacity(note.node).opacity = 255;
+      at(pill, 0, pillY);
+      opacity(pill).opacity = 255;
+      coinLabel.node.setScale(1, 1, 1);
       coinLabel.string = r.rewarded ? `+${r.coins}` : tr('UI_REPLAY_NO_REWARD');
       for (const e of extras) {
         e.active = true;
@@ -261,203 +370,192 @@ export class ResultPage extends Page {
       buttons.forEach((b, i) => {
         b.active = true;
         b.setScale(1, 1, 1);
-        at(b, b.position.x, btnHome[i]);
+        b.setPosition(btnHome[i]);
         opacity(b).opacity = 255;
       });
+      settleIdle();
       fx.breathe(next.node, 0.04, 1.2);
       this.reveal();
     };
     this.skipTo = finalState;
     const live = () => this.skipTo !== null;
 
-    // 1. 横幅：从大到小砸下来，落地一震
-    opacity(ribbon).opacity = 0;
-    ribbon.setScale(1.9, 1.9, 1);
-    tween(opacity(ribbon)).to(0.12, { opacity: 255 }).start();
-    tween(ribbon)
-      .to(0.24, { scale: new Vec3(0.94, 0.94, 1) }, { easing: 'quadIn' })
-      .call(() => {
-        if (!live()) return;
-        // 落地这一下：屏幕震、金色放射光炸开、冲击波，两个下角往上喷彩纸铺满全屏
-        fx.trauma(c, 0.5, 16);
-        buzz('medium');
-        fx.rayBurst(c, 0, ribbonY, Math.hypot(Screen.W, Screen.H) * 1.1, COLOR.yellow, 0.7, 150);
-        fx.ring(c, 0, ribbonY, 120, 900, COLOR.yellow, 0.5);
-        fx.confetti(c, -Screen.W / 2 + 40, ribbonY - 40, 30, 420);
-        fx.confetti(c, Screen.W / 2 - 40, ribbonY - 40, 30, 420);
-        fx.cannon(c, -Screen.W / 2 - 10, Screen.bottom + 200, 72, 40, 1350);
-        fx.cannon(c, Screen.W / 2 + 10, Screen.bottom + 200, 108, 40, 1350);
-      })
-      .to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
-      .start();
-    sfx('win');
+    // 0. 起始状态
+    garland.setScale(0.2, 0.2, 1);
+    garland.angle = -120;
+    opacity(garland).opacity = 0;
+    mascot.setScale(0.01, 0.01, 1);
+    opacity(plaque).opacity = 0;
+    at(plaque, 0, plaqueY + 420);
+    at(pill, 0, pillY - 70);
+    opacity(pill).opacity = 0;
+    for (const e of extras) e.active = false;
+    for (const b of buttons) b.active = false;
 
-    // 2. 竹花架弹出来（压扁、拉长、回弹），一篮篮花从上面落到架子上（每篮 0.07 秒、各响一声、落下压一下），之后各自轻轻浮动
-    const heroAt = 0.15;
-    hero.setScale(0.01, 0.01, 1);
-    opacity(hero).opacity = 0;
-    for (const n of rack.items) n.active = false;
-    tween(opacity(hero)).delay(heroAt).to(0.1, { opacity: 255 }).start();
-    tween(hero)
-      .delay(heroAt)
-      .to(0.2, { scale: new Vec3(1.12, 0.9, 1) }, { easing: 'quadOut' })
-      .to(0.1, { scale: new Vec3(0.95, 1.06, 1) })
-      .to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
+    // 1. 花环转着放大出现
+    sfx('win');
+    tween(opacity(garland)).delay(T('wreathAt')).to(0.15, { opacity: 255 }).start();
+    tween(garland)
+      .delay(T('wreathAt'))
+      .to(T('wreathIn'), { scale: new Vec3(1.06, 1.06, 1), angle: 6 }, { easing: 'quadOut' })
+      .to(0.16, { scale: new Vec3(1, 1, 1), angle: 0 }, { easing: 'backOut' })
       .start();
-    // 篮子先藏着，到点再显示（藏着的节点上的 tween 不会播，所以用 fx.delay 到点再开始）
-    rack.items.forEach((n, i) => {
-      const home = itemHome[i];
-      fx.delay(c, heroAt + 0.3 + i * 0.07, () => {
-        if (!live() || !n.isValid) return;
-        n.active = true;
-        n.setPosition(home.x, home.y + 150, 0);
-        tween(n)
-          .to(0.2, { position: home }, { easing: 'quadIn' })
-          .call(() => {
-            if (!live()) return;
-            sfx('pop');
-            fx.squash(n, 0.8);
-            fx.sparkle(c, home.x, baseY + home.y + 30, 5, 70, COLOR.yellow, 22);
-            fx.bob(n, 3, 2.2, i * 0.35);
-          })
-          .start();
+
+    // 2. 吉祥物从花环里弹起来（压扁 → 拉长 → 回弹）
+    tween(mascot)
+      .delay(T('mascotAt'))
+      .to(0.18, { scale: new Vec3(1.15, 0.8, 1) }, { easing: 'quadOut' })
+      .to(0.12, { scale: new Vec3(0.92, 1.1, 1) })
+      .to(0.16, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
+      .start();
+
+    // 3. 一朵朵花从下面飞上花环：每朵一个音、一朵比一朵高，落位压一下、冒星光
+    flowers.forEach((f, i) => {
+      fx.delay(c, T('flowerAt') + i * flowerGap, () => {
+        if (!live() || !f.isValid) return;
+        f.active = true;
+        const sx = (i % 2 === 0 ? -1 : 1) * (60 + ((i * 53) % 220));
+        f.setPosition(sx, Screen.bottom - wreathY - 40, 0);
+        f.setScale(0.6, 0.6, 1);
+        f.angle = 200;
+        tween(f).to(T('flowerFly'), { angle: 0 }, { easing: 'quadOut' }).start();
+        fx.flyArc(f, slots[i].x, slots[i].y, T('flowerFly'), 160, 'quadOut', () => {
+          if (!live()) return;
+          f.setScale(1, 1, 1);
+          fx.squash(f, 0.78);
+          sfx('hit', Math.min(i, 10), 0.7);
+          const wp = f.worldPosition;
+          const lp = (c.getComponent(UITransform) as UITransform).convertToNodeSpaceAR(wp.clone());
+          fx.sparkle(c, lp.x, lp.y, 6, 70, COLOR.yellow, 24);
+        });
       });
     });
 
-    // 3. 三颗星：灰色星位先在，金星从宝箱处转着飞上去依次落位
+    // 4. 收齐：花环一鼓、光芒放大转起来、两发烟花
+    fx.delay(c, flowerEnd, () => {
+      if (!live()) return;
+      sfx('chest');
+      buzz('medium');
+      fx.flash(c, Screen.W, Screen.H, 70);
+      fx.ring(c, 0, wreathY + ringY, ringR * 0.6, ringR * 2.2, COLOR.yellow);
+      fx.sparkle(c, 0, wreathY + ringY, 18, ringR * 1.3, COLOR.yellow, 40);
+      tween(wreath).to(0.12, { scale: new Vec3(1.08, 1.08, 1) }, { easing: 'quadOut' }).to(0.22, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+      rays.setScale(0.4, 0.4, 1);
+      tween(opacity(rays)).to(0.25, { opacity: 200 }).start();
+      tween(rays).to(0.35, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+      const cols = [new Color(255, 214, 64), new Color(255, 120, 200)];
+      [
+        [-ringR * 0.95, wreathY + ringY + ringR * 0.75],
+        [ringR * 0.95, wreathY + ringY + ringR * 0.55],
+      ].forEach(([fxX, fxY], i) => {
+        fx.delay(c, 0.1 + i * 0.22, () => {
+          if (!live()) return;
+          fx.glowPop(c, fxX, fxY, 260, cols[i], 0.3);
+          fx.ring(c, fxX, fxY, 40, 300, cols[i]);
+          fx.sparkle(c, fxX, fxY, 20, 210, cols[i], 40);
+          sfx('firework');
+        });
+      });
+    });
+
+    // 5. 木牌从上面落下来、晃两下
+    fx.delay(c, plaqueAt, () => {
+      if (!live()) return;
+      opacity(plaque).opacity = 255;
+      tween(plaque)
+        .to(T('plaqueDrop'), { position: new Vec3(0, plaqueY, 0) }, { easing: 'bounceOut' })
+        .call(() => live() && buzz('light'))
+        .start();
+      tween(plaque)
+        .delay(T('plaqueDrop') * 0.6)
+        .to(0.12, { angle: -3 })
+        .to(0.16, { angle: 2 })
+        .to(0.12, { angle: 0 })
+        .start();
+    });
+
+    // 6. 星星依次点亮（没拿到的灰色星位留着、不响）
     stars.forEach((st, i) => {
-      const [sx, sy] = starPos[i];
-      const slot = img(c, 'icon/star', st.getComponent(UITransform)?.width ?? 120, st.getComponent(UITransform)?.height ?? 120, 'slot');
-      at(slot, sx, sy);
-      (slot.getComponent(Sprite) as Sprite).grayscale = true;
-      opacity(slot).opacity = 110;
-      slot.setSiblingIndex(st.getSiblingIndex());
-      st.active = true;
-      opacity(st).opacity = 0;
-      // 没拿到的那颗：灰色星位留着，不飞、不响
       if (i >= got) return;
-      fx.delay(c, at0('starAt') + i * at0('starGap'), () => {
+      fx.delay(c, starAt + i * T('starGap'), () => {
         if (!live()) return;
-        at(st, 0, heroY);
-        st.setScale(0.3, 0.3, 1);
-        st.angle = -200;
-        opacity(st).opacity = 255;
+        const [sx, sy] = starPos[i];
+        st.setScale(2.2, 2.2, 1);
+        st.angle = -90;
+        tween(opacity(st)).to(0.1, { opacity: 255 }).start();
         tween(st)
-          .to(0.32, { position: new Vec3(sx, sy, 0), scale: new Vec3(1.3, 1.3, 1), angle: 0 }, { easing: 'quadOut' })
+          .to(0.2, { scale: new Vec3(0.9, 0.9, 1), angle: 0 }, { easing: 'quadIn' })
           .call(() => {
             if (!live()) return;
-            fx.ring(c, sx, sy, 60, 260, COLOR.yellow);
-            fx.sparkle(c, sx, sy, 10, 120, COLOR.yellow, 36);
-            fx.glowPop(c, sx, sy, 300, COLOR.yellow, 0.3, 200);
-            fx.trauma(c, 0.2, 12);
-            // 三颗星三个音：do、mi、sol，一颗比一颗高
+            fx.ring(c, sx, sy, 40, 200, COLOR.yellow);
+            fx.sparkle(c, sx, sy, 10, 110, COLOR.yellow, 30);
             sfx('star');
-            sfx('hit', [0, 2, 3][i] ?? 3, 0.8);
+            sfx('hit', [0, 2, 4][i] ?? 4, 0.8);
             buzz('light');
           })
-          .to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
+          .to(0.12, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
           .start();
       });
     });
+    fx.delay(c, starAt, () => live() && tween(opacity(note.node)).to(0.25, { opacity: 255 }).start());
 
-    // 4. 篮子都摆好以后：白光一闪、光芒放大转起来、火花，四发烟花；过关宝箱开出的东西这时弹进奖励条
-    const openAt = Math.max(at0('chestAt') + at0('chestShake'), heroAt + 0.5 + rack.items.length * 0.07);
-    fx.delay(c, openAt, () => {
-      if (!live()) return;
-      fx.flash(c, Screen.W, Screen.H, 110);
-      fx.rayBurst(c, 0, heroY, Math.hypot(Screen.W, Screen.H), COLOR.yellow, 0.6, 150);
-      fx.sparkle(c, 0, heroY, 18, 280, COLOR.yellow, 44);
-      fx.ring(c, 0, heroY, 100, 560, COLOR.yellow);
-      fx.trauma(c, 0.35, 14);
-      buzz('heavy');
-      sfx('chest');
-      extras.forEach((e, i) => {
-        e.active = true;
-        fx.popIn(e, 0.2 + i * 0.08, 0.25, rowK);
-      });
-    });
-    const cols = [new Color(255, 214, 64), new Color(110, 215, 255), new Color(255, 120, 200), new Color(140, 255, 120)];
-    [[-250, heroY + 170], [255, heroY + 90], [-230, heroY - 120], [240, heroY - 190]].forEach(([x, y], i) => {
-      fx.delay(c, openAt + 0.15 + i * 0.22, () => {
-        if (!live()) return;
-        fx.glowPop(c, x, y, 300, cols[i], 0.3);
-        fx.ring(c, x, y, 50, 340, cols[i]);
-        fx.sparkle(c, x, y, 22, 230, cols[i], 44);
-        fx.sparkle(c, x, y, 10, 120, COLOR.white, 26);
-        if (i % 2 === 0) sfx('firework');
-      });
-    });
-    rays.setScale(0.4, 0.4, 1);
-    tween(opacity(rays)).delay(openAt).to(0.25, { opacity: 255 }).start();
-    tween(rays).delay(openAt).to(0.35, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
-    tween(rays).delay(openAt).call(() => tween(rays).repeatForever(tween(rays).by(6, { angle: 360 })).start()).start();
-
-    // 5. 奖励条从下面滑上来；金币从星星那里撒下来飞进金币图标，数字滚动，滚完弹一下
-    const pillY0 = rowY;
-    at(pill, 0, pillY0 - 60);
-    opacity(pill).opacity = 0;
-    tween(pill).delay(at0('coinsAt')).to(0.25, { position: new Vec3(0, pillY0, 0) }, { easing: 'backOut' }).start();
-    tween(opacity(pill)).delay(at0('coinsAt')).to(0.2, { opacity: 235 }).start();
+    // 7. 奖励条滑上来、金币滚动，宝箱开出的东西依次弹进来
+    tween(pill).delay(coinsAt).to(0.25, { position: new Vec3(0, pillY, 0) }, { easing: 'backOut' }).start();
+    tween(opacity(pill)).delay(coinsAt).to(0.2, { opacity: 255 }).start();
     if (r.rewarded) {
-      const roll = at0('coinsRoll');
-      const coinAt = at0('coinsAt') + 0.1;
-      fx.delay(c, coinAt, () => {
+      fx.countUp(coinLabel, 0, r.coins, T('coinsRoll'), (v) => `+${v}`, coinsAt + 0.1);
+      fx.delay(c, coinsAt + 0.1, () => live() && sfx('coins'));
+      fx.delay(c, coinsAt + 0.1 + T('coinsRoll'), () => {
         if (!live()) return;
-        const ci = coinIcon.worldPosition;
-        const lp = (c.getComponent(UITransform) as UITransform).convertToNodeSpaceAR(ci.clone());
-        for (let i = 0; i < 10; i++) {
-          const cn = img(c, 'icon/coin', 54, 54, 'flyCoin');
-          at(cn, starPos[1][0] + (Math.random() - 0.5) * 160, starPos[1][1] - 40 + (Math.random() - 0.5) * 60);
-          fx.flyArc(cn, lp.x, lp.y, 0.45 + i * 0.03, 60, 'quadIn', () => {
-            cn.destroy();
-            if (i % 3 === 0) {
-              sfx('coin');
-              buzz('light');
-            }
-            if (!coinIcon.isValid) return;
-            Tween.stopAllByTarget(coinIcon);
-            coinIcon.setScale(1.25, 1.25, 1);
-            tween(coinIcon).to(0.1, { scale: new Vec3(1, 1, 1) }).start();
-          });
-        }
-      });
-      fx.countUp(coinLabel, 0, r.coins, roll, (v) => `+${v}`, coinAt + 0.15);
-      fx.delay(c, coinAt + 0.15 + roll, () => {
-        if (!live()) return;
-        Tween.stopAllByTarget(coinLabel.node);
-        coinLabel.node.setScale(1.35, 1.35, 1);
+        coinLabel.node.setScale(1.3, 1.3, 1);
         tween(coinLabel.node).to(0.2, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
       });
     }
+    fx.delay(c, coinsAt + 0.2, () => {
+      if (!live()) return;
+      extras.forEach((e, i) => {
+        e.active = true;
+        fx.popIn(e, i * 0.08, 0.25, rowK);
+      });
+    });
 
-    // 6. 按钮从下往上依次升起
-    fx.delay(c, at0('buttonsAt'), () => {
+    // 8. 按钮从下往上升起，「下一关」呼吸；之后进入常驻状态、翻开送的卡
+    fx.delay(c, buttonsAt, () => {
       if (!live()) return;
       buttons.forEach((b, i) => {
         b.active = true;
-        at(b, b.position.x, btnHome[i] - 90);
+        b.setPosition(btnHome[i].x, btnHome[i].y - 90, 0);
         opacity(b).opacity = 0;
-        tween(b)
-          .delay(i * 0.07)
-          .to(0.28, { position: new Vec3(b.position.x, btnHome[i], 0) }, { easing: 'backOut' })
-          .start();
+        tween(b).delay(i * 0.07).to(0.28, { position: btnHome[i] }, { easing: 'backOut' }).start();
         tween(opacity(b)).delay(i * 0.07).to(0.18, { opacity: 255 }).start();
       });
-      fx.delay(c, 0.5, () => live() && fx.breathe(next.node, 0.04, 1.2));
     });
-    // 常驻：星星周围隔一会闪一颗星光（演出播完、跳过之后都在）
-    const twinkle = () => {
-      if (!c.activeInHierarchy) return;
-      const [sx, sy] = starPos[Math.floor(Math.random() * Math.max(1, got))];
-      fx.sparkle(c, sx + (Math.random() - 0.5) * 110, sy + (Math.random() - 0.5) * 90, 3, 44, COLOR.yellow, 28);
-      fx.delay(c, 0.5 + Math.random() * 0.5, twinkle);
-    };
-    fx.delay(c, 1.8, twinkle);
-    // 收尾：连击送的卡、宝箱开出的卡翻面；之后点击不再跳
-    fx.delay(c, at0('buttonsAt') + 0.45, () => {
+    fx.delay(c, buttonsAt + 0.45, () => {
       if (!live()) return;
       this.skipTo = null;
+      settleIdle();
+      fx.breathe(next.node, 0.04, 1.2);
       this.reveal();
     });
+
+    // 常驻：花瓣雨——这一关收的几种花，小小的、半透明，从上往下飘，边飘边转、左右摆
+    const rain = harvest.length > 0 ? harvest : [0, 1, 2];
+    let k = 0;
+    const drop = () => {
+      if (!petals.isValid || !petals.activeInHierarchy) return;
+      const col = rain[k++ % rain.length];
+      const sz = 24 + ((k * 37) % 20);
+      const p = drawFlower(petals, col, sz, fcs, 'petal');
+      const x0 = -Screen.W / 2 + 30 + ((k * 211) % (Screen.W - 60));
+      p.setPosition(x0, Screen.top + 40, 0);
+      opacity(p).opacity = 150;
+      const fall = T('petalFall') * (0.8 + ((k * 13) % 5) / 10);
+      tween(p)
+        .to(fall, { position: new Vec3(x0 + (k % 2 ? 60 : -60), Screen.bottom - 40, 0), angle: k % 2 ? 300 : -300 })
+        .call(() => p.destroy())
+        .start();
+      fx.delay(petals, T('petalEvery'), drop);
+    };
+    fx.delay(petals, T('flowerAt'), drop);
   }
 }

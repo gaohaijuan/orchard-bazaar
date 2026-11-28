@@ -2,7 +2,7 @@
 // 难度起伏、颜色、图标、奖励都挂在关卡类型上；顶栏、开局横幅、选关页、主页的开始键、结算页都从这里取样式
 import { Color, Node } from 'cc';
 import * as Meta from '../core/meta/meta';
-import { levelCoins } from '../core/meta/settle';
+import * as Settle from '../core/meta/settle';
 import { App } from '../services/app';
 import { tr } from '../ui/i18n';
 import { at, box, hex, img, plate, resizePlate, text, textWidth } from '../ui/kit';
@@ -31,6 +31,10 @@ export function levelKind(level: number): LevelKind {
   return App.config.kindOf(Meta.levelFile(level, App.config.levelCount));
 }
 
+/** 这一关过关给几个金币（economy.json 的 coinsPerPot × 目标盆数；没配按 levelCoins / challengeCoins / bossCoins） */
+export function kindCoins(kind: LevelKind, pots: number): number {
+  return Settle.baseCoins(App.config.eco, kind, pots);
+}
 
 /** 小牌子：纯色圆头小条，左边白色图标、右边白字；宽度跟着字走 */
 export function kindTag(parent: Node, kind: 'hard' | 'boss', h = 40, name = 'kindTag'): Node {
@@ -47,13 +51,15 @@ export function kindTag(parent: Node, kind: 'hard' | 'boss', h = 40, name = 'kin
   return n;
 }
 
-/** 开局横幅：大图标 + 「困难关卡！」+ 一行「过关 150 金币」（目标盆数 × 每盆金币），同色的长条 */
-export function kindBanner(parent: Node, kind: 'hard' | 'boss', pots: number): Node {
+/** 开局横幅：大图标 + 「困难关卡！」+ 一行「过关 60 金币」，同色的长条 */
+/** doubled：这一关首次通关金币翻倍（docs/01 4.14），第二行写翻倍后的数 */
+export function kindBanner(parent: Node, kind: 'hard' | 'boss', pots: number, doubled = false): Node {
   const st = KIND_STYLE[kind];
   const n = box('kindBanner', parent, 640, 150);
   const bar = plate(n, st.tag, 640, 150, 'bar');
   const title = text(bar, tr(st.banner), 48, { align: 'left', outline: null });
-  const sub = text(bar, tr('UI_BANNER_COINS', levelCoins(App.config.eco, kind, pots)), 26, { align: 'left', outline: null });
+  const coins = kindCoins(kind, pots) * (doubled ? 2 : 1);
+  const sub = text(bar, doubled ? tr('UI_BANNER_COINS_X2', coins) : tr('UI_BANNER_COINS', coins), 26, { align: 'left', outline: null });
   const w = Math.max(520, Math.ceil(64 + 20 + Math.max(textWidth(title), textWidth(sub)) + 96));
   resizePlate(bar, w, 150);
   const left = -w / 2 + 48;

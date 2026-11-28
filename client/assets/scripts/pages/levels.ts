@@ -1,5 +1,5 @@
-// 选关（docs/09）。一页就是一章（20 关，4 列 × 5 行的格子）：标题是章节名，背景是这一章的局内背景，
-// 左右翻页就是换章（一条从下往上的长路线关卡多了不好翻）。
+// 选关（docs/09）。一页 20 关（4 列 × 5 行的格子），一章 20 关时一页就是一章；标题是这一页第一关所在章节的名字，背景是这一章的局内背景。
+// 最后一章超过 20 关时多出来的放到下一页（第 121–125 关）。左右翻页（一条从下往上的长路线关卡多了不好翻）。
 // 已过关蓝色 + 绿勾；当前关绿色、会呼吸 +「当前」；挑战关紫色 + 小旗；没到的灰色带锁。打开时停在当前关那一页。
 import { EventTouch, Label, Node, Sprite, Tween, Vec3, tween } from 'cc';
 import * as Daily from '../core/meta/daily';
@@ -54,14 +54,10 @@ export class LevelsPage extends Page {
     });
   }
 
-  /**
-   * 一共几页：到当前关那一页为止，再往后多给一页（让人看到后面还有）。
-   * 没打完第 360 关时不超过总关数；之后关卡在后半段循环，页数跟着当前关往后加，格子写真实关号（docs/01）
-   */
+  /** 一共几页：到当前关那一页为止，再往后多给一页（让人看到后面还有），不超过总关数（关卡不循环，docs/01 4.12） */
   private get pages(): number {
-    const reachPage = Math.floor((App.reach() - 1) / PER_PAGE) + 2;
-    const all = Math.ceil(App.config.levelCount / PER_PAGE);
-    return App.save.data.level > App.config.levelCount ? reachPage : Math.min(all, reachPage);
+    const reachPage = Math.floor((Math.min(App.reach(), App.config.levelCount) - 1) / PER_PAGE) + 2;
+    return Math.min(Math.ceil(App.config.levelCount / PER_PAGE), reachPage);
   }
 
   /** arg.sea：从地图点进来的那个章节，停在它那一页；不给就停在当前关那一页 */
@@ -73,7 +69,7 @@ export class LevelsPage extends Page {
     this.render(0);
   }
 
-  /** 这一页是哪个章节（第 121 关起关卡文件在后半段循环，章节跟着关卡文件走） */
+  /** 这一页是哪个章节（按这一页第一关算） */
   private seaOf(first: number): number {
     const eco = App.config.eco;
     return Chapters.forLevel(eco, Meta.levelFile(first, App.config.levelCount));
@@ -124,13 +120,15 @@ export class LevelsPage extends Page {
     this.replay = text(panel, '', 28);
     at(this.replay.node, 0, panelH / 2 - 22 - HEAD_ROW / 2 + 6);
     this.refresh();
-    for (let i = 0; i < PER_PAGE; i++) {
+    // 最后一页只画到最后一关（第 121–125 关那一页只有 5 格）
+    const last = Math.min(first + PER_PAGE - 1, App.config.levelCount);
+    for (let i = 0; i <= last - first; i++) {
       const cell = this.cell(panel, first + i);
       at(cell, (i % COLS - (COLS - 1) / 2) * CELL, panelH / 2 - 22 - HEAD_ROW - rowH * (Math.floor(i / COLS) + 0.5));
       if (first + i === s.level) fx.breathe(cell, 0.05, 1.2);
     }
     // 翻页：左右两个键，中间写这一页是第几关到第几关
-    const range = capsule(v, 240, 64, null, `${first} - ${first + PER_PAGE - 1}`, 32);
+    const range = capsule(v, 240, 64, null, `${first} - ${last}`, 32);
     at(range.node, 0, navY);
     const prev = keyButton(v, 'blue', 'kit/ic_back', 84, () => this.turn(-1));
     at(prev, -190, navY);

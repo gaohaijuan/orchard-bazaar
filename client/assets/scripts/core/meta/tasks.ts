@@ -50,7 +50,8 @@ export function sync(save: SaveData, eco: EconomyConfig, day: number): void {
   Daily.roll(save, day);
   const c = cfg(eco);
   if (c === null) return;
-  if (save.tasks.day !== day) {
+  // 只往前换（同 Daily.roll）：日期往回调不换表、不清进度
+  if (day > save.tasks.day) {
     save.tasks = { day, ids: pick(eco, day, save.level), prog: {}, claimed: [] };
     return;
   }
@@ -175,7 +176,7 @@ export function claim(
     const min = t.card.minRarity ? Cards.rank(eco, t.card.minRarity) : 0;
     const rarity = Cards.rollRarity(eco, t.card.rates ?? eco.chest.cardRates, rng, min);
     const open = Album.pool(eco, species, save.level);
-    const card = Cards.give(save, eco, Cards.pick(save, open, rarity, rng, t.card.preferUnowned === true));
+    const card = Cards.give(save, eco, Cards.pick(save, open, rarity, rng, t.card.preferUnowned === true, t.card.minRarity));
     out.push({ kind: 'card', card_id: card.id, rarity: card.rarity, is_new: card.is_new, dupe_coins: card.coins });
   }
   return out;

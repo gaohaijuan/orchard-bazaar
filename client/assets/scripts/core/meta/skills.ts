@@ -1,4 +1,4 @@
-// 技能（局内道具）：库存、价格、解锁、每天免费次、前几关免费、礼包。有哪几个在 economy.json 的 skills.order（示例：undo、hint、shuffle）；效果在 game/flow.ts 的 useSkill。
+// 技能（局内道具）：库存、价格、解锁、每天免费次、前几关免费、礼包。有哪几个在 economy.json 的 skills.order（花串串：undo、hint、rope、fill）；效果在 game/flow.ts 的 useSkill。
 // 存档：save.tools[id] 库存；save.skillsGranted[id] 是否已发过解锁礼；save.daily.toolFree[id] 今天是否已用过免费次。
 import type { EconomyConfig } from '../config';
 import type { Rng } from '../rng/rng';
@@ -29,6 +29,11 @@ export function count(save: SaveData, id: string): number {
 
 export function add(save: SaveData, id: string, n = 1): void {
   save.tools[id] = count(save, id) + n;
+}
+
+/** 没库存时看一次广告给几个（economy.json 的 toolAdGrant，不给 = 1） */
+export function adGrant(eco: EconomyConfig, id: string): number {
+  return Math.max(1, Math.trunc(eco.toolAdGrant?.[id] ?? 1));
 }
 
 export function price(eco: EconomyConfig, id: string): number {
@@ -145,7 +150,10 @@ export function buy(save: SaveData, eco: EconomyConfig, id: string): boolean {
 
 /** 随机发一个已解锁的技能（宝箱、抽奖、分享用）；一个都没解锁时返回空串，不发 */
 export function grantRandom(save: SaveData, eco: EconomyConfig, rng: Rng): string {
-  const pool = unlockedIds(eco, save.level);
+  // 还一个技能都没开放（前一两关就开宝箱、转盘）：发第一个技能（撤销），开放后就能用。
+  // 原来返回 ''，奖品弹窗拿空 id 去找名字，露出底座示例技能的文案键 H_SKILL_SHUFFLE
+  const unlocked = unlockedIds(eco, save.level);
+  const pool = unlocked.length > 0 ? unlocked : ids(eco).slice(0, 1);
   if (pool.length === 0) return '';
   const id = rng.pick(pool);
   add(save, id);

@@ -3,6 +3,7 @@ import type { EconomyConfig } from '../config';
 import { deepCopy, isObject } from '../util';
 import * as Daily from './daily';
 import * as DailyChallenge from './dailyChallenge';
+import * as Ladder from './ladder';
 import * as LevelChest from './levelChest';
 import * as Lives from './lives';
 import * as Tasks from './tasks';
@@ -36,8 +37,16 @@ export function create(eco: EconomyConfig): SaveData {
     ads: { interstitialAt: -100000.0, interstitialLevel: 0, rewardedAt: -100000.0 },
     seenTips: {},
     fails: { level: 0, count: 0 },
+    playing: 0,
+    tier: Ladder.fresh(),
+    installDay: -1,
+    bestIq: 0,
+    special: { done: 0 },
+    endlessBest: 0,
+    streak: { now: 0, best: 0 },
     settings: { sound: true, music: true, vibrate: true },
     stars: {},
+    savedAt: 0,
   };
 }
 

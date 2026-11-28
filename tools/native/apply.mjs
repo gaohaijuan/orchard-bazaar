@@ -56,7 +56,58 @@ const adsOn = game.ads.enabled === true;
  */
 const release = process.env.GAME_RELEASE === '1';
 const units = (platform) => (release || !game.ads.test?.[platform] ? game.ads[platform] : game.ads.test[platform]);
-if (adsOn) console.log(release ? '· 上架包：用 AdMob 的真实广告位' : '· 测试包：用 Google 的测试广告位（上架包才用真实的）');
+/**
+ * 云存档（docs/01 4.13）：iOS 用 iCloud 键值存储（ios.cloudSave，签 iCloud 权限）；Android 用 Play 游戏服务的存档
+ * （android.playGamesAppId 是 Play 管理中心里 Play 游戏服务的项目 ID，一串数字，空着 = 没有）；微信用云开发数据库（wechat.cloudEnv）
+ */
+const cloudIos = game.ios?.cloudSave === true;
+const playGamesAppId = String(game.android?.playGamesAppId ?? '').trim();
+const cloudAndroid = playGamesAppId !== '';
+
+/**
+ * 上架包的检查：game.json 里还是占位值就停下，列出要换的（测试反馈 2026-11-23：原来写着「真实广告位」，
+ * 实际 game.json 的 ads.ios / ads.android 本身就是 Google 测试 ID，打出来的上架包照样是测试广告）。
+ * GAME_PLATFORM（ios / android）只查这一端；确实要用占位值打包（比如先传内部测试轨道）：ALLOW_PLACEHOLDER=1
+ */
+const GOOGLE_TEST_PUB = 'ca-app-pub-3940256099942544';
+function releaseProblems(platform) {
+  const out = [];
+  const isTest = (v) => typeof v === 'string' && v.includes(GOOGLE_TEST_PUB);
+  if (!game.privacyPolicy) out.push('privacyPolicy（隐私政策网址）是空的');
+  const p = game[platform] ?? {};
+  const id = platform === 'ios' ? p.bundleId : p.packageName;
+  if (!id || /^com\.example\./.test(id)) out.push(`${platform}.${platform === 'ios' ? 'bundleId' : 'packageName'} 还是占位值（${id || '空'}）`);
+  if (platform === 'ios' && !p.team) out.push('ios.team（Apple Team ID）是空的');
+  if (platform === 'android' && cloudAndroid && !/^\d+$/.test(playGamesAppId)) out.push(`android.playGamesAppId 格式不对（应为 Play 游戏服务的项目 ID，一串数字）：${playGamesAppId}`);
+  if (adsOn) {
+    // 应用 ID 和三个广告位都要有、不是测试 ID、格式对（复查反馈：原来空的、缺键的都能过）
+    const appId = String(p.admobAppId ?? '').trim();
+    if (!appId) out.push(`${platform}.admobAppId 是空的`);
+    else if (isTest(appId)) out.push(`${platform}.admobAppId 还是 Google 的示例应用 ID`);
+    else if (!/^ca-app-pub-\d+~\d+$/.test(appId)) out.push(`${platform}.admobAppId 格式不对（应为 ca-app-pub-数字~数字）：${appId}`);
+    const units = game.ads[platform] ?? {};
+    for (const k of ['rewarded', 'interstitial', 'banner']) {
+      const v = String(units[k] ?? '').trim();
+      if (!v) out.push(`ads.${platform}.${k} 是空的`);
+      else if (isTest(v)) out.push(`ads.${platform}.${k} 还是 Google 的测试广告位`);
+      else if (!/^ca-app-pub-\d+\/\d+$/.test(v)) out.push(`ads.${platform}.${k} 格式不对（应为 ca-app-pub-数字/数字）：${v}`);
+    }
+  }
+  return out;
+}
+if (release) {
+  const platforms = process.env.GAME_PLATFORM ? [process.env.GAME_PLATFORM] : ['ios', 'android'];
+  const problems = platforms.flatMap(releaseProblems);
+  if (problems.length > 0) {
+    console.error(`✗ 上架包还不能打，game.json 里这些还是占位值：\n${problems.map((x) => `  - ${x}`).join('\n')}`);
+    if (process.env.ALLOW_PLACEHOLDER !== '1') {
+      console.error('  换成正式的再打；确实要先用占位值打（内部测试）：ALLOW_PLACEHOLDER=1 ./package.sh');
+      process.exit(1);
+    }
+    console.error('  ALLOW_PLACEHOLDER=1：照样打，这个包不能上架');
+  }
+}
+if (adsOn) console.log(release ? '· 上架包：用 game.json 的 ads.ios / ads.android（AdMob 后台建的广告位）' : '· 测试包：用 Google 的测试广告位（上架包才用 game.json 里的正式广告位）');
 
 // 1. 游戏运行时读的平台配置（platform/platformConfig.ts）
 write(
@@ -68,9 +119,18 @@ write(
     adsEnabled: adsOn,
     // 设置里「隐私政策」打开的网页
     privacyPolicy: game.privacyPolicy ?? '',
-    // 难度调试页（设置里的入口）开不开：测试包开着，上架前关掉
+    // 设置里「给个好评」打开的商店页：Android 按包名（还是 com.example 占位时不给）；iOS 要 game.json 的 ios.appStoreId（上架后 App Store Connect 里的数字 ID）
+    store: {
+      android: game.android?.packageName && !game.android.packageName.startsWith('com.example.') ? `https://play.google.com/store/apps/details?id=${game.android.packageName}` : '',
+      ios: game.ios?.appStoreId ? `https://apps.apple.com/app/id${game.ios.appStoreId}?action=write-review` : '',
+    },
+    // IPA、AAB 和正式网页版（package.sh 第 4 项，GAME_WEB_RELEASE=1）关闭测试模式，包括设置标题的连点入口。
+    // 网页版不是商店包，广告位照样用测试的（网页本来就没有广告）
+    storeRelease: release || process.env.GAME_WEB_RELEASE === '1',
     levelLab: game.levelLab !== false,
     ads: { ios: units('ios'), android: units('android'), wechat: game.ads.wechat },
+    // 云存档（docs/01 4.13）：脚本按这个决定有没有（hasCapability('cloud_save')）
+    cloud: { ios: cloudIos, android: cloudAndroid, wechat: game.wechat?.cloudEnv ?? '' },
   }),
 );
 
@@ -133,35 +193,59 @@ if (existsSync(ios)) {
     (adsOn ? `"NSUserTrackingUsageDescription" = "${game.ios.trackingText[lang]}";\n` : '');
   // 各语言的 InfoPlist.strings 由 CMakeLists 构建完拷进 .app（GAME_LPROJ 列目录；Cocos 的模板不带它们，不拷的话各语言的应用名进不了包）
   const lproj = ['Base', ...appLangs.map((l) => LOCALES[l].ios)].join(' ');
-  // 工程名：Cocos 构建时也会这样改写，先写好免得每次构建都有改动；GAME_ADS：链不链广告 SDK
+  // 工程名：Cocos 构建时也会这样改写，先写好免得每次构建都有改动；GAME_ADS：链不链广告 SDK；GAME_CLOUD：签不签 iCloud 权限（云存档）
   edit(join(ios, 'CMakeLists.txt'), (s) =>
     s
       .replace(/set\(APP_NAME "[^"]*"/, `set(APP_NAME "${projectName}"`)
       .replace(/set\(GAME_ADS (ON|OFF)\)/, `set(GAME_ADS ${adsOn ? 'ON' : 'OFF'})`)
+      .replace(/set\(GAME_CLOUD (ON|OFF)\)/, `set(GAME_CLOUD ${cloudIos ? 'ON' : 'OFF'})`)
       .replace(/set\(GAME_LPROJ [^)]*\)/, `set(GAME_LPROJ ${lproj})`),
   );
   write(join(ios, 'Base.lproj/InfoPlist.strings'), strings('en'));
   for (const l of appLangs) write(join(ios, `${LOCALES[l].ios}.lproj/InfoPlist.strings`), strings(l));
 }
 
-// 4. Android：版本号、AdMob 应用 ID、各语言的应用名；带不带广告 SDK（GAME_ADS）和广告 ID 权限
+// 4. Android：版本号、AdMob 应用 ID、各语言的应用名；带不带广告 SDK（GAME_ADS）和广告 ID 权限；带不带 Play 游戏服务（GAME_CLOUD，云存档）
 const android = join(CLIENT, 'native/engine/android');
 if (existsSync(android)) {
   edit(join(android, 'app/build.gradle'), (s) =>
     s
       .replace(/versionCode \d+/, `versionCode ${game.build}`)
       .replace(/versionName "[^"]*"/, `versionName "${game.version}"`)
-      .replace(/def GAME_ADS = (true|false)/, `def GAME_ADS = ${adsOn}`),
+      .replace(/def GAME_ADS = (true|false)/, `def GAME_ADS = ${adsOn}`)
+      .replace(/def GAME_CLOUD = (true|false)/, `def GAME_CLOUD = ${cloudAndroid}`),
   );
-  // 广告 ID 权限：关掉广告时显式去掉（tools:node="remove"），Play 后台的「广告 ID」声明就能选不用
-  const AD_ID = /<uses-permission android:name="com\.google\.android\.gms\.permission\.AD_ID"[^>]*\/>/;
-  edit(join(android, 'app/AndroidManifest.xml'), (s) =>
-    s
-      .replace(/(android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"\s*android:value=")[^"]*(")/, `$1${game.android.admobAppId}$2`)
-      .replace(AD_ID, `<uses-permission android:name="com.google.android.gms.permission.AD_ID"${adsOn ? '' : ' tools:node="remove"'}/>`),
-  );
+  // 广告 ID 权限（连同 Privacy Sandbox 的两个）：关掉广告时显式去掉（tools:node="remove"），Play 后台的「广告 ID」声明就能选不用。
+  // AdMob 和 Firebase Analytics 的库都会把它们合并进来，所以开着 Analytics 也要去
+  const AD_PERMS = ['com.google.android.gms.permission.AD_ID', 'android.permission.ACCESS_ADSERVICES_AD_ID', 'android.permission.ACCESS_ADSERVICES_ATTRIBUTION'];
+  edit(join(android, 'app/AndroidManifest.xml'), (s) => {
+    s = s.replace(/(android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"\s*android:value=")[^"]*(")/, `$1${game.android.admobAppId}$2`);
+    for (const p of AD_PERMS) {
+      const re = new RegExp(`<uses-permission android:name="${p.replace(/\./g, '\\.')}"[^>]*/>`);
+      s = s.replace(re, `<uses-permission android:name="${p}"${adsOn ? '' : ' tools:node="remove"'}/>`);
+    }
+    // AdMob 的全屏广告页换了铺进刘海的主题；关掉广告时没有广告 SDK、也就没有这个类，整个声明去掉
+    s = s.replace(
+      /<activity\s+android:name="com\.google\.android\.gms\.ads\.AdActivity"[^>]*\/>/,
+      adsOn
+        ? '<activity\n            android:name="com.google.android.gms.ads.AdActivity"\n            android:theme="@style/GameAdTheme"\n            tools:replace="android:theme"/>'
+        : '<activity\n            android:name="com.google.android.gms.ads.AdActivity"\n            tools:node="remove"/>',
+    );
+    // Play 游戏服务的项目 ID：配了才写（没有 Play 游戏 SDK 时写了也没用）；值是字符串资源，直接写数字会被当成整数读
+    s = s.replace(
+      /<!-- GAME_PGS_APP_ID -->|<meta-data\s+android:name="com\.google\.android\.gms\.games\.APP_ID"[^>]*\/>/,
+      cloudAndroid
+        ? '<meta-data android:name="com.google.android.gms.games.APP_ID"\n            android:value="@string/game_services_project_id" />'
+        : '<!-- GAME_PGS_APP_ID -->',
+    );
+    return s;
+  });
   const label = (s, name) => s.replace(/(<string name="game_app_name">)[^<]*(<\/string>)/, `$1${xml(name)}$2`);
   edit(join(android, 'res/values/strings.xml'), (s) => label(s, game.name.en));
+  write(
+    join(android, 'res/values/games.xml'),
+    `<resources>\n    <!-- Play 游戏服务的项目 ID（云存档，tools/native/apply.mjs 按 game.json 的 android.playGamesAppId 生成） -->\n    <string name="game_services_project_id" translatable="false">${xml(playGamesAppId)}</string>\n</resources>\n`,
+  );
   const localeXml = (name) =>
     `<resources>\n    <!-- 这种系统语言下的应用名（tools/native/apply.mjs 按 game.json 生成） -->\n    <string name="game_app_name">${xml(name).replace(/'/g, "\\'")}</string>\n</resources>\n`;
   for (const l of appLangs) for (const q of LOCALES[l].android) write(join(android, `res/values-${q}/strings.xml`), localeXml(game.name[l]));

@@ -1,17 +1,17 @@
 {
   "name": {
-    "en": "Star Ring Charge Station",
-    "zh_CN": "星环充能站",
-    "zh_TW": "星環充能站",
-    "ja": "スターリング充電所",
-    "ko": "스타 링 충전소",
-    "de": "Star Ring Charge Station",
-    "fr": "Star Ring Charge Station",
-    "es": "Star Ring Charge Station",
-    "pt": "Star Ring Charge Station",
-    "it": "Star Ring Charge Station",
-    "ru": "Star Ring Charge Station",
-    "tr": "Star Ring Charge Station"
+    "en": "Orchard Market",
+    "zh_CN": "果园集市",
+    "zh_TW": "果園集市",
+    "ja": "Orchard Market",
+    "ko": "Orchard Market",
+    "de": "Orchard Market",
+    "fr": "Orchard Market",
+    "es": "Orchard Market",
+    "pt": "Orchard Market",
+    "it": "Orchard Market",
+    "ru": "Orchard Market",
+    "tr": "Orchard Market"
   },
   "version": "1.0.0",
   "languages": {
@@ -36,6 +36,11 @@
   },
   "adsEnabled": true,
   "privacyPolicy": "",
+  "store": {
+    "android": "",
+    "ios": ""
+  },
+  "storeRelease": false,
   "levelLab": true,
   "ads": {
     "ios": {
@@ -53,5 +58,10 @@
       "interstitial": "",
       "banner": ""
     }
+  },
+  "cloud": {
+    "ios": false,
+    "android": false,
+    "wechat": ""
   }
 }

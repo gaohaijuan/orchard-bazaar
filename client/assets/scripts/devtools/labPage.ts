@@ -4,8 +4,9 @@
 // - 单关：每关按「正常打法能过几成」存了好几档，挑一档顶替包里那一关，马上试玩
 // - 演示：电脑按关卡里存的路线打一遍（打得完 = 这一档一定过得去）、按正常打法现场打一局
 // 和具体游戏有关的（怎么开局、怎么演示、加金币之类的作弊按钮）都由 LabHooks 传进来
-import { EditBox, Label, Node } from 'cc';
-import { COLOR, at, box, button, lazyImg, slice, text } from '../ui/kit';
+import { Node } from 'cc';
+import { COLOR, at, box, button, lazyImg, onTap, slice, text } from '../ui/kit';
+import { openPopup } from '../ui/popup';
 import { Scroller } from '../ui/scroll';
 import { Screen } from '../ui/screen';
 import { Page, pageHead, ui } from '../ui/shell';
@@ -16,14 +17,20 @@ export interface LabHooks {
   progress(): number;
   /** 一共几关（输入关卡号时的上限） */
   levelCount(): number;
-  /** 试玩这一关 */
-  play(id: number): void;
-  /** 演示：route 按关卡里存的路线打、casual 按正常打法打一局；不给就不出这两个按钮 */
-  demo?(id: number, kind: 'route' | 'casual'): void;
-  /** 整体档的说明（切换后显示在下面），如「暂存槽少 1 格，连击窗口 1.5 秒」 */
+  /** 试玩这一关（variant：挑的那一档题，不给按玩家档位） */
+  play(id: number, variant?: number): void;
+  /** 演示：route 按关卡里存的路线打（bot 机器人按提示打一局，调试页不再出按钮，由代打代替）；不给就不出「看路线」 */
+  demo?(id: number, kind: 'route' | 'bot', variant?: number): void;
+  /** 这一关有哪几档题可挑（游戏自己的分档题）；不给就不出这一排 */
+  variants?(id: number): { label: string; variant: number }[];
+  /** 机器人从这一关起一关接一关连打；不给就不出这个按钮 */
+  auto?(id: number): void;
+  /** 整体三档（所有关立刻生效）的说明，如「暂存槽少 1 格，连击窗口 1.5 秒」；不给就不出整体那一排 */
   tierNote?(tier: number): string;
   /** 作弊按钮（金币、生命、进度……），三个一排；id 是页面上正在看的关 */
-  extras?: { label: string; run: (id: number) => void }[];
+  extras?: { label: string; run: (id: number) => void; devOnly?: boolean }[];
+  /** 是不是开发版：devOnly 的作弊按钮（金币、生命、进度）只在开发版出，上架包的测试模式里没有 */
+  devBuild?(): boolean;
 }
 
 const ROW_H = 84;
@@ -35,6 +42,8 @@ export class LabPage extends Page {
   private scroller: Scroller | null = null;
   private level = 0;
   private note = '';
+  /** 挑的那一档题（hooks.variants 的 variant）；undefined = 按玩家档位 */
+  private variant: number | undefined = undefined;
 
   constructor(private readonly hooks: LabHooks) {
     super();
@@ -59,45 +68,50 @@ export class LabPage extends Page {
     this.render(true);
   }
 
-  /** 关卡号输入框：白底、只能输数字，输完（回车、点别处）跳到那一关；超出范围的夹到 1–总关数 */
+  /**
+   * 关卡号：白底框里是现在这一关，点一下弹一个数字键盘（自己画的，不用系统输入框——Cocos 的 EditBox 在网页上把数字摆到框外），
+   * 输完点「去」跳到那一关；超出范围的夹到 1–总关数
+   */
   private levelInput(parent: Node, x: number, y: number): Node {
-    const w = 130;
-    const h = 64;
-    const n = slice(parent, 'kit/capsule', w, h, 'levelInput');
+    const n = slice(parent, 'kit/capsule', 120, 64, 'levelInput');
     at(n, x, y);
-    // 输入框的两个文字节点要在加 EditBox 之前建好、按它认的名字命名，它会直接拿来用（不然它自己建一套系统字体的）
-    const shown = text(n, String(this.level), 36, { color: COLOR.navy });
-    shown.node.name = 'TEXT_LABEL';
-    const hint = text(n, '关卡号', 24, { color: COLOR.navy });
-    hint.node.name = 'PLACEHOLDER_LABEL';
-    const eb = n.addComponent(EditBox);
-    eb.textLabel = shown;
-    eb.placeholderLabel = hint as Label;
-    eb.inputMode = EditBox.InputMode.NUMERIC;
-    eb.maxLength = 3;
-    eb.string = String(this.level);
-    eb.placeholder = '关卡号';
-    // EditBox 会把文字铺满整个框、默认顶在上面（没居中），两行文字都改成上下左右居中
-    for (const l of [shown, hint as Label]) {
-      l.horizontalAlign = Label.HorizontalAlign.CENTER;
-      l.verticalAlign = Label.VerticalAlign.CENTER;
-    }
-    n.on(EditBox.EventType.EDITING_DID_ENDED, () => {
-      const v = parseInt(eb.string, 10);
-      if (!Number.isFinite(v)) {
-        eb.string = String(this.level);
-        return;
-      }
-      const id = Math.max(1, Math.min(this.hooks.levelCount(), v));
-      if (id === this.level) {
-        eb.string = String(id);
-        return;
-      }
-      this.level = id;
-      this.note = '';
-      this.render();
-    });
+    text(n, String(this.level), 36, { color: COLOR.navy });
+    onTap(n, () => this.keypad());
     return n;
+  }
+
+  private keypad(): void {
+    let typed = '';
+    const p = openPopup({ w: 560, h: 640, title: '第几关' });
+    const shown = text(p.body, '', 52, { color: COLOR.navy });
+    at(shown.node, 0, 230);
+    const show = () => (shown.string = typed || `（1–${this.hooks.levelCount()}）`);
+    show();
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '删', '0', '去'];
+    keys.forEach((k, i) => {
+      const b = button(p.body, {
+        color: k === '去' ? 'green' : 'blue',
+        w: 150,
+        h: 96,
+        label: k,
+        fontSize: 40,
+        onTap: () => {
+          if (k === '删') typed = typed.slice(0, -1);
+          else if (k === '去') {
+            const v = parseInt(typed, 10);
+            p.close();
+            if (!Number.isFinite(v)) return;
+            this.level = Math.max(1, Math.min(this.hooks.levelCount(), v));
+            this.note = '';
+            this.variant = undefined;
+            this.render();
+            return;
+          } else if (typed.length < 3) typed = (typed + k).replace(/^0+/, '');
+          show();
+        },
+      });
+      at(b.node, ((i % 3) - 1) * 165, 110 - Math.floor(i / 3) * 110);
+    });
   }
 
   /** keep：重画时保留滚动位置（点了「用这档」之类的不要跳回顶上） */
@@ -116,11 +130,11 @@ export class LabPage extends Page {
     const c = sc.content;
     let y = -60;
 
-    // 整体难度：所有关立刻生效
-    const tierRow = slice(c, 'kit/row_blue', 690, 96, 'tier');
-    at(tierRow, 0, y);
-    at(text(tierRow, '整体', 30, { align: 'left' }).node, -320, 0);
-    ([[1, '简单'], [0, '标准'], [-1, '困难']] as const).forEach(([t, name], i) => {
+    // 整体难度：所有关立刻生效（游戏给了 tierNote 才有）
+    const tierRow = this.hooks.tierNote ? slice(c, 'kit/row_blue', 690, 96, 'tier') : null;
+    if (tierRow) at(tierRow, 0, y);
+    if (tierRow) at(text(tierRow, '整体', 30, { align: 'left' }).node, -320, 0);
+    if (tierRow) ([[1, '简单'], [0, '标准'], [-1, '困难']] as const).forEach(([t, name], i) => {
       const on = lab.tier === t;
       const b = button(tierRow, {
         color: on ? 'green' : 'blue',
@@ -137,7 +151,7 @@ export class LabPage extends Page {
       });
       at(b.node, -60 + i * 160, 0);
     });
-    y -= 112;
+    if (tierRow) y -= 112;
 
     // 第几关：有各档版本的关之间跳
     const ids = lab.ids();
@@ -146,24 +160,42 @@ export class LabPage extends Page {
     const custom = lab.picks.get(this.level);
     // 关卡号是一个输入框：点一下直接输入第几关，回车或点别处就跳过去（想直接测第 60 关）。
     // 没有各档版本的关也能跳，照样能看路线、试玩
-    at(text(row0, '第', 34).node, -305, 0);
-    at(this.levelInput(row0, -215, 0), -215, 0);
-    at(text(row0, '关', 34).node, -125, 0);
+    at(text(row0, '第', 34).node, -310, 0);
+    at(this.levelInput(row0, -225, 0), -225, 0);
+    at(text(row0, '关', 34).node, -140, 0);
+    // 有各档版本（levels_lab）时在那几关之间跳；没有就一关一关跳
     const step = (d: number) => {
       const i = ids.indexOf(this.level);
       if (ids.length > 0) this.level = ids[Math.max(0, Math.min(ids.length - 1, (i < 0 ? 0 : i) + d))];
+      else this.level = Math.max(1, Math.min(this.hooks.levelCount(), this.level + d));
       this.note = '';
+      this.variant = undefined;
       this.render();
     };
     at(button(row0, { color: 'blue', w: 130, h: 68, label: '上一关', fontSize: 28, onTap: () => step(-1) }).node, 120, 0);
     at(button(row0, { color: 'blue', w: 130, h: 68, label: '下一关', fontSize: 28, onTap: () => step(1) }).node, 270, 0);
     y -= 112;
 
+    // 游戏自己的分档题：一排按钮挑一档，试玩、看路线、机器人都打这一档
+    const vs = this.hooks.variants?.(this.level) ?? [];
+    if (vs.length > 0) {
+      const row = slice(c, 'kit/row_blue', 690, 96, 'variants');
+      at(row, 0, y);
+      at(text(row, '题', 30, { align: 'left' }).node, -320, 0);
+      const bw = Math.min(140, (600 - 8 * (vs.length - 1)) / vs.length);
+      vs.forEach((v, i) => {
+        const on = (this.variant ?? vs[0].variant) === v.variant;
+        const b = button(row, { color: on ? 'green' : 'blue', w: bw, h: 68, label: v.label, fontSize: 24, onTap: () => {
+          this.variant = v.variant;
+          this.render();
+        } });
+        at(b.node, -260 + bw / 2 + i * (bw + 8), 0);
+      });
+      y -= 112;
+    }
+
     const info = lab.index[String(this.level)];
-    if (!info) {
-      at(text(c, '这一关没有各档版本（只给样品关生成了）', 28, { width: 680 }).node, 0, y);
-      y -= 90;
-    } else {
+    if (info) {
       // 每档一行（从容易到难）：正常打法能过几成、想清楚能过几成、路线最长连击；点「用这档」
       const vers = Object.keys(info.versions)
         .map(Number)
@@ -187,34 +219,41 @@ export class LabPage extends Page {
 
     const note = text(c, this.note || (info ? `这关目标：认真玩 ${info.target}% 能过。挑一档马上试，或先看电脑打一遍` : ''), 26, { width: 680 });
     at(note.node, 0, y - 6);
-    y -= 84;
+    y -= this.note || info ? 84 : 30;
 
-    // 演示：电脑打在用的这一档（换了档就打换的，没换就打包里的）
+    // 第一排：看路线（电脑按参考解打这一档，一定能过）、试玩这一关（打挑的这一档）
     const demo = this.hooks.demo;
-    if (demo) {
-      at(button(c, { color: 'yellow', w: 330, h: 84, label: '看路线（一定能过）', fontSize: 28, onTap: () => demo(this.level, 'route') }).node, -175, y);
-      at(button(c, { color: 'yellow', w: 330, h: 84, label: '看正常打法打一局', fontSize: 28, onTap: () => demo(this.level, 'casual') }).node, 175, y);
-      y -= 104;
+    if (demo) at(button(c, { color: 'yellow', w: 330, h: 88, label: '看路线（一定能过）', fontSize: 28, onTap: () => demo(this.level, 'route', this.variant) }).node, -175, y);
+    at(button(c, { color: 'green', w: 330, h: 88, label: '试玩这一关', fontSize: 34, onTap: () => this.hooks.play(this.level, this.variant) }).node, demo ? 175 : 0, y);
+    y -= 108;
+    // 第二排：有各档版本（levels_lab）时是「恢复包里的」
+    if (info) {
+      const back = button(c, {
+        color: 'blue',
+        w: 690,
+        h: 88,
+        label: '恢复包里的',
+        fontSize: 30,
+        onTap: () => {
+          lab.unpick(this.level);
+          this.note = `第 ${this.level} 关换回包里的版本`;
+          this.render();
+        },
+      });
+      at(back.node, 0, y);
+      back.setEnabled(!!custom);
+      y -= 108;
+    }
+    // 机器人代打：从这关起一关接一关打（过关自动下一关、输了重打），画面上不出字，录屏用
+    const auto = this.hooks.auto;
+    if (auto) {
+      at(button(c, { color: 'yellow', w: 690, h: 88, label: '机器人代打（从这关起）', fontSize: 32, onTap: () => auto(this.level) }).node, 0, y);
+      y -= 70;
+      at(text(c, '过关自动进下一关、输了重打；暂停后回主页就停', 24, { width: 680 }).node, 0, y);
+      y -= 60;
     }
 
-    at(button(c, { color: 'green', w: 330, h: 88, label: '试玩这一关', fontSize: 34, onTap: () => this.hooks.play(this.level) }).node, -175, y);
-    const back = button(c, {
-      color: 'blue',
-      w: 330,
-      h: 88,
-      label: '恢复包里的',
-      fontSize: 30,
-      onTap: () => {
-        lab.unpick(this.level);
-        this.note = `第 ${this.level} 关换回包里的版本`;
-        this.render();
-      },
-    });
-    at(back.node, 175, y);
-    back.setEnabled(!!custom);
-    y -= 108;
-
-    const extras = this.hooks.extras ?? [];
+    const extras = (this.hooks.extras ?? []).filter((e) => !e.devOnly || !!this.hooks.devBuild?.());
     extras.forEach((e, i) => {
       const b = button(c, { color: 'yellow', w: 220, h: 80, label: e.label, fontSize: 28, onTap: () => e.run(this.level) });
       at(b.node, -235 + (i % 3) * 235, y - Math.floor(i / 3) * 96);

@@ -42,24 +42,44 @@ function keyOf(path: string): string {
   return path.replace(/^ui\//, '').replace(/\/spriteFrame$/, '');
 }
 
-/** 一次读一批图（读过的跳过），按文件数报进度 */
+/** 正在读的批次：键 → 那一批的 Promise。同一张图别的批次已经在读，就等那一批，不再发一次请求 */
+const inflight = new Map<string, Promise<void>>();
+
+/** 一次读一批图（读过的跳过、正在读的等着），按文件数报进度 */
 export function loadFrames(keys: string[], onProgress?: Progress): Promise<void> {
-  const todo = Array.from(new Set(keys)).filter((k) => !frames.has(k));
-  if (todo.length === 0) {
+  const want = Array.from(new Set(keys)).filter((k) => !frames.has(k));
+  const waits = new Set<Promise<void>>();
+  const todo: string[] = [];
+  for (const k of want) {
+    const p = inflight.get(k);
+    if (p) waits.add(p);
+    else todo.push(k);
+  }
+  if (todo.length === 0 && waits.size === 0) {
     onProgress?.(1, 1);
     return Promise.resolve();
   }
-  return new Promise((resolve, reject) => {
-    resources.load(
-      todo.map(assetPath),
-      SpriteFrame,
-      (done: number, total: number) => onProgress?.(done, total),
-      (err: Error | null, list: SpriteFrame[]) => {
-        if (err) return reject(err);
-        todo.forEach((k, i) => list[i] && frames.set(k, list[i]));
-        resolve();
-      },
-    );
+  const mine =
+    todo.length === 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve, reject) => {
+          resources.load(
+            todo.map(assetPath),
+            SpriteFrame,
+            (done: number, total: number) => onProgress?.(done, total),
+            (err: Error | null, list: SpriteFrame[]) => {
+              for (const k of todo) inflight.delete(k);
+              if (err) return reject(err);
+              todo.forEach((k, i) => list[i] && frames.set(k, list[i]));
+              resolve();
+            },
+          );
+        });
+  for (const k of todo) inflight.set(k, mine);
+  // 别的批次读失败不算这一批失败：漏下的图 img() 用到时再读
+  // 不展开 waits（Set）：Cocos 构建用的 Babel 是宽松模式，展开 Set 会变成 [].concat(set)，拿到的是 Set 本身（p.catch is not a function）
+  return Promise.all([mine, ...Array.from(waits).map((p) => p.catch(() => undefined))]).then(() => {
+    if (todo.length === 0) onProgress?.(1, 1);
   });
 }
 
@@ -72,17 +92,26 @@ export function keysIn(dir: string): string[] {
  * 首页用不到的大图：局内特效和夸奖字、美术数字、卡面、奖牌、宝箱（约 5 MB）。
  * 不挡首页：首页出来以后在后台读（Boot），进关前等它们读好（gameView.start）。按钮（j_btn_*）和首页装饰用的 j_orb 留在启动里
  */
-const LATER = /^(skin\/j_(?!btn_|orb$)|icon\/(chest|card_back))/;
+const LATER = /^(skin\/j_(?!btn_|orb$)|skin\/f_card_(common|uncommon|rare|epic|legend)$|icon\/(chest|card_back)|result\/|theme\/|board\/(?!logo$)|pot\/)/;
+
+/** 包里有、代码里没用到的图：哪批都不读（只占内存） */
+const UNUSED = /^kit\/(hint_ring|bowl_glow)$/;
+/** 只有简体中文才显示的艺术字（夸奖、「连击」）：别的语言不读 */
+const ZH_ONLY = /^skin\/j_(praise_\d|combo_word)$/;
 
 function uiFrames(): string[] {
-  return [...keysIn('ui/kit'), ...keysIn('ui/skin'), ...keysIn('ui/icon')];
+  return allFrames().filter((k) => !UNUSED.test(k));
+}
+
+function allFrames(): string[] {
+  return [...keysIn('ui/kit'), ...keysIn('ui/skin'), ...keysIn('ui/icon'), ...keysIn('ui/flower'), ...keysIn('ui/pot'), ...keysIn('ui/board'), ...keysIn('ui/result'), ...keysIn('ui/theme')];
 }
 
 /**
  * LATER 里结算、开箱、收藏才用的：卡面、奖牌、宝箱（约 1.7 MB）。进关不等它们，一局打完早就在后台读好了。
  * 卡背（icon/card_back）局内的连击目标卡、幸运泡也用，归局内
  */
-const REWARD = /^(skin\/j_(card_|medal_)|icon\/chest)/;
+const REWARD = /^(skin\/j_(card_|medal_)|skin\/f_card_(common|uncommon|rare|epic|legend)$|icon\/chest|result\/)/;
 
 /**
  * 首页出来之前要读好的界面图：部件、按钮、图标和首页背景（约 1.5 MB）。原来界面图全部读完才进首页（约 6.5 MB），
@@ -90,14 +119,33 @@ const REWARD = /^(skin\/j_(card_|medal_)|icon\/chest)/;
  * 首页背景原来是用到时才读，现在要和后台那几 MB 抢网速，网慢时会空好几秒，所以放进来
  */
 export function startupFrames(): string[] {
-  return [...uiFrames().filter((k) => !LATER.test(k)), 'bg/home'];
+  // 吉祥物（结算页）也在启动时读
+  return [...uiFrames().filter((k) => !LATER.test(k)), 'bg/home', 'card/m_cheer'];
 }
 
-/** 首页出来以后在后台读、进关前要读好的局内图（LATER 里除了 REWARD） */
-export function gameFrames(): string[] {
-  return uiFrames().filter((k) => LATER.test(k) && !REWARD.test(k));
+/**
+ * 进关前要读好的局内图（LATER 里除了 REWARD）。lang：简中才带夸奖艺术字；theme：这一关换成猫、小鸟时只带那一套
+ * （不给 = 不带主题图；首页出来以后后台预读就不带，进主题关时再读）
+ */
+export function gameFrames(lang: string, theme = ''): string[] {
+  return uiFrames().filter(
+    (k) => LATER.test(k) && !REWARD.test(k) && (lang === 'zh_CN' || !ZH_ONLY.test(k)) && (!k.startsWith('theme/') || (theme !== '' && k.startsWith(`theme/${theme}_`))),
+  );
 }
 
+
+/**
+ * 进关前这批图里「没有它棋盘就是坏的」的：横梁、绳（board/）、盆（pot/）、主题关的猫和小鸟（theme/）。
+ * 夸奖字、特效这类缺了不影响玩的不算（用到时再读）
+ */
+export function boardFrames(keys: string[]): string[] {
+  return keys.filter((k) => k.startsWith('board/') || k.startsWith('pot/') || k.startsWith('theme/'));
+}
+
+/** keys 里还没读好的（后台那一批读失败时，进关等它也不报错，要自己查漏） */
+export function missingFrames(keys: string[]): string[] {
+  return keys.filter((k) => !frames.has(k));
+}
 
 /** 首页出来以后在后台读的结算、开箱、收藏用图（REWARD），排在局内图后面 */
 export function rewardFrames(): string[] {
@@ -150,9 +198,13 @@ export async function langFont(lang: string): Promise<Font | null> {
 
 /** 读这种语言要用的字体，并把它设成界面字体（换语言前先调它，读好了再换，免得新界面闪一下系统字） */
 export async function loadFont(lang = ''): Promise<Font> {
-  const base = await loadBaseFont();
-  font = (await langFont(lang)) ?? base;
+  font = await fontFor(lang);
   return font;
+}
+
+/** 把界面字体设成已经读好的 f（换语言时先用 fontFor 读，确认这次选择还是最新的，再调它） */
+export function useFont(f: Font): void {
+  font = f;
 }
 
 export function uiFont(): Font | null {

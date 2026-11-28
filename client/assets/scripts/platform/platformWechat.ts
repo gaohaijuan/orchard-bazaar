@@ -24,6 +24,14 @@ const INTERSTITIAL_CLOSE_TIMEOUT = 30;
 /** 激励视频播出来以后最多等多久收到关闭（视频本身十几到三十秒，和原生的 120 秒一样） */
 const REWARDED_CLOSE_TIMEOUT = 120;
 
+/**
+ * 云存档（docs/01 4.13、docs/06 第 2 节）：云开发数据库的这个集合，每个玩家一条（_openid 由云开发自动填，权限设「仅创建者可读写」）。
+ * 字段：text（整份存档的文本）、level、at（和文本里的一样，控制台里好看）
+ */
+const SAVE_COLLECTION = 'saves';
+/** 读写云开发数据库最多等几秒，超时按读不到 / 没写成算 */
+const CLOUD_TIMEOUT = 15;
+
 export class PlatformWechat extends PlatformBase {
   readonly id = 'wechat';
   private units: AdUnits = { rewarded: '', interstitial: '', banner: '' };
@@ -33,6 +41,10 @@ export class PlatformWechat extends PlatformBase {
   private interstitial: any = null;
   private banner: any = null;
   private title = '';
+  /** 云开发的数据库；没配环境 ID、基础库没有 wx.cloud 时是 null（没有云存档） */
+  private db: any = null;
+  /** 这个玩家在集合里的那条记录的 _id（读到过或者新建过以后才有） */
+  private saveDoc = '';
 
   private setReady(on: boolean): void {
     const was = this.rewardedReady;
@@ -53,6 +65,57 @@ export class PlatformWechat extends PlatformBase {
       /* 老版本基础库没有 */
     }
     this.createAds();
+    if (cfg.cloud?.wechat && wx.cloud && typeof wx.cloud.init === 'function') {
+      try {
+        wx.cloud.init({ env: cfg.cloud.wechat, traceUser: false });
+        this.db = wx.cloud.database();
+      } catch (e) {
+        console.warn('云开发初始化失败，这次没有云存档', e);
+      }
+    }
+  }
+
+  override async cloudLoad(): Promise<string | null> {
+    if (!this.db) return null;
+    try {
+      // '{openid}' 是云开发的占位，换成当前玩家；按 at 取最新一条（两台设备同时新建过会有两条）
+      const res = await withTimeout<any>(
+        this.db.collection(SAVE_COLLECTION).where({ _openid: '{openid}' }).orderBy('at', 'desc').limit(1).get(),
+        CLOUD_TIMEOUT,
+      );
+      const doc = res?.data?.[0];
+      if (!doc) return '';
+      this.saveDoc = String(doc._id ?? '');
+      return typeof doc.text === 'string' ? doc.text : '';
+    } catch (e) {
+      console.warn('读云存档失败', e);
+      return null;
+    }
+  }
+
+  override async cloudSave(text: string): Promise<boolean> {
+    if (!this.db) return false;
+    let head: { level?: unknown; at?: unknown } = {};
+    try {
+      head = JSON.parse(text) as { level?: unknown; at?: unknown };
+    } catch {
+      /* 只是控制台里好看的两个字段，解不开就不写 */
+    }
+    const data = { text, level: Number(head.level) || 0, at: Number(head.at) || 0 };
+    const col = this.db.collection(SAVE_COLLECTION);
+    try {
+      if (this.saveDoc) {
+        const res = await withTimeout<any>(col.doc(this.saveDoc).update({ data }), CLOUD_TIMEOUT);
+        if (res?.stats?.updated === 1) return true;
+        // 那条被删了（控制台里清过）：下面新建一条
+      }
+      const res = await withTimeout<any>(col.add({ data }), CLOUD_TIMEOUT);
+      this.saveDoc = String(res?._id ?? '');
+      return this.saveDoc !== '';
+    } catch (e) {
+      console.warn('写云存档失败', e);
+      return false;
+    }
   }
 
   private createAds(): void {
@@ -221,6 +284,8 @@ export class PlatformWechat extends PlatformBase {
 
   override hasCapability(cap: Capability): boolean {
     if (cap === 'ads') return this.rewarded !== null;
+    if (cap === 'banner') return this.units.banner !== '' && typeof wx.createBannerAd === 'function';
+    if (cap === 'cloud_save') return this.db !== null;
     // 没有 privacy_policy：小游戏里打不开网页，设置里不放「隐私政策」；隐私保护指引在小游戏后台填，微信自己弹
     return cap === 'share' || cap === 'vibrate' || cap === 'health_notice';
   }
@@ -241,6 +306,23 @@ interface WindowInfo {
   windowWidth: number;
   windowHeight: number;
   safeArea?: { top: number; bottom: number; left: number; right: number };
+}
+
+/** 微信的接口偶尔既不成功也不失败：最多等 sec 秒，到了按失败算 */
+function withTimeout<T>(p: Promise<T>, sec: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('超时')), sec * 1000);
+    p.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e: unknown) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    );
+  });
 }
 
 /** 新基础库用 getWindowInfo，老的用 getSystemInfoSync */

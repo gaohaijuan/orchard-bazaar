@@ -1,16 +1,13 @@
-# 星环充能站（Star Ring Charge Station）
+# Flower Sort（原名花串串 / Garland Sort）
 
-竖屏休闲手游：把能量核心沿导轨排序，用同色核心填满充能舱，达到本关充能目标即可过关。代号 `starringcharge`。
+竖屏休闲手游：把挂在绳上的花按颜色挪到对应的盆下面，一根绳挂满自己颜色的花就收成一盆，收够目标盆数过关。代号 `flowersort`。
 
 Cocos Creator 3.8.8 + TypeScript，一个仓库出微信小游戏、iOS、Android、网页版。基于开发底座 [game-scaffold](https://github.com/crazyniu/game-scaffold)：界面、外围系统、平台层、打包照底座用，只换玩法、美术、数值和文案。
 
 ## 现在到哪一步
 
-- 底座已并入，游戏身份（名字、代号、包名占位）已改，`./run.sh check` 全绿。
-- 玩法规则、前 50 关排布、局内表现已写进 [`docs/01`](docs/01-玩法与外围系统.md) 第 1–3 节。
-- 排序玩法在 `client/assets/scripts/core/flower/`，充能主题的棋盘在 `game/board.ts`。首批 50 关及降档参考解可用 `./run.sh level-verify` 校验。
-
-美术方向见 [风格锚定任务单](art/briefs/star-ring-anchor.md)。
+- 第一版的玩法都做完了：160 关、8 个世界（含玩家分档的各档题；第 7、8 个世界带进冰冻与阳光盆、长短绳、双排大棋盘）、特殊挑战、计时无尽、主题轮换，外围系统照底座。规则和数值见 [`docs/01`](docs/01-玩法与外围系统.md)。
+- 网页版在 Mac 上跑通，正在试玩；三端还没打包到真机。商店文案和上架图做好了。进度见 [`docs/07`](docs/07-里程碑.md)。
 
 ## 文档
 
@@ -21,18 +18,12 @@ Cocos Creator 3.8.8 + TypeScript，一个仓库出微信小游戏、iOS、Androi
 | [`docs/02-玩法接入与关卡.md`](docs/02-玩法接入与关卡.md) | 玩法怎么接进底座、关卡节奏的原则 |
 | [`docs/00`](docs/00-新游戏开工清单.md)、[`03`–`10`](docs/) | 开工清单、美术、架构、开发规范、发布、里程碑、界面 |
 
-### 参考资料（只用来弄清规则和难度量级，不照搬）
+### 玩法资料
 
-- [同品类游戏的截图、录像与玩法整理](docs/reference/sort-streak.md)
-- [原版金币、道具价格与广告奖励](docs/sort-streak-coins.md)
-- [原版主页、升级解锁与奖励](docs/sort-streak-progression.md)
-- [原版求解器与逐局搜索结果](docs/sort-streak-solver.md)
-- [玩法与代码模块研究](docs/sort-streak-code-study.md)
-- [关卡加载与难度](docs/sort-streak-level-analysis.md)
-- [主线 125 关难度速查](docs/reference-mainline-profiles.md)、[主线逐关指标](docs/reference-level-catalog.csv)、[其他题库指标](docs/reference-side-catalog.csv)
-- [`reference/godot/`](reference/godot/)：规则的 Godot 原型（`core/flower_board.gd`）和 8 道原创题（`levels/campaign.json`）。Cocos 版的规则按 `docs/01` 写，和原型不一样的地方以 `docs/01` 为准
-
-名称、画面、关卡题面全部原创；参考游戏的截图和录像不得当出图参考、不得放进游戏。
+- [玩法规则、关卡排布与经济配置](docs/01-玩法与外围系统.md)
+- [125 关逐绳花序与补给](docs/campaign-flower-order.md)（`./run.sh level-gen` 生成）· [客户端关卡文件](client/assets/resources/config/levels/)
+- [项目主页规格](docs/ux/home.md) · [局内交互](docs/ux/game.md) · [结算画面](docs/ux/result.md)
+- [商店文案](store/listing.md) · [上架图定稿](store/posters/)
 
 ## 快速开始
 
@@ -52,16 +43,15 @@ cd client && npm ci && cd ..
 CLAUDE.md  AGENTS.md  PROMPT.md     # AI 规则
 game.json                           # 游戏身份（名字、包名、广告位、appid、语言）
 run.sh  package.sh                  # 一键运行 / 打包
-docs/                               # 00 开工清单 … 10 开发底座；参考资料
+docs/                               # 00 开工清单 … 10 开发底座、逐关花序
 i18n/strings.csv                    # 文案（每种语言一列）
 client/                             # Cocos 工程（scripts：core / services / platform / ui / game / pages / devtools）
-reference/godot/                    # 规则原型（只作对照）
 tools/  store/  art/                # 工具、上架文案、出图需求
 ```
 
-## 还是占位的
+## 上架前还要填的
 
-收藏册卡面沿用底座占位图。包名为 `com.example.starringcharge`，广告位为 Google 官方测试 ID。按 `docs/00` 第 1、5、8 步替换。
+包名还没定（`game.json` 是 `com.example.starringcharge` 占位；这套代码来自 Flower Sort，不沿用它的 `dabudian.top.flowersort`、AdMob 应用和广告位、Firebase、Play 游戏服务）。`game.json` 里还空着、或还是 Google 测试值的：AdMob 应用 ID 和广告位、iOS Team ID、隐私政策网址、App Store ID、Android 上传密钥指纹、微信 appid 和云开发环境（`docs/06` 第 6 节的清单；打上架包时 `tools/native/apply.mjs` 会列出来并停下）。
 
 ## 许可
 

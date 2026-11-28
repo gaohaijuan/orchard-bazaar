@@ -7,8 +7,8 @@ import * as Lives from '../core/meta/lives';
 import { App } from '../services/app';
 import { now } from '../services/clock';
 import { fadeIn, popIn } from './fx';
-import { COINS_SHOWN_MAX, COLOR, Capsule, at, fmtCoins, hex, blockInput, box, capsule, fit, img, keyButton, onTap, opacity, pageTitle, plate, setImg, slice, text, tint, resizePlate, textWidth } from './kit';
-import { closeAllPopups, initPopups } from './popup';
+import { COINS_SHOWN_MAX, COLOR, Capsule, at, fmtCoins, hex, blockInput, box, capsule, fit, img, keyButton, onTap, opacity, pageTitle, plate, setImg, size, slice, text, tint, resizePlate, textWidth } from './kit';
+import { closeAllPopups, initPopups, relayoutPopups } from './popup';
 import { Screen } from './screen';
 
 /** 根页面：回到这里返回历史就清空 */
@@ -90,6 +90,13 @@ export abstract class Page {
   hide(): void {}
   /** 存档变了（领奖、花钱）后重画数字、红点 */
   refresh(): void {}
+  /**
+   * 屏幕尺寸、安全区变了（网页改窗口大小、折叠屏展开）而这一页正开着、又不能整页重建时调（局内：按当前局面重排）。
+   * 返回 false = 这一页留到离开时再重建（Shell 记着）
+   */
+  relayout(): boolean {
+    return false;
+  }
   /** 返回键；返回 false 表示自己处理了 */
   back(): boolean {
     return true;
@@ -187,6 +194,8 @@ class TopBar {
     at(this.lives.node, -lw / 2 + 76 * k, 0);
     this.timer = text(lifeTap, '', Math.round(24 * k), { align: 'left', color: hex('#5E86C0') });
     onTap(lifeTap, actions.lives);
+    // 没有生命系统（economy.json 的 lives.enabled）：生命条不显示
+    lifeTap.active = Lives.enabled(App.config.eco);
   }
 
   refresh(): void {
@@ -209,6 +218,7 @@ class TopBar {
       this.shownAvatar = av;
       setImg(this.avatar, av ? `card/${av}` : 'icon/avatar', (70 * av0) / 92, (70 * av0) / 92);
     }
+    if (!this.lifeTap.active) return;
     const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     let tail = '';
     if (Lives.isUnlimited(s, t)) {
@@ -255,7 +265,9 @@ export class Shell {
   topbar!: TopBar;
   private registry = new Map<string, () => Page>();
   private built = new Map<string, Page>();
-  private current: { name: string; page: Page } | null = null;
+  private current: { name: string; page: Page; arg?: unknown } | null = null;
+  /** 屏幕尺寸变了、当时开着没重建的页面：离开时丢掉，下次进来按新尺寸重建 */
+  private stale = new Set<string>();
   /** 从主页一路点进来经过的页面，返回键照着它往回走 */
   private history: string[] = [];
 
@@ -313,21 +325,28 @@ export class Shell {
     const next = this.page(name);
     const prev = this.current;
     if (prev && prev.name === name) {
+      prev.arg = arg;
       next.show(arg);
       this.refreshTopbar();
       return;
     }
     closeAllPopups();
+    // 进了哪一页（Firebase 的屏幕浏览报告，docs/05 第 7 节）；同一页刷新不记
+    App.platform.track('screen_view', { screen_name: name, screen_class: name });
     if (prev) {
       prev.page.hide();
       prev.page.node.active = false;
+      if (this.stale.delete(prev.name)) {
+        prev.page.node.destroy();
+        this.built.delete(prev.name);
+      }
     }
     // 要去的页面已经在历史里（如 局内 → 结算 → 下一关）：退回到那一层，历史不会越走越长
     const seen = this.history.indexOf(name);
     if (name === HOME) this.history = [];
     else if (seen >= 0) this.history.length = seen;
     else if (prev && push) this.history.push(prev.name);
-    this.current = { name, page: next };
+    this.current = { name, page: next, arg };
     next.node.active = true;
     next.show(arg);
     fadeIn(next.node, 0.15);
@@ -376,6 +395,36 @@ export class Shell {
     this.topbar.node.destroy();
     this.topbar = new TopBar(this.bars, topActions);
     this.go(name === 'game' || name === 'result' || name === 'lock' ? HOME : name);
+  }
+
+  /**
+   * 屏幕尺寸、安全区变了（Screen 已按新尺寸算好）：没开着的页面丢掉、下次进来按新尺寸建；开着的页面重建后回到原处
+   * （每日挑战不重播开箱）；局内不重开这一局，按当前局面重排；结算页留到离开时再重建。弹窗不关（复活、暂停这些关了会卡住）
+   */
+  relayout(topActions: ConstructorParameters<typeof TopBar>[1]): void {
+    for (const n of [this.root, this.bg, this.pages, this.bars, this.popups, this.fx, this.toasts]) size(n, Screen.W, Screen.H);
+    // 开着的弹窗：挡点击的整屏、压暗遮罩跟着改（原来停在旧尺寸，窗口变大后边上能点穿）
+    relayoutPopups();
+    const cur = this.current;
+    for (const [name, p] of Array.from(this.built)) {
+      if (cur && cur.name === name && (name === 'game' || name === 'result')) continue;
+      p.node.destroy();
+      this.built.delete(name);
+    }
+    const barOn = this.topbar.node.active;
+    this.topbar.node.destroy();
+    this.topbar = new TopBar(this.bars, topActions);
+    this.topbar.node.active = barOn;
+    if (!cur) return;
+    if (cur.name === 'game' || cur.name === 'result') {
+      if (!cur.page.relayout()) this.stale.add(cur.name);
+    } else {
+      const p = this.page(cur.name);
+      cur.page = p;
+      p.node.active = true;
+      p.show(cur.name === 'daily' ? undefined : cur.arg);
+    }
+    this.refreshTopbar();
   }
 
   /** 屏幕中间偏上的一条提示，1.6 秒后消失 */

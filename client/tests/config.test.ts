@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { CLIENT, ROOT, cards, eco as loadEco, readJson, ui } from './helpers';
+import { CLIENT, ROOT, cards, eco as loadEco, readJson } from './helpers';
 
 const ECO = loadEco();
 const UI = join(CLIENT, 'assets/resources/ui');
@@ -39,13 +39,6 @@ describe('配置和资源对得上', () => {
 
   it('每个每日任务有文案', () => {
     for (const t of ECO.tasks?.pool ?? []) assert.ok(hasKey(`TASK_NAME_${t.id.toUpperCase()}`), `文案 TASK_NAME_${t.id.toUpperCase()}`);
-  });
-
-  it('主页展示的核心使用有效的颜色 ID', () => {
-    const gameUi = ui();
-    for (const [color] of gameUi.homeDeco.hero) {
-      assert.ok(Number.isInteger(color) && color >= 0 && color < gameUi.flowers.kinds.length, `颜色 ID ${color}`);
-    }
   });
 
   it('game.json 的语言在文案表里都有一列', () => {

@@ -10,7 +10,7 @@ import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { at, button, fmt, img, slice, text } from '../ui/kit';
 import { openPopup } from '../ui/popup';
-import { PrizeItem, cardItem, rewardPopup, watchAd } from '../ui/popups';
+import { PrizeItem, cardItem, offerAd, rewardPopup, watchAd } from '../ui/popups';
 
 const rng = new Rng(Date.now() >>> 0);
 
@@ -19,7 +19,7 @@ function dayIcon(d: SignInDay): [string, string] {
   if (d.chest) return ['icon/chest', tr('SIGNIN_CHEST')];
   if (d.coins) return ['icon/coin', fmt(d.coins)];
   if (d.wheel) return ['icon/entry_wheel', `+${d.wheel}`];
-  if (d.skill) return ['icon/skill_shuffle', `×${d.skill}`];
+  if (d.skill) return ['icon/skill_hint', `×${d.skill}`];
   return ['icon/gift', ''];
 }
 
@@ -37,8 +37,22 @@ export function signInPopup(changed: () => void): void {
   const s = App.save.data;
   const eco = App.config.eco;
   const days = eco.signInDays;
-  const p = openPopup({ w: 680, h: 650, title: tr('UI_SIGNIN') });
-  const can = SignIn.canClaim(s, today());
+  let gone = false;
+  const p = openPopup({ w: 680, h: 650, title: tr('UI_SIGNIN'), onClose: () => (gone = true) });
+  const day0 = today();
+  // 开着弹窗跨过零点：按新的一天重开一遍（昨天领过的，今天的格子亮起来）
+  const watch = (): void => {
+    if (gone || !p.root.isValid) return;
+    if (today() === day0) {
+      fx.delay(p.root, 5, watch);
+      return;
+    }
+    p.close();
+    changed();
+    signInPopup(changed);
+  };
+  fx.delay(p.root, 5, watch);
+  const can = SignIn.canClaim(s, day0);
   const next = SignIn.nextIndex(s, eco);
   const claimedThisRound = can ? next : next === 0 ? days.length : next;
   const cells: Node[] = [];
@@ -66,9 +80,10 @@ export function signInPopup(changed: () => void): void {
   });
   // 这一版没有广告时没有「看广告领双倍」
   // 拉不到广告时只有「领取」，不出看广告翻倍
-  const hasAds = App.platform.hasCapability('ads') && App.platform.adsAvailable();
+  const hasAds = offerAd('rv_signin_double');
   const claim = (doubled: boolean) => {
-    const r = SignIn.claim(s, eco, App.config.cards, rng, today(), now(), doubled);
+    const day = today();
+    const r = SignIn.claim(s, eco, App.config.cards, rng, day, now(), doubled);
     if (!r) return;
     App.save.write();
     p.close();
@@ -82,7 +97,8 @@ export function signInPopup(changed: () => void): void {
             label: tr('UI_CLAIM_DOUBLE'),
             onTap: async () => {
               if (!(await watchAd('rv_signin_double'))) return;
-              const d = SignIn.doubleToday(s, eco, App.config.cards, rng, today(), now(), r);
+              // 日期用领取那一刻的：广告跨零点播完，翻倍还是记在这条签到上（重新读日期会被当成「次日可领」拒掉，看了广告没奖励；fishsort #216）
+              const d = SignIn.doubleToday(s, eco, App.config.cards, rng, day, now(), r);
               App.save.write();
               changed();
               if (d) rewardPopup(items(d), { onClose: changed });

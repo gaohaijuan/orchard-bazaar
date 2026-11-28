@@ -2,152 +2,242 @@
  "cards": [
   {
    "id": "c01",
-   "name": "示例卡 1",
+   "name": "粉郁金香",
    "rarity": "common"
   },
   {
    "id": "c02",
-   "name": "示例卡 2",
+   "name": "黄水仙",
    "rarity": "common"
   },
   {
    "id": "c03",
-   "name": "示例卡 3",
+   "name": "红玫瑰",
    "rarity": "common"
   },
   {
    "id": "c04",
-   "name": "示例卡 4",
+   "name": "小雏菊",
    "rarity": "uncommon"
   },
   {
    "id": "c05",
-   "name": "示例卡 5",
+   "name": "薰衣草",
    "rarity": "uncommon"
   },
   {
    "id": "c06",
-   "name": "示例卡 6",
+   "name": "百日菊",
    "rarity": "uncommon"
   },
   {
    "id": "c07",
-   "name": "示例卡 7",
+   "name": "绣球花",
    "rarity": "rare"
   },
   {
    "id": "c08",
-   "name": "示例卡 8",
+   "name": "粉牡丹",
    "rarity": "rare"
   },
   {
    "id": "c09",
-   "name": "示例卡 9",
+   "name": "向日葵",
    "rarity": "epic"
   },
   {
    "id": "c10",
-   "name": "示例卡 10",
+   "name": "铃兰",
    "rarity": "legend"
   },
   {
    "id": "c11",
-   "name": "示例卡 11",
+   "name": "虞美人",
    "rarity": "common"
   },
   {
    "id": "c12",
-   "name": "示例卡 12",
+   "name": "鸢尾",
    "rarity": "common"
   },
   {
    "id": "c13",
-   "name": "示例卡 13",
+   "name": "康乃馨",
    "rarity": "common"
   },
   {
    "id": "c14",
-   "name": "示例卡 14",
+   "name": "大丽花",
    "rarity": "uncommon"
   },
   {
    "id": "c15",
-   "name": "示例卡 15",
+   "name": "矢车菊",
    "rarity": "uncommon"
   },
   {
    "id": "c16",
-   "name": "示例卡 16",
+   "name": "毛地黄",
    "rarity": "uncommon"
   },
   {
    "id": "c17",
-   "name": "示例卡 17",
+   "name": "鸡蛋花",
    "rarity": "rare"
   },
   {
    "id": "c18",
-   "name": "示例卡 18",
+   "name": "扶桑花",
    "rarity": "rare"
   },
   {
    "id": "c19",
-   "name": "示例卡 19",
+   "name": "莲花",
    "rarity": "epic"
   },
   {
    "id": "c20",
-   "name": "示例卡 20",
+   "name": "昙花",
    "rarity": "legend"
   },
   {
    "id": "c21",
-   "name": "示例卡 21",
+   "name": "小苍兰",
    "rarity": "common"
   },
   {
    "id": "c22",
-   "name": "示例卡 22",
+   "name": "百合",
    "rarity": "common"
   },
   {
    "id": "c23",
-   "name": "示例卡 23",
+   "name": "金鱼草",
    "rarity": "common"
   },
   {
    "id": "c24",
-   "name": "示例卡 24",
+   "name": "茉莉花",
    "rarity": "uncommon"
   },
   {
    "id": "c25",
-   "name": "示例卡 25",
+   "name": "桔梗",
    "rarity": "uncommon"
   },
   {
    "id": "c26",
-   "name": "示例卡 26",
+   "name": "非洲菊",
    "rarity": "uncommon"
   },
   {
    "id": "c27",
-   "name": "示例卡 27",
+   "name": "紫丁香",
    "rarity": "rare"
   },
   {
    "id": "c28",
-   "name": "示例卡 28",
+   "name": "樱花枝",
    "rarity": "rare"
   },
   {
    "id": "c29",
-   "name": "示例卡 29",
+   "name": "帝王花",
    "rarity": "epic"
   },
   {
    "id": "c30",
-   "name": "示例卡 30",
+   "name": "金色郁金香",
+   "rarity": "legend"
+  },
+  {
+   "id": "c31",
+   "name": "三色堇",
+   "rarity": "uncommon"
+  },
+  {
+   "id": "c32",
+   "name": "牵牛花",
+   "rarity": "common"
+  },
+  {
+   "id": "c33",
+   "name": "蝴蝶兰",
+   "rarity": "uncommon"
+  },
+  {
+   "id": "c34",
+   "name": "波斯菊",
+   "rarity": "uncommon"
+  },
+  {
+   "id": "c35",
+   "name": "睡莲",
+   "rarity": "common"
+  },
+  {
+   "id": "c36",
+   "name": "月光花",
+   "rarity": "common"
+  },
+  {
+   "id": "c37",
+   "name": "雪花莲",
+   "rarity": "common"
+  },
+  {
+   "id": "c38",
+   "name": "番红花",
+   "rarity": "common"
+  },
+  {
+   "id": "c39",
+   "name": "山茶花",
+   "rarity": "uncommon"
+  },
+  {
+   "id": "c40",
+   "name": "圣诞玫瑰",
+   "rarity": "uncommon"
+  },
+  {
+   "id": "c41",
+   "name": "一品红",
+   "rarity": "rare"
+  },
+  {
+   "id": "c42",
+   "name": "雪绒花",
+   "rarity": "epic"
+  },
+  {
+   "id": "c43",
+   "name": "勿忘我",
+   "rarity": "common"
+  },
+  {
+   "id": "c44",
+   "name": "风信子",
+   "rarity": "common"
+  },
+  {
+   "id": "c45",
+   "name": "紫藤",
+   "rarity": "uncommon"
+  },
+  {
+   "id": "c46",
+   "name": "风铃草",
+   "rarity": "uncommon"
+  },
+  {
+   "id": "c47",
+   "name": "天堂鸟",
+   "rarity": "rare"
+  },
+  {
+   "id": "c48",
+   "name": "彩虹玫瑰",
    "rarity": "legend"
   }
  ]

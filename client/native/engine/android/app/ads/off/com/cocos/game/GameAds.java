@@ -23,5 +23,7 @@ final class GameAds {
 
     static void setBannerVisible(boolean show) {}
 
-    static void openPrivacyOptions() {}
+    static void openPrivacyOptions() {
+        GameBridge.send("game.privacy", "{\"ok\":false}");
+    }
 }

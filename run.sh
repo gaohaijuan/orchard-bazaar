@@ -40,7 +40,7 @@ usage() {
 开发（Linux 或 CI，只需要 Node 22 以上）：
   check                 类型检查 + 单元测试 + .meta 与图片压缩检查（与 CI 相同）
   test                  只跑单元测试
-  level-gen [起] [止]    出题：按 config/levels.json 生成题面文件 config/levels/level_XXXX.json（结果要提交）
+  level-gen [起] [止]    出题：按 config/levels.json 生成题面文件 config/levels/level_XXXX.json（结果要提交）；level-gen special 出特殊挑战题库；level-gen sun 出主线阳光盆改编题
   level-verify [起] [止] 校验关卡：每一关的题面文件都在、参考解能过（含降档多给白绳）
   eco-sim [--from=130]  金币的账：按活跃玩家每天过几关跑若干天，看一天挣多少、要花多少、要看几次广告（参数见 tools/economy/sim.ts）
   meta                  给 client/assets 里缺 .meta 的资源补 .meta（结果要提交）
@@ -266,7 +266,8 @@ case "$cmd" in
       die "上面几处是 as X | Y 的写法，Cocos 构建会失败，换成函数收窄"
     fi
     # Cocos 的 Babel（松散模式）把 [...迭代器] 编成 [].concat(迭代器)：Map / Set 展开出来是错的，用 Array.from
-    if grep -rnE '\[\.\.\.(new (Set|Map)|[A-Za-z_.]*\.(values|keys|entries)\(\))' client/assets/scripts --include='*.ts'; then
+    # 整个数组只是展开一个变量（[...xs]、[...this.built]）也拦：变量是 Set / Map 时同样会错（2026-11-23 的 p.catch is not a function）；数组复制用 xs.slice()
+    if grep -rnE '\[\.\.\.(new (Set|Map)|[A-Za-z_.]*\.(values|keys|entries)\(\))|\[\.\.\.(this\.)?[A-Za-z_][A-Za-z0-9_.]*\]' client/assets/scripts --include='*.ts'; then
       die "上面几处展开了 Map / Set / 迭代器，Cocos 构建后结果不对，换成 Array.from(...)"
     fi
     # macOS 自带的 bash 3.2 会把紧跟在 $变量 后面的中文（全角括号、冒号）当成变量名的一部分，报 unbound variable；要写成 ${变量}
@@ -289,11 +290,17 @@ case "$cmd" in
     ;;
   level-gen)
     need_node_modules
-    (cd client && npx tsx tools/level/gen.ts "$@")
+    if [ "${1:-}" = "special" ]; then
+      (cd client && npx tsx tools/level/special.ts gen)
+    elif [ "${1:-}" = "sun" ]; then
+      (cd client && npx tsx tools/level/sun.ts gen)
+    else
+      (cd client && npx tsx tools/level/gen.ts "$@")
+    fi
     ;;
   level-verify)
     need_node_modules
-    (cd client && npx tsx tools/level/verify.ts "$@")
+    (cd client && npx tsx tools/level/verify.ts "$@" && npx tsx tools/level/special.ts verify && npx tsx tools/level/sun.ts verify)
     ;;
   eco-sim)
     need_node_modules

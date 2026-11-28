@@ -30,7 +30,7 @@ const TASK_ICON: Record<string, string> = {
   clear: 'icon/star',
   ad: 'icon/task_ad',
   combo: 'icon/task_combo',
-  skill: 'icon/skill_shuffle',
+  skill: 'icon/skill_rope',
   daily: 'icon/entry_daily',
   wheel: 'icon/entry_wheel',
   play: 'icon/entry_levels',

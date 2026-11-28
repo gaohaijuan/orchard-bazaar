@@ -42,13 +42,24 @@ export function rollRarity(
   return order[0];
 }
 
-/** 从该稀有度里挑一张。preferUnowned 时优先挑没有的，该档集齐则退到任意未拥有，再退到该档任意 */
-export function pick(save: SaveData, species: CardDef[], rarity: string, rng: Rng, preferUnowned = false): CardDef {
+/**
+ * 从该稀有度里挑一张。preferUnowned 时优先挑没有的，该档集齐则退到任意未拥有，再退到该档任意。
+ * minRarity（周任务「保证一张稀有以上」这类保底）：往低一档找、退到别档挑没有的时都不低于它；
+ * 够格的新卡没有了就给够格的重复卡（重复卡自动换金币），不给低于保底的新卡（复查 issue #11）
+ */
+export function pick(save: SaveData, species: CardDef[], rarity: string, rng: Rng, preferUnowned = false, minRarity?: string): CardDef {
   const cards = save.cards;
+  const floor = minRarity ? Math.max(0, ORDER.indexOf(minRarity as Rarity)) : 0;
+  const ok = (sp: CardDef): boolean => ORDER.indexOf(sp.rarity as Rarity) >= floor;
   let same = species.filter((sp) => sp.rarity === rarity);
-  // 传进来的可能只是已开放册子里的卡（Album.pool）：里面没有这一档时往低一档找，
-  // 再没有就从整池挑（传说卡在最后一册，前期抽到传说给史诗）
+  // 传进来的可能只是已开放册子里的卡（Album.pool）：里面没有这一档时往低一档找（不低于保底），
+  // 再没有就找够格的任意一档，还没有就从整池挑（传说卡在最后一册，前期抽到传说给史诗）
   let at = ORDER.indexOf(rarity as Rarity);
+  while (same.length === 0 && at > floor) {
+    at -= 1;
+    same = species.filter((sp) => sp.rarity === ORDER[at]);
+  }
+  if (same.length === 0) same = species.filter(ok);
   while (same.length === 0 && at > 0) {
     at -= 1;
     same = species.filter((sp) => sp.rarity === ORDER[at]);
@@ -56,7 +67,7 @@ export function pick(save: SaveData, species: CardDef[], rarity: string, rng: Rn
   if (same.length === 0) same = species;
   if (preferUnowned) {
     let miss = same.filter((sp) => !(sp.id in cards));
-    if (miss.length === 0) miss = species.filter((sp) => !(sp.id in cards));
+    if (miss.length === 0) miss = species.filter((sp) => ok(sp) && !(sp.id in cards));
     if (miss.length > 0) return rng.pick(miss);
   }
   return rng.pick(same);

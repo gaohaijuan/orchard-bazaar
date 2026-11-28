@@ -1,7 +1,7 @@
 // 配置表：assets/resources/config 下的 JSON（数值只在这里，CLAUDE.md 硬性约束 5）。启动时读一次。
 import { JsonAsset, resources } from 'cc';
 import type { AdsConfig, CardDef, EconomyConfig, GameUiConfig, LevelsConfig } from '../core/config';
-import { kindOf } from '../core/flower/level';
+import { kindOf, levelFileName } from '../core/flower/level';
 import type { FlowerLevel } from '../core/flower/types';
 import { lab } from '../devtools/levelLab';
 
@@ -61,8 +61,14 @@ export class Config {
    * 读一关的题面（config/levels/level_XXXX.json，./run.sh level-gen 生成）。
    * 降档不改题面：开局多给白绳（GamePage.start），参考解照样能过
    */
-  async loadLevel(fileId: number): Promise<FlowerLevel> {
-    return loadJson<FlowerLevel>(`config/levels/level_${String(fileId).padStart(4, '0')}`);
+  /** 读特殊挑战题库的第 n 题（docs/01 4.16） */
+  async loadSpecial(n: number): Promise<FlowerLevel> {
+    return loadJson<FlowerLevel>(`config/special/sc_${String(n).padStart(4, '0')}`);
+  }
+
+  /** 读题面：variant 是哪一档的题（1 = 默认题，docs/01 2.4） */
+  async loadLevel(fileId: number, variant = 1): Promise<FlowerLevel> {
+    return loadJson<FlowerLevel>(`config/levels/${levelFileName(fileId, variant)}`);
   }
 
   /** 连输降的档：开发版难度调试页挑了档（devtools/levelLab.ts）就用挑的那一档 */

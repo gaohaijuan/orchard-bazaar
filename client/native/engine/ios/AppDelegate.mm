@@ -47,6 +47,8 @@
 // 场景生命周期（SceneDelegate.h）：这里只做不依赖窗口的初始化；窗口、视图和引擎在场景连上时建（startInWindowScene:）
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     [[SDKWrapper shared] application:application didFinishLaunchingWithOptions:launchOptions];
+    // Firebase（统计）按官方要求在这里初始化（game/GameBridge.mm）
+    [GameBridge launch];
     appDelegateBridge = [[AppDelegateBridge alloc] init];
     _launchOptions = launchOptions;
     return YES;
@@ -68,7 +70,7 @@
 
     [self.window makeKeyAndVisible];
     [appDelegateBridge application:UIApplication.sharedApplication didFinishLaunchingWithOptions:_launchOptions];
-    // 脚本和原生之间的桥：广告、震动、分享（game/GameBridge.mm）
+    // 脚本和原生之间的桥：广告、震动、分享、统计（game/GameBridge.mm）
     [GameBridge setup];
     return self.window;
 }

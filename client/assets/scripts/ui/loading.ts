@@ -77,17 +77,15 @@ export class LoadingView {
   constructor(canvas: Node) {
     const root = node('loading', canvas, Screen.W, Screen.H);
     this.root = root;
-    // 用启动背景的深靛色过渡，等贴图读到再铺上。
+    // 底色先用蓝色，背景图读到再铺上
     const g0 = node('fill', root).addComponent(Graphics);
-    g0.fillColor = new Color(10, 15, 36, 255);
+    g0.fillColor = new Color(40, 150, 210, 255);
     g0.rect(-Screen.W / 2, -Screen.H / 2, Screen.W, Screen.H);
     g0.fill();
 
     const midY = Screen.H * 0.1;
     this.name = label(root, '', 64, WHITE, INK);
     this.name.node.setPosition(0, midY - 250, 0);
-    (this.name.node.getComponent(UITransform) as UITransform).setContentSize(Screen.W - 80, 86);
-    this.name.overflow = Label.Overflow.SHRINK;
 
     this.barNode = node('bar', root, BAR_W, BAR_H);
     this.barNode.setPosition(0, midY - 400, 0);
@@ -134,11 +132,15 @@ export class LoadingView {
     });
     b.load('logo/spriteFrame', SpriteFrame, (err: Error | null, sf: SpriteFrame) => {
       if (err || !this.root.isValid) return;
-      const n = node('logo', this.root, 360, 360);
-      n.setPosition(0, Screen.H * 0.1, 0);
+      // 按图的宽高比放（logo 是横的，塞进正方形会被挤扁）；logo 上已经写着游戏名，下面那行名字就不再显示
+      const lw = 540;
+      const lh = (lw * sf.originalSize.height) / sf.originalSize.width;
+      const n = node('logo', this.root, lw, lh);
+      n.setPosition(0, Screen.H * 0.1 + 20, 0);
       const sp = n.addComponent(Sprite);
       sp.sizeMode = Sprite.SizeMode.CUSTOM;
       sp.spriteFrame = sf;
+      this.name.node.active = false;
       const y = n.position.y;
       tween(n)
         .repeatForever(

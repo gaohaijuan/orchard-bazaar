@@ -33,7 +33,8 @@ function gcd(a: number, b: number): number {
 }
 
 export function wonToday(save: SaveData, day: number): boolean {
-  return save.challenge.wonDay === day;
+  // 日期往回调（同 Daily.roll）：比记着的那天早也算过了，不能把前一天的再打一遍
+  return save.challenge.wonDay >= day;
 }
 
 /** 连续过关天数；昨天和今天都没过就断了 */
@@ -45,7 +46,7 @@ export function streak(save: SaveData, day: number): number {
 /** 今天已经进过几次 */
 export function tries(save: SaveData, day: number): number {
   const c = save.challenge;
-  return c.tryDay === day ? c.tries : 0;
+  return c.tryDay >= day ? c.tries : 0;
 }
 
 /** 每天第一次免费，之后要看广告或花金币 */
@@ -61,10 +62,24 @@ export function canStartFree(save: SaveData, day: number): boolean {
   return !wonToday(save, day) && isFree(save, day);
 }
 
-/** 进场。pay: "free"（当天第一次）、"ad"（界面已看完广告）、"coins"。进不了返回 false */
+/** 看完了重试广告（还没进关）：记在存档里，读关卡失败、重启以后当天再点重试不用重看，也不用等有广告 */
+export function markAd(save: SaveData, day: number): void {
+  save.challenge.adDay = day;
+}
+
+/** 这一天有一次看过广告、还没用掉的重试 */
+export function adPaid(save: SaveData, day: number): boolean {
+  return save.challenge.adDay === day;
+}
+
+/** 进场。pay: "free"（当天第一次）、"ad"（看完广告，markAd 记过）、"coins"。进不了返回 false；"ad" 进成了用掉那次广告 */
 export function enter(save: SaveData, eco: EconomyConfig, day: number, pay: 'free' | 'ad' | 'coins'): boolean {
   if (wonToday(save, day)) return false;
   if (pay === 'free' && !isFree(save, day)) return false;
+  if (pay === 'ad') {
+    if (!adPaid(save, day)) return false;
+    save.challenge.adDay = -1;
+  }
   if (pay === 'coins') {
     const price = eco.dailyChallenge.retryCoins;
     if (save.coins < price) return false;
@@ -72,7 +87,7 @@ export function enter(save: SaveData, eco: EconomyConfig, day: number, pay: 'fre
   }
   const c = save.challenge;
   c.tries = tries(save, day) + 1;
-  c.tryDay = day;
+  c.tryDay = Math.max(c.tryDay, day);
   return true;
 }
 

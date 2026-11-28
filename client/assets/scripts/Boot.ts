@@ -1,13 +1,14 @@
 // 启动：画布与相机 → 加载页 → 资源包（微信版从网上下）→ 平台、配置、存档 → 文案、字体、界面图 → 界面外壳 → 主页。
 // 加载页见 docs/09：每一步按量占一段进度；哪步下载失败就停在那步，点「重试」从那步接着来。
 // 唯一挂在场景里的脚本，界面全部由代码生成（docs/09）。
-import { _decorator, Camera, Canvas, Color, Component, Label, Layers, Node, ResolutionPolicy, UITransform, Widget, profiler, tween, view } from 'cc';
+import { _decorator, Camera, Canvas, Color, Component, Game, Label, Layers, Node, ResolutionPolicy, UITransform, Widget, game, profiler, tween, view } from 'cc';
 import { DEBUG } from 'cc/env';
 import { GamePage } from './game/gameView';
 import { ResultPage } from './game/result';
 import { HomePage } from './pages/home';
 import { AdTestPage } from './pages/adtest';
 import { LabPage } from './devtools/labPage';
+import * as TestMode from './devtools/testMode';
 import { lab } from './devtools/levelLab';
 import { applyTier, labHooks } from './game/labHooks';
 import { PlatformDebug } from './platform/platformDebug';
@@ -24,11 +25,12 @@ import { ShopPage } from './pages/shop';
 import { LockPage } from './pages/lock';
 import { App } from './services/app';
 import { initAudio, sfx, startMusic } from './services/audio';
-import { loadStrings, matchLanguage, onLanguage, tr } from './ui/i18n';
+import { today } from './services/clock';
+import { language, loadStrings, matchLanguage, onLanguage, tr } from './ui/i18n';
 import { fitLog, setTapSound } from './ui/kit';
 import * as Popups from './ui/popups';
 import { livesPopup, settingsPopup, switchLanguage } from './ui/popups';
-import { closeAllPopups } from './ui/popup';
+import { closeAllPopups, popupCount } from './ui/popup';
 import { signInPopup } from './pages/signin';
 import * as Flow from './game/flow';
 import { ensureResources, gameFrames, loadBootBundle, loadFont, loadFrames, rewardFrames, startupFrames } from './ui/res';
@@ -89,11 +91,11 @@ export class Boot extends Component {
           Screen.applyPlatform(App.platform);
           lang = startLanguage();
           view.setLanguage(lang, App.platform.hasCapability('health_notice'));
-          void loadPlatformConfig().then((c) => {
-            view.setVersion(c.version);
-            // 难度调试页：开发版才有（正式版自动不出，代码留着），game.json 的 levelLab 写 false 可以连开发版也关掉
-            if (c.levelLab !== false && App.platform.isDevBuild()) lab.init(App.platform, applyTier);
-          }).catch(() => undefined);
+          const c = await loadPlatformConfig();
+          view.setVersion(c.version);
+          if (c.storeRelease) return;
+          TestMode.init(App.platform);
+          if (c.levelLab !== false) lab.init(App.platform, applyTier);
         },
       ],
       [0.02, () => loadStrings(lang)],
@@ -145,10 +147,12 @@ export class Boot extends Component {
     });
   }
 
-  /** 首页出来之前只读头像，其余卡面在首页出来后后台读。 */
+  /** 首页出来之前读好的卡面：头像（其余卡面在首页出来后后台读；主页中间的吉祥物在 res.ts 的 startupFrames） */
   private startupCards(): string[] {
-    const avatar = App.save.data.avatar;
-    return avatar ? [`card/${avatar}`] : [];
+    const { save } = App;
+    const ids: string[] = [];
+    if (save.data.avatar) ids.push(save.data.avatar);
+    return ids.map((id) => `card/${id}`);
   }
 
   private async boot(canvas: Node): Promise<void> {
@@ -156,6 +160,14 @@ export class Boot extends Component {
     void initAudio(this.node);
     setTapSound((n) => sfx(n));
     App.save.onFail = () => ui.toast(tr('SAVE_FAIL'));
+    // 切到后台（可能接着被系统杀掉）：再写一次，写档失败的那段时间的进度也不丢；云存档马上传
+    game.on(Game.EVENT_HIDE, () => {
+      App.save.write();
+      App.cloud.flush();
+    });
+    // 云存档：切回前台再和云端比一次（换了台设备玩过）；换成云端那份只在局外、没有弹窗时换（局内、结算、「接着打？」时不换，下次再比）
+    game.on(Game.EVENT_SHOW, () => App.cloud.resume());
+    App.cloud.canReplace = () => ui.currentName !== 'game' && ui.currentName !== 'result' && popupCount() === 0;
     startMusic();
     const topActions = {
       coins: () => ui.go('shop'),
@@ -168,6 +180,16 @@ export class Boot extends Component {
     App.platform.onAdsChange = () => {
       if (ui.currentName !== 'game') ui.refresh();
     };
+    // 过了零点：开着的外围页面（每日挑战的「明天再来」、任务、签到、转盘）跟着刷新，不用退出再进
+    let day = today();
+    const checkDay = () => {
+      const d = today();
+      if (d === day) return;
+      day = d;
+      if (ui.currentName !== 'game' && ui.currentName !== 'result') ui.refresh();
+    };
+    setInterval(checkDay, 10_000);
+    game.on(Game.EVENT_SHOW, checkDay);
     // 调试平台：广告弹模拟广告页（docs/01）；机器人代打时直接算看完
     if (App.platform instanceof PlatformDebug && !App.flags.autoplay) App.platform.view = mockAdView(() => ui.toasts);
     ui.register('home', () => new HomePage());
@@ -183,19 +205,43 @@ export class Boot extends Component {
     ui.register('map', () => new MapPage());
     ui.register('daily', () => new DailyPage());
     ui.register('wheel', () => new WheelPage());
-    ui.register('adtest', () => new AdTestPage());
-    ui.register('lab', () => new LabPage(labHooks));
+    if (TestMode.isAvailable()) {
+      ui.register('adtest', () => new AdTestPage());
+      ui.register('lab', () => new LabPage(labHooks));
+    }
     onLanguage(() => ui.rebuild(topActions));
+    // 屏幕尺寸、安全区变了（网页改窗口大小、折叠屏展开、转屏）：按新尺寸重新适配、重排界面（停 0.25 秒再排，拖窗口时不一直重建）
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+    view.on('canvas-resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resizeTimer = null;
+        const old = `${Screen.W}x${Screen.H}/${Screen.safeTop}/${Screen.safeBottom}`;
+        view.setDesignResolutionSize(DESIGN_WIDTH, DESIGN_HEIGHT, Screen.wide() ? ResolutionPolicy.FIXED_HEIGHT : ResolutionPolicy.FIXED_WIDTH);
+        Screen.init();
+        Screen.applyPlatform(App.platform);
+        if (`${Screen.W}x${Screen.H}/${Screen.safeTop}/${Screen.safeBottom}` !== old) ui.relayout(topActions);
+      }, 250);
+    });
     // 调试构建：控制台里 gsDebug.ui.go('tasks')、gsDebug.Popups.livesPopup() 直接打开页面、弹窗（截图审查用，./run.sh cdp eval）
     if (DEBUG) (globalThis as unknown as Record<string, unknown>).gsDebug = { ui, App, Popups, Flow, signInPopup, profilePopup, closeAllPopups, fitLog, setLanguage: switchLanguage };
     // 调试：直接进关（./run.sh level N、./run.sh auto）；没给关卡号就进当前关
     if (App.flags.play) ui.go('game', { level: App.flags.level > 0 ? App.flags.level : App.save.data.level });
     else if (App.flags.page) ui.go(App.flags.page);
     else ui.go('home');
+    // 从脚本开始跑到第一页出来用了几秒：低端机加载慢会让人还没开局就走（docs/05 第 7 节）
+    App.platform.track('app_ready', { seconds: Math.round((globalThis.performance?.now() ?? 0) / 100) / 10 });
+    // 云存档：加载页里就换成了云端那份，进首页时说一声；之后再换的，说一声、重画当前页
+    if (App.cloud.replacedEarly) ui.toast(tr('CLOUD_RESTORED'));
+    App.cloud.onReplaced = () => {
+      ui.toast(tr('CLOUD_RESTORED'));
+      ui.refresh();
+    };
     // 首页用不到的大图和卡面：首页出来以后在后台接着读，先读局内的，再读结算、开箱用的。
     // 读不下来的用到时再读（进关前 gameView 会等局内的图）
     const later = (keys: string[]) => loadFrames(keys).catch((e: unknown) => console.warn('后台读图没读完，用到时再读', e));
-    void later([...gameFrames(), ...App.config.cards.map((c) => `card/${c.id}`)]).then(() => later(rewardFrames()));
+    // 收藏卡面（几十张大图）不预读：收藏页、开卡用到时再读（开卡前 revealCards 先读要翻的那几张）
+    void later(gameFrames(language())).then(() => later(rewardFrames()));
     // 顶栏的生命倒计时、无限生命每秒走一次
     tween(this.node)
       .repeatForever(tween(this.node).delay(1).call(() => ui.topbar.node.active && ui.topbar.refresh()))

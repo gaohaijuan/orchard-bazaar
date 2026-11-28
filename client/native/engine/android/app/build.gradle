@@ -1,10 +1,29 @@
 import org.apache.tools.ant.taskdefs.condition.Os
 
+// Cocos 通过 apply from 加载原生根脚本。Google Services 插件放在应用脚本的类路径上。
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.google.gms:google-services:4.6.0'
+    }
+}
+
 apply plugin: 'com.android.application'
+// Firebase Analytics：读同目录的 google-services.json（本项目自己的 Firebase 项目，还没建）。
+// 没有这个文件时不套 Google Services 插件：Analytics 只打一条「缺 google_app_id」的日志、事件丢掉，不影响游戏
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
 
 // 带不带广告 SDK：tools/native/apply.mjs 按 game.json 的 ads.enabled 改写。
 // 关掉时不依赖 AdMob / UMP，GameAds 用 ads/off 里的空实现
 def GAME_ADS = true
+// 带不带 Play 游戏服务（云存档，docs/01 4.13）：tools/native/apply.mjs 按 game.json 的 android.playGamesAppId 改写（空着 = false）。
+// 关掉时不依赖 Play 游戏 SDK，GameCloud 用 cloud/off 里的空实现
+def GAME_CLOUD = false
 
 RES_PATH = RES_PATH.replace("\\", "/")
 COCOS_ENGINE_PATH = COCOS_ENGINE_PATH.replace("\\", "/")
@@ -38,7 +57,7 @@ android {
     }
 
     sourceSets.main {
-        java.srcDirs "../src", "src", GAME_ADS ? "ads/on" : "ads/off"
+        java.srcDirs "../src", "src", GAME_ADS ? "ads/on" : "ads/off", GAME_CLOUD ? "cloud/on" : "cloud/off"
         res.srcDirs "../res", 'res', "${RES_PATH}/proj/res"
         jniLibs.srcDirs "../libs", 'libs'
         manifest.srcFile "AndroidManifest.xml"
@@ -80,9 +99,11 @@ android {
             debuggable false
             jniDebuggable false
             renderscriptDebuggable false
+            // R8 压缩 + 优化（Play Console「请使用 R8 优化工具」）：用带优化的默认规则 proguard-android-optimize.txt。
+            // 原来的 proguard-android.txt 里有 -dontoptimize，只删没用的类、不优化
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (project.hasProperty("RELEASE_STORE_FILE")) {
                 signingConfig signingConfigs.release
             }
@@ -110,16 +131,54 @@ android {
     }
 }
 
+// Cocos 引擎库 libcocos 自带的 consumer 规则（Cocos 安装目录 libcocos2dx/proguard-rules.pro）整包保留
+// com.google.**、com.android.**、androidx.** 等：AdMob、Firebase、Play 服务、androidx 全都原样留着，R8 对它们不缩不优化，
+// Play 管理中心一直提示「请使用 R8 优化」（只改我们自己的 proguard-rules.pro 不够，fishsort 1.0.4(6) 量过 dex 大小没变）。
+// Cocos 安装目录不归我们改，Android Gradle 插件 8 也没有按依赖过滤库规则的开关，
+// 所以等 libcocos 导出完规则再把这几行删掉（各 SDK 自带规则；引擎 C++ 经 JNI 按名字找的类在 proguard-rules.pro 里单独保留）。
+// ./package.sh 打 AAB 后会查合并后的配置里还有没有整包保留（docs/06）
+def GAME_BROAD_KEEP = ~/(?m)^-keep public class (com\.google|com\.android|google\.billing|google\.play|androidx)\.\*\* \{ \*; \}[ \t]*$/
+gradle.projectsEvaluated {
+    def lib = rootProject.findProject(':libcocos')
+    if (lib == null) return
+    lib.tasks.matching { it.name ==~ /export\w*ConsumerProguardFiles/ }.configureEach { t ->
+        t.doLast {
+            t.outputs.files.asFileTree.each { f ->
+                def text = f.text
+                def stripped = text.replaceAll(GAME_BROAD_KEEP, '# （整包保留已由 app/build.gradle 删掉）')
+                if (stripped != text) f.text = stripped
+            }
+        }
+    }
+}
+
 dependencies {
     implementation fileTree(dir: '../libs', include: ['*.jar','*.aar'])
     implementation fileTree(dir: 'libs', include: ['*.jar','*.aar'])
     implementation fileTree(dir: "${COCOS_ENGINE_PATH}/cocos/platform/android/java/libs", include: ['*.jar'])
     implementation project(':libservice')
     implementation project(':libcocos')
+    // Firebase Analytics（只接统计，GameBridge.java 的 game.track）；版本由 BoM 定
+    implementation platform('com.google.firebase:firebase-bom:35.2.0')
+    implementation 'com.google.firebase:firebase-analytics'
+    // Play Console 报 androidx.fragment、androidx.activity 版本过时：没有直接用它们，是 play-services-basement（AdMob、Firebase 都依赖，
+    // 18.9.0 已是最新）带进来的 fragment 1.1.0 → activity 1.0.0（2019 年的版本）。这里显式写新版，Gradle 取高的那个。
+    // 要求 minSdk ≥ 23、compileSdk ≥ 36、AGP ≥ 8.9.1（game.json 的 android.minSdk 24、targetSdk 36，AGP 8.10.1）
+    implementation 'androidx.fragment:fragment:1.9.1'
+    implementation 'androidx.activity:activity:1.13.0'
     // 广告：AdMob + 用户同意（UMP），ads/on/.../GameAds.java 用
     if (GAME_ADS) {
-        implementation 'com.google.android.gms:play-services-ads:23.6.0'
+        // 25.5.0：Unity 中介适配器 4.22.0.0 要求的版本（2026-11-28 从 23.6.0 升，同 fishsort）
+        implementation 'com.google.android.gms:play-services-ads:25.5.0'
+        // AdMob 中介：Unity Ads 参与竞价（docs/06「AdMob」）。只要适配器，Game ID、广告位在 AdMob 后台配，不进代码
+        implementation 'com.google.ads.mediation:unity:4.22.0.0'
+        // 适配器的 pom 不带 Unity Ads SDK 本身，要自己声明，版本跟适配器前三位一致（不声明 R8 报 Missing class com.unity3d.ads.*）
+        implementation 'com.unity3d.ads:unity-ads:4.22.0'
         implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+    }
+    // 云存档：Play 游戏服务 v2 的存档，cloud/on/.../GameCloud.java 用
+    if (GAME_CLOUD) {
+        implementation 'com.google.android.gms:play-services-games-v2:21.0.0'
     }
     if (Boolean.parseBoolean(PROP_ENABLE_INPUTSDK)) {
         implementation 'com.google.android.libraries.play.games:inputmapping:1.1.0-beta'

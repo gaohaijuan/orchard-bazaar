@@ -1,13 +1,13 @@
-# 星环充能站（Star Ring Charge Station）
+# 果园集市（工作名，正式名待定）
 
 > 基于开发底座 [game-scaffold](https://github.com/crazyniu/game-scaffold) 做的游戏。开工步骤见 `docs/00-新游戏开工清单.md`，当前进度见 `docs/07-里程碑.md`。
 >
-> - 游戏名：星环充能站 / Star Ring Charge Station（各语言的名字在 `game.json` 的 `name`）
-> - 代号：`starringcharge`（`game.json` 的 `codeName`）
-> - 一句话玩法：把挂在绳上的花按颜色挪到对应的盆下面，一根绳挂满自己颜色的花就收成一盆，收够目标盆数过关（规则见 `docs/01` 第 1–3 节）
-> - 画面主题：重新设计中（2026-11-28）。星环充能站和纽扣小铺都已放弃；第四轮出了三套完整方向（果园集市、琉璃珠帘、灯笼夜市）等用户选，见 `art/briefs/redesign-round4.md`。只换画面，规则、关卡和难度数据不变；游戏名待定，用户确认前 `game.json` 的名字和包名不改
-> - 参考资料：同品类游戏的玩法和关卡统计在 `docs/reference/`、`docs/sort-streak-*.md`、`docs/reference-*.csv|md`，**只用来弄清规则和难度量级**；那里的截图和录像不得当出图参考、不得放进游戏（硬性约束 1）
-> - 规则原型：`reference/godot/`（Godot 版的规则核心和 8 道原创题，只作对照，不参与构建）
+> - 来历：2026-11-29 起，代码换成用户之前做的同类游戏 Flower Sort（`flowersort2-main.zip`）的整套代码（玩法、160 关、特殊挑战、计时无尽、主题轮换、外围系统都照它），**只换画面**：画风是用户选定的「A 果园集市」（`art/briefs/orchard-reskin.md`，效果图 `art/raw/round4/A_orchard/`），花换成 10 种水果、花盆换成藤篮。规则、关卡和数值照 Flower Sort，不改
+> - 游戏名：待定（`game.json` 的 `name` 暂写「果园集市 / Orchard Market」；候选：圆圆果集 / Capycord Orchard、晴果串串 / Sunpome Strings），用户确认后再改
+> - 代号：`starringcharge`（`game.json` 的 `codeName`，本项目原来的代号，和 Flower Sort 的 `flowersort` 分开，存档不串）
+> - **发布身份是本项目自己的**：包名、AdMob 应用和广告位、Firebase、Play 游戏服务、上传密钥、商店文案都不沿用 Flower Sort 的（`dabudian.top.flowersort` 等）；现在都是占位，等用户提供
+> - 一句话玩法：把挂在绳上的水果按颜色挪到对应的篮子下面，一根绳挂满自己颜色的水果就收成一篮，收够目标篮数过关（规则层仍叫花和盆，见 `docs/01` 第 1–3 节）
+> - 玩法资料：项目规则见 `docs/01-玩法与外围系统.md`，发行关卡花序见 `docs/campaign-flower-order.md`。
 
 竖屏休闲手游。一个仓库、一个主干出三端：**微信小游戏**（中国大陆）、**Google Play** 和 **iOS**（只上海外）。界面、外围系统、平台层、打包、文档都已定版，新游戏照用，只换玩法、美术、数值和文案。
 
@@ -18,7 +18,7 @@
 | `docs/00-新游戏开工清单.md` | **做新游戏的步骤**：开仓库、改身份、换玩法、调数值、美术、文案、试玩、上架；底座里要换的占位图清单 |
 | `docs/01-玩法与外围系统.md` | 新游戏的玩法写在前三节（模板）；后面是底座自带的外围系统：金币、生命、技能、星级、宝箱、签到、任务、转盘、收藏、每日挑战、连击、关卡类型、广告位 |
 | `docs/02-玩法接入与关卡.md` | 示例玩法由哪几个文件组成、换成新玩法要遵守的接口和步骤、关卡可解；**关卡节奏与难度曲线**（前 20 关出完玩法、第 41 关起持平、新鲜感靠收集、关卡分批生成）、难度怎么量 |
-| `docs/03-美术规范.md` | 原创要求、资源规格、Codex 出图流程、清晰度 |
+| `docs/03-美术规范.md` | 画风要求、资源规格、Codex 出图流程、清晰度 |
 | `docs/04-技术架构.md` | 目录、分层、启动流程、平台层、存档、包体与加载 |
 | `docs/05-开发规范.md` | 代码、测试、CI、Git、性能、完成标准、Linux 开发机和 Mac 测试机的分工 |
 | `docs/06-平台发布.md` | 三端资质、包体、合规、提审前检查 |
@@ -37,7 +37,7 @@
 
 ## 硬性约束
 
-1. **原创**：只借鉴品类玩法。名称、角色、图标、界面画面、场景一律原创，不照任何现有游戏的截图做、不拿它们当 Codex 的参考图。
+1. **内容接入**：玩法以项目规格为准。关卡题面由项目出题器生成或项目自行设计。客户端按关卡文件开局。
 2. **引擎**：Cocos Creator 3.8.8 + TypeScript 严格模式，工程在 `client/`。界面全部由代码生成（`ui/kit.ts`），不拖 prefab。
 3. **分层**：`client/assets/scripts/core/` 是纯逻辑：不 import `cc`，不碰节点、存储、时间、`Math.random`（时间由调用方传入，随机用传入种子的 `Rng`）。依赖只能向下：`pages / game → ui → services → core`，`services → platform`。
 4. **平台隔离**：`wx`、原生桥等平台调用只允许出现在 `client/assets/scripts/platform/`；其它代码走 `App.platform`，按能力（`hasCapability`）而不是按平台 id 分支。
@@ -62,7 +62,7 @@
 
 ```bash
 # Mac 上（需要 Cocos Creator 3.8.8）
-./run.sh                       # 拉最新代码 → 构建网页版 → 起本地服务 → 用独立 Chrome 窗口打开（试玩模式：金币、生命、技能加满，所有关都能点开）
+./run.sh                       # 拉最新代码 → 构建网页版 → 起本地服务 → 用独立 Chrome 窗口打开（试玩模式：金币、生命、技能加满，所有关都能点开，按关号开放的功能、技能、收藏册全部开着）
 ./run.sh level 12              # 同上，直接进第 12 关
 ./run.sh auto [起] [止]        # 机器人代打：过关自动下一关、输了重打
 ./run.sh page shop             # 启动后直接打开某一页（shop、map、levels、tasks、daily、wheel、collect、lab…）

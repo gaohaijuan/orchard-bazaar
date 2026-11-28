@@ -1,8 +1,8 @@
 // 微信小游戏的「首屏」：引擎脚本还没加载完的那一两秒画什么。构建时这份文件覆盖 Cocos 模板里的同名文件
 // （client/build-templates/wechatgame/ 下的文件会原样拷进构建产物）。
-// Cocos 原版在这里画它自己的 logo、标语和进度条（启动时先闪一下 Cocos 的界面，去掉）。
+// Cocos 默认模板在这里画它自己的 logo、标语和进度条（启动时先闪一下 Cocos 的界面，去掉）。
 // 我们只铺一层和加载页（ui/loading.ts）底色相同的蓝色，引擎起来后加载页接着出现，画面不跳。
-// 接口和原版一样：game.js 调 start → setProgress → end。WebGL 上下文的创建方式也照原版，引擎之后会复用同一个上下文。
+// 沿用引擎启动接口：game.js 调 start → setProgress → end。WebGL 上下文的创建方式也沿用引擎默认流程，引擎之后会复用同一个上下文。
 
 /** 加载页的底色 rgb(40, 150, 210)，和 ui/loading.ts 一致 */
 const BG = [40 / 255, 150 / 255, 210 / 255, 1];
@@ -49,7 +49,7 @@ function start(alpha, antialias, useWebgl2) {
   options.alpha = alpha === 'true';
   options.antialias = antialias !== 'false';
   if (useWebgl2 === 'true') gl = window.canvas.getContext('webgl2', options);
-  // 和原版一样：拿到 WebGL2 上下文就告诉引擎支持 WebGL2，否则退回 WebGL1
+  // 引擎初始化时，拿到 WebGL2 上下文就告诉引擎支持 WebGL2，否则退回 WebGL1
   if (gl) {
     window.WebGL2RenderingContext = true;
   } else {

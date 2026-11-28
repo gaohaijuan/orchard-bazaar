@@ -22,19 +22,49 @@ export class PlatformDebug extends PlatformBase {
   /** 今天每个广告位展示了几次（广告测试页看） */
   shown: Record<string, number> = {};
   private privacyUrl = '';
+  private storeUrl = '';
+  /**
+   * 模拟云存档：地址栏 ?cloud=1 才有（./run.sh 后面加 cloud=1 不行，要在地址栏手动加）。「云端」是本地存储里的另一个键，
+   * 控制台 gsDebug.App.platform.cloudLoad() / cloudSave(…) 能看能改，用来试换设备；?cloud=fail 模拟读不到云端
+   */
+  private cloud: '' | 'on' | 'fail' = '';
 
   override async init(): Promise<void> {
     const q = this.launchQuery().ads;
     const cfg = await loadPlatformConfig();
-    this.hasAds = q === '1' ? true : q === '0' ? false : cfg.adsEnabled === true;
+    // 网页正式包（./package.sh 4，给玩家玩的）没有真广告：不出任何广告入口，不然模拟广告白发奖励。模拟广告只在开发版里用
+    this.hasAds = !this.isDevBuild() ? false : q === '1' ? true : q === '0' ? false : cfg.adsEnabled === true;
     // 网页调试带 App 的全部语言；?lang=ja 这样指定系统语言（看各语言的默认选择）
     if (cfg.languages?.app?.length) this.languages = cfg.languages.app;
     this.adsOn = this.hasAds;
     this.privacyUrl = cfg.privacyPolicy ?? '';
+    this.storeUrl = cfg.store?.android || cfg.store?.ios || '';
+    const c = this.launchQuery().cloud;
+    this.cloud = !this.isDevBuild() ? '' : c === '1' ? 'on' : c === 'fail' ? 'fail' : '';
+  }
+
+  override async cloudLoad(): Promise<string | null> {
+    await new Promise((r) => setTimeout(r, 500));
+    if (this.cloud !== 'on') return null;
+    return this.loadData('cloud_debug');
+  }
+
+  override async cloudSave(text: string): Promise<boolean> {
+    await new Promise((r) => setTimeout(r, 500));
+    if (this.cloud !== 'on') return false;
+    this.saveData('cloud_debug', text);
+    console.info('[调试] 云存档写上去了', text.length, '字');
+    return true;
   }
 
   override openPrivacyPolicy(): void {
     if (this.privacyUrl) sys.openURL(this.privacyUrl);
+  }
+
+  /** 网页：配了商店页就打开，没配（开发版才会有入口）只记一行日志 */
+  override openRating(): void {
+    if (this.storeUrl) sys.openURL(this.storeUrl);
+    else console.info('[调试] 给个好评：game.json 还没有商店页（Android 包名还是 com.example、iOS 没填 appStoreId）');
   }
 
   override systemLanguage(): string {
@@ -105,9 +135,12 @@ export class PlatformDebug extends PlatformBase {
   }
 
   override hasCapability(cap: Capability): boolean {
-    if (cap === 'ads') return this.hasAds;
+    if (cap === 'ads' || cap === 'banner') return this.hasAds;
     if (cap === 'ad_test') return this.hasAds;
     if (cap === 'privacy_policy') return this.privacyUrl !== '';
+    if (cap === 'cloud_save') return this.cloud !== '';
+    // 开发版（./run.sh）一直有入口方便看界面；网页正式包只有配了商店页才有
+    if (cap === 'rate') return this.isDevBuild() || this.storeUrl !== '';
     return cap === 'friend_rank' || cap === 'share' || cap === 'vibrate';
   }
 

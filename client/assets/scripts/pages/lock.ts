@@ -19,6 +19,8 @@ const NAME: Record<string, string> = {
   wheel: 'H_FEAT_WHEEL',
   signin: 'H_FEAT_SIGNIN',
   levelSelect: 'H_FEAT_LEVELS',
+  challenge: 'H_FEAT_CHALLENGE',
+  endless: 'H_FEAT_ENDLESS',
 };
 const ART: Record<string, string> = {
   album: 'icon/tab_collect',
@@ -27,6 +29,8 @@ const ART: Record<string, string> = {
   wheel: 'icon/entry_wheel',
   signin: 'icon/entry_signin',
   levelSelect: 'icon/entry_levels',
+  challenge: 'icon/entry_challenge',
+  endless: 'icon/entry_endless',
 };
 
 /** 一份奖励换成预览格：金币、技能（每种 n 个 → ×技能数 × n）、无限生命 */

@@ -3,6 +3,9 @@
     "rv_double_coin": {
       "type": "rewarded"
     },
+    "rv_finish": {
+      "type": "rewarded"
+    },
     "rv_revive": {
       "type": "rewarded"
     },
@@ -24,6 +27,9 @@
     "rv_signin_double": {
       "type": "rewarded"
     },
+    "rv_special": {
+      "type": "rewarded"
+    },
     "int_level_end": {
       "type": "interstitial"
     },
@@ -31,10 +37,13 @@
       "type": "banner"
     }
   },
+  "quietUntilLevel": 10,
   "interstitial": {
-    "minLevel": 8,
-    "minSeconds": 90,
-    "minLevelsBetween": 2,
-    "skipAfterRewardedSeconds": 60
+    "minLevel": 11,
+    "minSeconds": 60,
+    "minLevelsBetween": 0,
+    "skipAfterRewardedSeconds": 60,
+    "protectByDay": [5, 2],
+    "cdByDay": [180, 120]
   }
 }

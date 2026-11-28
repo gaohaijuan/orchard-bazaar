@@ -1,8 +1,6 @@
 # 局内场地美术（第一批）
 
-> 状态：**待用户确认主题和吉祥物后再出图**（`docs/03` 第 2 节还没填）。现在游戏里是程序画的占位（`client/assets/scripts/game/draw.ts`），出图后同名替换，版式和动效不变（`docs/ux/game.md`、`docs/ux/result.md`）。
->
-> 原创：不参照 `docs/reference/` 里的任何截图和录像，也不把它们交给出图工具（CLAUDE.md 硬性约束 1）。
+> 状态：**全部已出图**（2026-11-22，Codex，参照图 `art/style/anchor.png` = 花的整张原图）。花、花盆的原图和提示词在 `art/approved/board/`；其余的提示词在 `art/approved/board/prompts.json`（原图不进仓库，在 `art/raw/codex-all/`），`client/tools/art/cut_sheet.py` 切图。主题定为「花园」，吉祥物是戴草帽的小刺猬园丁（`card/m_wave`、`m_cheer`、`m_sad`）。（`docs/03` 第 2 节还没填）。现在游戏里是程序画的占位（`client/assets/scripts/game/draw.ts`），出图后同名替换，版式和动效不变（`docs/ux/game.md`、`docs/ux/result.md`）。
 
 ## 方向（建议，等确认）
 

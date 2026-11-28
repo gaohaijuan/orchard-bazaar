@@ -1,32 +1,48 @@
 // 各页共用的弹窗：恭喜获得 / 十连、金币不足、离开确认、生命、设置 / 暂停、新收藏卡翻面、看广告。
 // 版式见 docs/09。
-import { Color, Label, Node, Sprite, Vec3, tween, UITransform } from 'cc';
+import { Color, Font, Label, Node, Sprite, Vec3, tween, UITransform } from 'cc';
 import type { CardResult, Prize } from '../core/meta/save';
 import type { AdResult } from '../platform/platformBase';
 import * as Cards from '../core/meta/cards';
 import * as Lives from '../core/meta/lives';
 import * as Meta from '../core/meta/meta';
+import * as PlayerData from '../core/meta/playerData';
+import * as Skills from '../core/meta/skills';
 import * as Tasks from '../core/meta/tasks';
 import { App } from '../services/app';
 import { buzz, applySettings, sfx } from '../services/audio';
 import { adNow, now, today } from '../services/clock';
 import * as fx from './fx';
 import { LANGUAGE_NAMES, language, setLanguage, tr } from './i18n';
-import { at, box, button, COLOR, DARK_INK, fit, fmt, hex, img, INK, onTap, opacity, setImg, setInk, slice, text, textWidth, twoLines } from './kit';
+import type { Btn } from './kit';
+import { at, box, button, COLOR, DARK_INK, fit, fmt, hex, img, INK, keyButton, onTap, opacity, setImg, setInk, slice, text, textWidth, twoLines } from './kit';
 
 /** 语言选择里没选中那一段的字色 */
 const SEG_DIM = hex('#5E86C0');
 import { openPopup, Popup } from './popup';
-import { fontFor, loadFont, uiFont } from './res';
+import { fontFor, loadFrames, uiFont, useFont } from './res';
 import { Screen } from './screen';
 import { ui } from './shell';
 import { lab } from '../devtools/levelLab';
+import * as TestMode from '../devtools/testMode';
 
 // ---------------------------------------------------------------- 看广告
+
+/**
+ * 这里该不该出看广告的入口（这一版有广告、现在也拉到了）。顺手记一笔 ad_offer（placement、available 1 / 0）：
+ * 拉不到广告时入口不出现（docs/01），不记就看不出玩家有多少次本来可以看却没给（docs/05 第 7 节）
+ */
+export function offerAd(placement: string): boolean {
+  if (!App.platform.hasCapability('ads')) return false;
+  const on = App.platform.adsAvailable();
+  App.platform.track('ad_offer', { placement, available: on ? 1 : 0 });
+  return on;
+}
 
 /** 看激励视频。看完返回 true；没看完、不可用返回 false（不可用时提示，docs/01） */
 export async function watchAd(placement: string): Promise<boolean> {
   if (!App.platform.adsAvailable()) {
+    App.platform.track('ad_rewarded_result', { placement, result: 'unavailable' });
     ui.toast(tr('UI_AD_UNAVAILABLE'));
     return false;
   }
@@ -40,6 +56,7 @@ export async function watchAd(placement: string): Promise<boolean> {
   } finally {
     ui.busy(false);
   }
+  App.platform.track('ad_rewarded_result', { placement, result: r });
   if (r === 'done') {
     Meta.markRewarded(App.save.data, adNow());
     Tasks.add(App.save.data, App.config.eco, today(), 'ad');
@@ -78,7 +95,7 @@ export function prizeItems(prizes: Prize[]): PrizeItem[] {
   const out: PrizeItem[] = [];
   for (const p of prizes) {
     if (p.kind === 'coin') out.push({ icon: 'icon/coin', amount: String(p.amount), name: tr('PRIZE_COINS') });
-    else if (p.kind === 'skill') out.push({ icon: skillIcon(p.skill ?? 'shuffle'), amount: `×${p.amount ?? 1}`, name: skillName(p.skill ?? 'shuffle') });
+    else if (p.kind === 'skill') out.push({ icon: skillIcon(p.skill ?? 'hint'), amount: `×${p.amount ?? 1}`, name: skillName(p.skill ?? 'hint') });
     else if (p.kind === 'inf_life') out.push({ icon: 'icon/heart_inf', amount: tr('UI_MINUTES', p.amount ?? 0) });
     else if (p.kind === 'frame') out.push({ icon: 'kit/fx_ring', amount: tr('H_PRIZE_FRAME') });
     else if (p.kind === 'card' && p.card_id) out.push({ icon: `card/${p.card_id}`, amount: tr(`UI_RARITY_${(p.rarity ?? 'common').toUpperCase()}`), rarity: p.rarity, name: cardName(p.card_id) });
@@ -210,7 +227,7 @@ export function needCoins(short: number, after?: () => void): void {
   const l = text(p.body, tr('H_NEED_COINS_LINE', short), 40);
   at(l.node, 0, -40);
   const left = Meta.freeCoinLeft(App.save.data, eco, today());
-  if (left > 0 && App.platform.adsAvailable()) {
+  if (left > 0 && offerAd('rv_free_coin')) {
     const b = button(p.body, {
       color: 'yellow',
       w: 480,
@@ -272,7 +289,7 @@ export function livesPopup(onChange?: () => void): void {
   const s = App.save.data;
   const day = today();
   const adLeft = Lives.adLeft(s, eco, day);
-  const adOn = adLeft > 0 && App.platform.adsAvailable();
+  const adOn = adLeft > 0 && offerAd('rv_life');
   // 按钮两个一行：有看广告那个是三个、两行；没有（第一版不接广告）只有一行，弹窗跟着矮一截（底下空太多）
   const rows = adOn ? 2 : 1;
   const ROW_H = 112;
@@ -290,8 +307,20 @@ export function livesPopup(onChange?: () => void): void {
   at(pill, 0, top - 183);
   const tIcon = img(pill, 'kit/ic_timer', 40, 40, 'icon');
   const tLabel = text(pill, '', 32);
+  // 补满的价钱随缺几条变（Lives.refillPrice）：回了一条命、买了一条，键上的数跟着改
+  let refillBtn: Btn | null = null;
+  let refillShown = -1;
+  const refillPrice = () => Lives.refillPrice(s, eco, now());
   const refresh = () => {
     const t = now();
+    const price = refillPrice();
+    if (refillBtn && price > 0 && price !== refillShown) {
+      refillShown = price;
+      const row = refillBtn.node.getChildByName('row');
+      row?.getChildByName('l1')?.destroy();
+      row?.getChildByName('l2')?.destroy();
+      twoLines(refillBtn, tr('H_REFILL'), fmt(price), 'icon/coin');
+    }
     const n = Lives.count(s, eco, t);
     hearts.forEach((h, i) => ((h.getComponent(Sprite) as Sprite).grayscale = i >= n));
     const inf = Lives.isUnlimited(s, t);
@@ -317,7 +346,7 @@ export function livesPopup(onChange?: () => void): void {
   };
   const isFull = () => Lives.count(s, eco, now()) >= eco.lives.max;
   // [颜色, 主文字, 主文字前的图标, 小字, 小字前的图标, 能不能点, 点了做什么]
-  type Opt = { color: 'yellow' | 'blue' | 'green'; main: string; mainIcon: string | null; sub: string; subIcon: string | null; on: boolean; tap: () => void };
+  type Opt = { color: 'yellow' | 'blue' | 'green'; main: string; mainIcon: string | null; sub: string; subIcon: string | null; on: boolean; tap: () => void; refill?: boolean };
   const opts: Opt[] = [];
   if (adOn) {
     opts.push({
@@ -357,12 +386,13 @@ export function livesPopup(onChange?: () => void): void {
     color: 'green',
     main: tr('H_REFILL'),
     mainIcon: null,
-    sub: fmt(eco.lives.refillCoins),
+    sub: fmt(refillPrice() || eco.lives.refillCoins),
     subIcon: 'icon/coin',
     on: true,
+    refill: true,
     tap: () => {
       if (isFull()) return ui.toast(tr('H_LIVES_FULL'));
-      if (!spend(eco.lives.refillCoins)) return;
+      if (!spend(refillPrice())) return;
       Lives.buyRefill(s, eco, now());
       changed();
     },
@@ -381,6 +411,10 @@ export function livesPopup(onChange?: () => void): void {
       at(b.node, wide ? 0 : (k - 0.5) * (W + G), y);
       twoLines(b, o.main, o.sub, o.subIcon, o.mainIcon);
       b.setEnabled(o.on);
+      if (o.refill) {
+        refillBtn = b;
+        refillShown = refillPrice();
+      }
     });
     i += row.length;
     y -= H + G;
@@ -410,14 +444,22 @@ export function giftPopup(ids: string[], count: number, onDone: () => void): voi
 /** 两段切换键上的短名字（「简体中文」放不下） */
 const SEG_NAME: Record<string, string> = { zh_CN: '中文', en: 'English' };
 
-/** 换语言：先读好这种语言的字体，再换文案（换文案会重画整个界面、关掉弹窗），记进存档 */
+/** 换语言的选择序号：字体要等读（首次读韩文字体要几秒），读的时候又选了别的语言，先选的那次晚到的回执不能覆盖后选的 */
+let switchSeq = 0;
+
+/** 换语言：先读好这种语言的字体，再换文案（换文案会重画整个界面、关掉弹窗），记进存档。只有最后一次选择会生效 */
 export async function switchLanguage(lang: string): Promise<void> {
+  const seq = ++switchSeq;
   if (lang === language()) return;
+  let f: Font | null = null;
   try {
-    await loadFont(lang);
+    f = await fontFor(lang);
   } catch (e) {
     console.warn('字体读不出来', e);
   }
+  // 读字体的时候又选了别的语言（包括选回当前这个）：这次作废，字体、语言、存档、界面都不动
+  if (seq !== switchSeq) return;
+  if (f) useFont(f);
   App.save.data.settings.lang = lang;
   App.save.write();
   setLanguage(lang);
@@ -460,9 +502,28 @@ function languagePopup(): void {
 
 export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; onRetry?: () => void; onClose?: () => void } = {}): void {
   const s = App.save.data;
-  const extra = (App.platform.hasCapability('ad_test') ? 112 : 0) + (App.platform.hasCapability('privacy_options') ? 112 : 0) + (App.platform.hasCapability('privacy_policy') ? 112 : 0) + (lab.enabled ? 112 : 0);
+  // 测试用的按钮（广告测试、难度调试）只在测试模式里出（devtools/testMode.ts：设置标题 10 秒内连点 10 下）
+  const test = mode === 'home' && TestMode.isOn();
+  const adTest = test && App.platform.hasCapability('ad_test');
+  const labOn = test && lab.enabled;
+  const extra = 112 + (adTest ? 112 : 0) + (App.platform.hasCapability('privacy_options') ? 112 : 0) + (App.platform.hasCapability('privacy_policy') ? 112 : 0) + (labOn ? 112 : 0);
   const h = mode === 'pause' ? 528 : 512 + extra;
   const p = openPopup({ w: 620, h, title: tr(mode === 'pause' ? 'PAUSE_TITLE' : 'UI_SETTINGS'), onClose: o.onClose });
+  // 测试构建支持在设置标题上连点 10 下开关测试模式。
+  const titleBar = mode === 'home' && TestMode.isAvailable() ? p.body.getChildByName('title') : null;
+  if (titleBar) {
+    onTap(
+      titleBar,
+      () => {
+        if (!TestMode.tap(Date.now())) return;
+        // 开着再连点 10 下就关上；不出任何字，别人看不出有这回事
+        TestMode.set(!TestMode.isOn());
+        p.close();
+        settingsPopup(mode, o);
+      },
+      { press: 0, sound: null },
+    );
+  }
   const rows: [string, string, keyof typeof s.settings][] = [
     ['kit/ic_music', 'H_MUSIC', 'music'],
     ['kit/ic_sound', 'H_SOUND', 'sound'],
@@ -529,6 +590,15 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
       onTap(row, () => languagePopup());
     }
     y -= 96 + 16;
+    // 玩法说明 + 给个好评（有商店页的端才有，没有时玩法说明占整行）
+    const rate = App.platform.hasCapability('rate');
+    const help = button(p.body, { color: 'blue', w: rate ? 270 : 556, h: 88, label: tr('UI_HELP'), fontSize: 32, onTap: () => helpPopup() });
+    at(help.node, rate ? -143 : 0, y - 8);
+    if (rate) {
+      const r = button(p.body, { color: 'blue', w: 270, h: 88, label: tr('UI_RATE'), fontSize: 32, onTap: () => App.platform.openRating() });
+      at(r.node, 143, y - 8);
+    }
+    y -= 112;
     // 隐私政策：不管有没有广告都要能打开（苹果 5.1.1、Google Play 用户数据政策，docs/06 第 1 节）
     if (App.platform.hasCapability('privacy_policy')) {
       const b = button(p.body, { color: 'blue', w: 556, h: 88, label: tr('UI_PRIVACY_POLICY'), fontSize: 32, onTap: () => App.platform.openPrivacyPolicy() });
@@ -537,18 +607,28 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
     }
     // 广告的隐私选项（欧洲等地要能随时改同意，docs/10 第 5 节）
     if (App.platform.hasCapability('privacy_options')) {
-      const b = button(p.body, { color: 'blue', w: 556, h: 88, label: tr('UI_PRIVACY_OPTIONS'), fontSize: 32, onTap: () => App.platform.openPrivacyOptions() });
+      const b = button(p.body, {
+        color: 'blue',
+        w: 556,
+        h: 88,
+        label: tr('UI_PRIVACY_OPTIONS'),
+        fontSize: 32,
+        // 表单打不开（没网）：提示一句，不然点了没反应
+        onTap: async () => {
+          if (!(await App.platform.openPrivacyOptions())) ui.toast(tr('BOOT_FAIL'));
+        },
+      });
       at(b.node, 0, y - 8);
       y -= 112;
     }
-    if (App.platform.hasCapability('ad_test')) {
+    if (adTest) {
       const b = button(p.body, { color: 'blue', w: 556, h: 88, label: tr('UI_AD_TEST'), fontSize: 32, onTap: () => (p.close(), ui.go('adtest')) });
       at(b.node, 0, y - 8);
       y -= 112;
     }
-    // 难度调试页（开发版才有，devtools/；调试用，字直接写）
-    if (lab.enabled) {
-      const b = button(p.body, { color: 'blue', w: 556, h: 88, label: '难度调试', fontSize: 32, onTap: () => (p.close(), ui.go('lab')) });
+    // 难度调试页（测试模式才有，devtools/；挑题、看路线、机器人代打、作弊键；调试用，字直接写）
+    if (labOn) {
+      const b = button(p.body, { color: 'blue', w: 556, h: 88, label: '难度调试 · 机器人代打', fontSize: 32, onTap: () => (p.close(), ui.go('lab')) });
       at(b.node, 0, y - 8);
     }
   } else {
@@ -557,6 +637,60 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
     const retry = button(p.body, { color: 'green', w: 270, h: 112, label: tr('H_RETRY'), fontSize: 40, onTap: () => (p.close(), o.onRetry?.()) });
     at(retry.node, 143, y - 24);
   }
+}
+
+// ---------------------------------------------------------------- 玩法说明
+
+/** 道具的一句话说明（玩法说明里，解锁了的道具才有） */
+const SKILL_TIP: Record<string, string> = { undo: 'BOOT_TIP_4', hint: 'BOOT_TIP_5', rope: 'BOOT_TIP_3', fill: 'TIP_FILL' };
+
+/**
+ * 设置里的「玩法说明」：一页一条，左右翻。基本玩法 → 已经打到的关的说明（问号花、藤蔓锁……）→ 碰到过的特殊玩法 → 解锁了的道具。
+ * 还没碰到的不剧透
+ */
+export function helpPopup(): void {
+  const s = App.save.data;
+  const eco = App.config.eco;
+  const pages: [string, string][] = [['icon/star', 'TIP_DRAG']];
+  const tips = App.config.ui.tips;
+  for (const lv of Object.keys(tips).map(Number).sort((a, b) => a - b)) {
+    if (lv > App.unlockLevel()) continue;
+    for (const key of tips[String(lv)].split(',')) pages.push(['icon/star', key]);
+  }
+  for (const key of ['TIP_SWAP', 'TIP_ICE', 'TIP_CAP', 'TIP_ROWS']) if (PlayerData.tipSeen(s, key)) pages.push(['icon/star', key]);
+  for (const id of Skills.ids(eco)) {
+    if (SKILL_TIP[id] && Skills.isUnlocked(eco, id, App.unlockLevel())) pages.push([`icon/skill_${id}`, SKILL_TIP[id]]);
+  }
+  const p = openPopup({ w: 620, h: 620, title: tr('UI_HELP') });
+  const holder = box('page', p.body, 620, 460);
+  at(holder, 0, 40);
+  const pageNo = text(p.body, '', 30);
+  at(pageNo.node, 0, -232);
+  const prev = keyButton(p.body, 'blue', 'kit/ic_back', 80, () => show(i - 1));
+  at(prev, -200, -232);
+  const next = keyButton(p.body, 'blue', 'kit/ic_back', 80, () => show(i + 1));
+  at(next, 200, -232);
+  (next.getChildByName('glyph') as Node).setScale(-1, 1, 1);
+  let i = 0;
+  const show = (k: number): void => {
+    if (k < 0 || k >= pages.length) return;
+    const dir = Math.sign(k - i);
+    i = k;
+    holder.destroyAllChildren();
+    const [icon, key] = pages[k];
+    const ic = img(holder, icon, 170, 170, 'icon');
+    at(ic, 0, 110);
+    const l = text(holder, tr(key), 32, { width: 540 });
+    at(l.node, 0, -70);
+    pageNo.string = `${k + 1} / ${pages.length}`;
+    opacity(prev).opacity = k === 0 ? 90 : 255;
+    opacity(next).opacity = k === pages.length - 1 ? 90 : 255;
+    if (dir !== 0) {
+      holder.setPosition(dir * 80, 40, 0);
+      tween(holder).to(0.16, { position: new Vec3(0, 40, 0) }, { easing: 'quadOut' }).start();
+    }
+  };
+  show(0);
 }
 
 // ---------------------------------------------------------------- 新收藏卡
@@ -578,6 +712,8 @@ export function revealCards(cards: CardResult[], done?: () => void): void {
     done?.();
     return;
   }
+  // 卡面不预读（几十张大图，docs/04 第 7 节）：开第一张时把这几张都读上，翻面前大多已经读好（读过、正在读的不重复读）
+  void loadFrames(cards.map((x) => `card/${x.id}`)).catch(() => undefined);
   const [c, ...rest] = cards;
   const p = openPopup({ w: Screen.W, h: Screen.H, noClose: true, mascot: null, onClose: () => revealCards(rest, done) });
   const panel = p.body.getChildByName('frame');

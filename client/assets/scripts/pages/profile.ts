@@ -1,4 +1,4 @@
-// 个人资料弹窗（docs/01）：头像（领过终极大奖加金框）、昵称、当前关、最高连击、收藏进度。
+// 个人资料弹窗（docs/01 4.19）：头像（领过终极大奖加金框）、昵称，下面八格战绩：当前关、三星关数、连胜、最高连胜、最佳连击、最高 IQ、无尽最好、收藏进度。
 // 点头像可以换成收藏里已有的卡（或换回平台头像）。
 import { Sprite } from 'cc';
 import * as Album from '../core/meta/album';
@@ -21,10 +21,10 @@ export function avatarPath(): string {
 export function profilePopup(): void {
   const s = App.save.data;
   const eco = App.config.eco;
-  const h = 640;
+  const h = 780;
   const p = openPopup({ w: 620, h, title: tr('PROFILE_TITLE'), mascot: null, tapOutside: true });
   const frame = img(p.body, 'skin/f_avatar', 190, 190, 'avatar');
-  at(frame, -150, h / 2 - 160);
+  at(frame, -150, h / 2 - 130);
   img(frame, avatarPath(), 160, 160, 'img');
   // 换头像：名字下面一个蓝色小按钮（原来头像下面一行黄色小字，白底上看不清）；点头像本身也能换
   const pick = () => {
@@ -33,13 +33,13 @@ export function profilePopup(): void {
   };
   onTap(frame, pick);
   const edit = button(p.body, { color: 'blue', w: 200, h: 68, label: tr('PROFILE_CHANGE_AVATAR'), fontSize: 30, onTap: pick });
-  at(edit.node, -30 + 100, h / 2 - 160 - 48);
+  at(edit.node, -30 + 100, h / 2 - 130 - 48);
   if (Album.hasFrame(s)) {
     const ring = img(frame, 'kit/fx_ring', 210, 210, 'frame');
     (ring.getComponent(Sprite) as Sprite).color = COLOR.yellow;
   }
   const name = text(p.body, tr('PROFILE_DEFAULT_NAME'), 46, { align: 'left' });
-  at(name.node, -30, h / 2 - 160 + 36);
+  at(name.node, -30, h / 2 - 130 + 36);
   fit(name, 330, 46, 28);
   void App.platform.getProfile().then((pr) => {
     if (pr?.nickname && name.isValid) name.string = pr.nickname;
@@ -47,18 +47,30 @@ export function profilePopup(): void {
   const books = Album.books(eco);
   const total = books.reduce((a, b) => a + b.cards.length, 0);
   const got = books.reduce((a, _b, i) => a + Album.have(s, eco, i), 0);
-  const rows: [string, string][] = [
+  const three = Object.values(s.stars).filter((n) => n >= 3).length;
+  // 两列小格：上面一行小字是名字，下面大字是数（docs/01 4.19）；没玩过的写「—」
+  const dash = (n: number) => (n > 0 ? String(n) : '—');
+  const tiles: [string, string][] = [
     [tr('PROFILE_LEVEL'), tr('UI_LEVEL', s.level)],
+    [tr('PROFILE_STARS'), String(three)],
+    [tr('PROFILE_STREAK'), String(s.streak.now)],
+    [tr('PROFILE_BEST_STREAK'), String(s.streak.best)],
     [tr('PROFILE_BEST_COMBO'), String(s.bestCombo)],
+    [tr('PROFILE_BEST_IQ'), dash(s.bestIq)],
+    [tr('H_FEAT_ENDLESS'), dash(s.endlessBest)],
     [tr('PROFILE_CARDS'), `${got}/${total}`],
   ];
-  rows.forEach(([k, v], i) => {
-    const row = slice(p.body, 'kit/row', 540, 92, 'row');
-    at(row, 0, h / 2 - 350 - i * 106);
-    at(text(row, k, 38, { align: 'left' }).node, -240, 0);
-    const pill = slice(row, 'kit/capsule', 200, 66, 'v');
-    at(pill, 150, 0);
-    text(pill, v, 36);
+  const TW = 262;
+  const TH = 112;
+  tiles.forEach(([k, v], i) => {
+    const tile = slice(p.body, 'kit/row', TW, TH, 'stat');
+    at(tile, (i % 2 === 0 ? -1 : 1) * (TW / 2 + 8), h / 2 - 300 - Math.floor(i / 2) * (TH + 14));
+    const name = text(tile, k, 26);
+    at(name.node, 0, 28);
+    fit(name, TW - 24, 26, 18);
+    const val = text(tile, v, 42);
+    at(val.node, 0, -18);
+    fit(val, TW - 24, 42, 26);
   });
 }
 
