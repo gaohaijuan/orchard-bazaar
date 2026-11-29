@@ -1,9 +1,9 @@
-# 果园集市（工作名，正式名待定）
+# 果园集市 / Orchard Bazaar
 
 > 基于开发底座 [game-scaffold](https://github.com/crazyniu/game-scaffold) 做的游戏。开工步骤见 `docs/00-新游戏开工清单.md`，当前进度见 `docs/07-里程碑.md`。
 >
 > - 来历：2026-11-29 起，代码换成用户之前做的同类游戏 Flower Sort（`flowersort2-main.zip`）的整套代码（玩法、160 关、特殊挑战、计时无尽、主题轮换、外围系统都照它），**只换画面**：画风是用户选定的「A 果园集市」（`art/briefs/orchard-reskin.md`，效果图 `art/raw/round4/A_orchard/`），花换成 10 种水果、花盆换成藤篮。规则、关卡和数值照 Flower Sort，不改
-> - 游戏名：待定（`game.json` 的 `name` 暂写「果园集市 / Orchard Market」；候选：圆圆果集 / Capycord Orchard、晴果串串 / Sunpome Strings），用户确认后再改
+> - 游戏名：**果园集市 / 果園集市 / Orchard Bazaar**（日文「果樹園マルシェ」、韩文「과수원 장터」，其余语言用英文名；商店标题拟用「Orchard Bazaar: Fruit Sort」）。2026-11-29 用户交给 AI 定，查过 Google Play 和 App Store（美、中、台、日、韩、英、德）没有同名应用，包名 `com.tengdagames.orchardbazaar` 未被占用；正式商标查询在上架前按 `docs/06` 做
 > - 代号：`starringcharge`（`game.json` 的 `codeName`，本项目原来的代号，和 Flower Sort 的 `flowersort` 分开，存档不串）
 > - **发布身份是本项目自己的**：用公司「郑州腾达游戏科技有限公司 / Tengda Games」的 Google Play 组织账号和 AdMob 账号（用户 2026-11-29 定用新账号、不和 Flower Sort 共用；公司账号现状见用户层技能 game-studio-pipeline 的 `references/00-company-accounts.md`）。包名按公司约定 `com.tengdagames.<英文名小写>`，到测试阶段建 Play 应用时再定（现在是占位）；AdMob 应用和广告位、Firebase、Play 游戏服务、上传密钥、商店文案都不沿用 Flower Sort 的（`dabudian.top.flowersort` 等）
 > - **开发流程照用户层技能 game-studio-pipeline**：简单活派 Windows Codex（gpt-6.2-astra，xhigh），复杂活自己做；每修一个问题升一个版本号，修完就提交、打包；测试与上架按它的 10 号分册走；本文件的规矩优先

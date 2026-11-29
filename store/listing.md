@@ -6,7 +6,7 @@
 > **下面的文案还是 Flower Sort 的**（这套代码从它换皮而来）。主题换成果园集市，名字定下来以后整份重写。
 
 - 包名：待定（`game.json` 现在是 `com.example.starringcharge` 占位；不用 Flower Sort 的 `dabudian.top.flowersort`）
-- 名称：待定（`game.json` 的 `name` 暂写「果园集市 / Orchard Market」；候选：圆圆果集 / Capycord Orchard、晴果串串 / Sunpome Strings）
+- 名称：果园集市 / 果園集市 / Orchard Bazaar（日「果樹園マルシェ」、韩「과수원 장터」）；商店标题拟用「Orchard Bazaar: Fruit Sort」（26 字符，Play 上限 30）；拟用包名 `com.tengdagames.orchardbazaar`（测试阶段建 Play 应用时写进 `game.json`）
 - 类别：App Store「游戏 → 解谜」，副类别「休闲」；Google Play「解谜」
 - 内购：没有；广告：有（AdMob）
 - 上架图：`store/images/`（`./store/gen.sh` 出图 → `python3 tools/store/export.py` 导出），每种语言 5 张，Google Play 置顶大图各语言共用一张

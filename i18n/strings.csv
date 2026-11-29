@@ -6,7 +6,7 @@ ALBUM_TAKE,领取,Claim,領取,受け取る,받기,Holen,Prendre,Recoger,Pegar,P
 BOOT_FAIL,网络不太好，加载失败,Couldn't load. Check your connection,網路不太好，載入失敗,読み込めませんでした。通信を確認してね,불러오지 못했어요. 연결을 확인해 주세요,Laden fehlgeschlagen. Prüfe deine Verbindung,Échec du chargement. Vérifie ta connexion,No se pudo cargar. Revisa tu conexión,Falha ao carregar. Verifique sua conexão,Caricamento non riuscito. Controlla la connessione,Не удалось загрузить. Проверь интернет,Yüklenemedi. Bağlantını kontrol et
 BOOT_HEALTH,"抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。
 适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。",,,,,,,,,,,
-BOOT_NAME,果园集市,Orchard Market,果園集市,Orchard Market,Orchard Market,Orchard Market,Orchard Market,Orchard Market,Orchard Market,Orchard Market,Orchard Market,Orchard Market
+BOOT_NAME,果园集市,Orchard Bazaar,果園集市,果樹園マルシェ,과수원 장터,Orchard Bazaar,Orchard Bazaar,Orchard Bazaar,Orchard Bazaar,Orchard Bazaar,Orchard Bazaar,Orchard Bazaar
 BOOT_RETRY,重试,Retry,重試,もう一度,다시 시도,Nochmal,Réessayer,Reintentar,Tentar de novo,Riprova,Повторить,Tekrar dene
 BOOT_TIP_1,把水果拖到同色水果下方,Drag fruit under a matching fruit,把水果拖到同色水果下方,同じ色の果物の下へドラッグ,같은 색 과일 밑으로 끌어요,Zieh Obst unter die gleiche Farbe,Glisse sous un fruit assorti,Arrastra bajo su color,Junte frutas da mesma cor,Metti sotto lo stesso colore,Тяни под фрукт в тон,Aynı renge çek
 BOOT_TIP_2,按篮子颜色挂满绳就收一篮,Fill the rope in the basket’s color,按籃子顏色掛滿繩就收一籃,かごと同じ色で満たすと収穫,바구니 색으로 줄을 채워요,Füll das Seil in Korbfarbe,Remplis avec la couleur du panier,Llena con el color del cesto,Encha a corda na cor da cesta,Riempi col colore del cesto,Заполни верёвку в цвет корзины,İpi sepetin rengiyle doldur
@@ -118,7 +118,7 @@ H_RETRY,重试,Retry,重試,もう一度,다시 하기,Nochmal,Rejouer,Reintenta
 H_REVIVE_AD,复活,Revive,復活,復活,부활,Weiter,Reprendre,Revivir,Reviver,Riprova,Продолжить,Canlan
 H_REVIVE_LINE,复活后接着玩,Revive and keep going,復活後接著玩,復活してつづけよう,부활해서 계속해요,Wiederbeleben und weiter,Reprends la partie,Revive y sigue jugando,Reviva e continue,Torna in gioco e continua,Вернись в игру,Canlan ve devam et
 H_SKILL_HINT,提示,Hint,提示,ヒント,힌트,Tipp,Indice,Pista,Dica,Aiuto,Совет,İpucu
-H_SKILL_FILL,收篮,Pack,收籃,収穫,수확,Ernten,Cueille,Recoge,Colher,Cogli,Собрать,Topla
+H_SKILL_FILL,收篮,Fill,收籃,収穫,수확,Ernten,Cueille,Recoge,Colher,Cogli,Собрать,Topla
 H_SKILL_ROPE,加绳,Rope,加繩,ロープ,줄 추가,Seil,Corde,Cuerda,Corda,Corda,Верёвка,İp
 H_SKILL_UNDO,撤销,Undo,復原,もどす,되돌리기,Zurück,Annuler,Deshacer,Desfazer,Annulla,Назад,Geri al
 H_SOUND,音效,Sound,音效,効果音,효과음,Sound,Sons,Sonido,Sons,Suoni,Звуки,Ses
@@ -223,7 +223,7 @@ UI_PIGGY_TIP,装满金币篮，过关多拿 %d 金币,Full coin basket? Win for 
 SPECIAL_WIN,挑战成功！,Challenge cleared!,挑戰成功！,チャレンジ成功！,챌린지 성공!,Geschafft!,Épreuve réussie !,¡Reto superado!,Desafio concluído!,Evento superato!,Испытание пройдено!,Başardın!
 SPECIAL_WAIT,过了 Lv.%d 再来挑战,Clear Lv.%d for the next challenge,過了 Lv.%d 再來挑戰,Lv.%d クリアで次のチャレンジ,Lv.%d 클리어 후 다음 챌린지,Schaff Lv.%d für die nächste Challenge,Termine Lv.%d pour la prochaine épreuve,Supera Lv.%d para el próximo reto,Passe Lv.%d para o próximo desafio,Supera Lv.%d per il prossimo evento,Пройди Lv.%d для нового испытания,Sonraki etkinlik için Lv.%d
 ENDLESS_OVER,本局结束,Run complete,本局結束,今回の結果,이번 판 결과,Runde vorbei,Partie terminée,Partida terminada,Fim da partida,Partita finita,Забег окончен,Tur bitti
-ENDLESS_POTS,收了 %d 篮,Haul %d,收了 %d 籃,%dかご,%d바구니,%d Körbe,%d lots,%d cestas,%d lotes,Resa %d,Корзин: %d,%d sepet
+ENDLESS_POTS,收了 %d 篮,%d baskets,收了 %d 籃,%dかご,%d바구니,%d Körbe,%d paniers,%d cestas,%d cestas,%d ceste,Корзин: %d,%d sepet
 ENDLESS_BEST,最高 %d 篮,Best %d,最高 %d 籃,最高 %d,최다 %d,Rekord %d,Record %d,Récord %d,Recorde %d,Record %d,Рекорд %d,Rekor %d
 ENDLESS_AGAIN,再来一局,Play again,再來一局,もう一回,한 판 더,Nochmal,Rejouer,Otra vez,Jogar de novo,Ancora,Ещё раз,Tekrar oyna
 UI_LOSE,闯关失败,Level Failed,闖關失敗,失敗…,실패,Verloren,Perdu !,¡Fallaste!,Não deu!,Peccato!,Не вышло,Olmadı!
@@ -274,7 +274,7 @@ TIP_CAP,绳子有长有短，每根挂到头就能收一篮,Ropes come in differ
 TIP_ROWS,上下两排绳，任意两根都能互挪水果,"Two rows of ropes! Move fruit between any two, even across rows.",上下兩排繩，任兩條都能互挪水果,ロープが2段！どのロープ同士でも果物を移せるよ,줄이 두 줄이에요! 어느 줄 사이든 과일을 옮길 수 있어요.,Zwei Reihen Seile! Verschiebe Obst zwischen zwei beliebigen Seilen.,Deux rangées de cordes ! Déplace les fruits entre deux cordes de ton choix.,¡Dos filas de cuerdas! Mueve fruta entre dos cuerdas cualesquiera.,Duas fileiras de cordas! Passe frutas entre duas cordas quaisquer.,Due file di corde! Sposta i frutti tra due corde a scelta.,Верёвки в два ряда! Переноси фрукты между любыми двумя верёвками.,İpler iki sıra! Meyveleri istediğin iki ip arasında taşı.
 UI_HELP,玩法说明,How to Play,玩法說明,遊び方,게임 방법,Spielanleitung,Comment jouer,Cómo jugar,Como jogar,Come si gioca,Как играть,Nasıl oynanır
 UI_RATE,给个好评,Rate Us,給個好評,評価する,평가하기,Bewerten,Noter le jeu,Califícanos,Avalie-nos,Valutaci,Оценить,Puan ver
-TIP_FILL,点收篮会选最快能满的绳，补齐水果，立刻收一篮,"Pack adds fruit to the rope with the fewest gaps, then collects the basket!",點收籃會選最快能滿的繩，補齊水果，立刻收一籃,「収穫」はあと少しで埋まるロープを選び、果物を足してすぐにひとかご収穫するよ,수확을 누르면 가장 빨리 채울 줄에 과일을 보태 바로 한 바구니 거둬요,"Ernten wählt das Seil mit den wenigsten Lücken, ergänzt Obst und sammelt den Korb.",« Cueille » garnit de fruits la corde la plus proche d’être pleine et récolte le panier !,"Recoge elige la cuerda que tiene menos huecos, añade la fruta y recoge la cesta.","Colher escolhe a corda com menos espaços, põe as frutas e recolhe a cesta!",«Cogli» riempie di frutti la corda con meno spazi vuoti e raccoglie il cesto!,"«Собрать» добавит фрукты туда, где меньше всего пустых мест, и заберёт корзину!","Topla, dolmaya en yakın ipe eksik meyveleri ekleyip sepeti toplar!"
+TIP_FILL,点收篮会选最快能满的绳，补齐水果，立刻收一篮,"Fill adds fruit to the rope with the fewest gaps, then collects the basket!",點收籃會選最快能滿的繩，補齊水果，立刻收一籃,「収穫」はあと少しで埋まるロープを選び、果物を足してすぐにひとかご収穫するよ,수확을 누르면 가장 빨리 채울 줄에 과일을 보태 바로 한 바구니 거둬요,"Ernten wählt das Seil mit den wenigsten Lücken, ergänzt Obst und sammelt den Korb.",« Cueille » garnit de fruits la corde la plus proche d’être pleine et récolte le panier !,"Recoge elige la cuerda que tiene menos huecos, añade la fruta y recoge la cesta.","Colher escolhe a corda com menos espaços, põe as frutas e recolhe a cesta!",«Cogli» riempie di frutti la corda con meno spazi vuoti e raccoglie il cesto!,"«Собрать» добавит фрукты туда, где меньше всего пустых мест, и заберёт корзину!","Topla, dolmaya en yakın ipe eksik meyveleri ekleyip sepeti toplar!"
 RESUME_TITLE,接着打？,Resume?,接著打？,続きから？,이어서 할까요?,Weiterspielen?,Reprendre ?,¿Continuar?,Continuar?,Riprendere?,Продолжить?,Devam mı?
 RESUME_LINE,Lv.%d 还没打完，从刚才的地方接着打吗？,Lv.%d isn’t finished. Pick up where you left off?,Lv.%d 還沒打完，從剛才的地方接著打嗎？,Lv.%d が途中です。続きから遊びますか？,Lv.%d 진행 중이에요. 이어서 할까요?,"Lv.%d ist noch offen. Dort weitermachen, wo du warst?",Lv.%d n’est pas fini. Reprendre où tu en étais ?,Lv.%d no está terminado. ¿Sigues donde lo dejaste?,Lv.%d não terminou. Continuar de onde parou?,Lv.%d non è finito. Riprendi da dove eri?,Lv.%d не пройден. Продолжить с того же места?,Lv.%d yarım kaldı. Kaldığın yerden devam mı?
 CLOUD_RESTORED,已读取云端进度,Progress restored from the cloud,已讀取雲端進度,クラウドのデータを読み込みました,클라우드에서 진행 상황을 불러왔어요,Spielstand aus der Cloud geladen,Progression récupérée depuis le cloud,Progreso recuperado de la nube,Progresso recuperado da nuvem,Progressi recuperati dal cloud,Прогресс загружен из облака,İlerleme buluttan yüklendi

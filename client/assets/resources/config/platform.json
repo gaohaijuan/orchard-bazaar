@@ -1,19 +1,19 @@
 {
   "name": {
-    "en": "Orchard Market",
+    "en": "Orchard Bazaar",
     "zh_CN": "果园集市",
     "zh_TW": "果園集市",
-    "ja": "Orchard Market",
-    "ko": "Orchard Market",
-    "de": "Orchard Market",
-    "fr": "Orchard Market",
-    "es": "Orchard Market",
-    "pt": "Orchard Market",
-    "it": "Orchard Market",
-    "ru": "Orchard Market",
-    "tr": "Orchard Market"
+    "ja": "果樹園マルシェ",
+    "ko": "과수원 장터",
+    "de": "Orchard Bazaar",
+    "fr": "Orchard Bazaar",
+    "es": "Orchard Bazaar",
+    "pt": "Orchard Bazaar",
+    "it": "Orchard Bazaar",
+    "ru": "Orchard Bazaar",
+    "tr": "Orchard Bazaar"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "languages": {
     "app": [
       "en",

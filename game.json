@@ -2,18 +2,18 @@
   "_comment": "游戏的身份信息（docs/10-开发底座.md 第 3 节）。做新游戏第一步改这里，然后 ./run.sh native-apply。打包前 tools/native/apply.mjs 按它改写各平台的构建配置和原生工程。下面带 TODO 的要换成自己的",
   "codeName": "starringcharge",
   "name": {
-    "en": "Orchard Market",
+    "en": "Orchard Bazaar",
     "zh_CN": "果园集市",
     "zh_TW": "果園集市",
-    "ja": "Orchard Market",
-    "ko": "Orchard Market",
-    "de": "Orchard Market",
-    "fr": "Orchard Market",
-    "es": "Orchard Market",
-    "pt": "Orchard Market",
-    "it": "Orchard Market",
-    "ru": "Orchard Market",
-    "tr": "Orchard Market"
+    "ja": "果樹園マルシェ",
+    "ko": "과수원 장터",
+    "de": "Orchard Bazaar",
+    "fr": "Orchard Bazaar",
+    "es": "Orchard Bazaar",
+    "pt": "Orchard Bazaar",
+    "it": "Orchard Bazaar",
+    "ru": "Orchard Bazaar",
+    "tr": "Orchard Bazaar"
   },
   "languages": {
     "_comment": "各端带哪些语言；第一个是认不出系统语言时的默认语言。加语言见 docs/10 第 8 节",
@@ -36,11 +36,11 @@
       "en"
     ]
   },
-  "version": "0.1.0",
-  "build": 1,
+  "version": "0.1.1",
+  "build": 2,
   "ios": {
     "bundleId": "com.example.starringcharge",
-    "build": 1,
+    "build": 2,
     "team": "",
     "minVersion": "15.0",
     "appStoreId": "",
