@@ -11,7 +11,7 @@ const PORT = Number(process.env.CDP_PORT ?? 9333);
 const [cmd = 'logs', arg = '6'] = process.argv.slice(2);
 
 const pages = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-const page = pages.find((p) => p.type === 'page' && p.url.includes('localhost'));
+const page = pages.find((p) => p.type === 'page' && /\/\/(localhost|127\.0\.0\.1)[:/]/.test(p.url));
 if (!page) {
   console.error('找不到游戏页面', pages.map((p) => p.url));
   process.exit(1);
