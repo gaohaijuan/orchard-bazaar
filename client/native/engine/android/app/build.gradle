@@ -24,6 +24,8 @@ def GAME_ADS = true
 // 带不带 Play 游戏服务（云存档，docs/01 4.13）：tools/native/apply.mjs 按 game.json 的 android.playGamesAppId 改写（空着 = false）。
 // 关掉时不依赖 Play 游戏 SDK，GameCloud 用 cloud/off 里的空实现
 def GAME_CLOUD = false
+// Windows 候选包在构建后单独签名；即使本机或 Cocos 配了发布签名，也跳过它。
+def gameReleaseSigning = !providers.gradleProperty("gameUnsigned").getOrElse("false").toBoolean() && project.hasProperty("RELEASE_STORE_FILE")
 
 RES_PATH = RES_PATH.replace("\\", "/")
 COCOS_ENGINE_PATH = COCOS_ENGINE_PATH.replace("\\", "/")
@@ -85,7 +87,7 @@ android {
     signingConfigs {
 
        release {
-            if (project.hasProperty("RELEASE_STORE_FILE") && !RELEASE_STORE_FILE.isEmpty()) {
+            if (gameReleaseSigning && !RELEASE_STORE_FILE.isEmpty()) {
                 storeFile file(RELEASE_STORE_FILE)
                 storePassword RELEASE_STORE_PASSWORD
                 keyAlias RELEASE_KEY_ALIAS
@@ -104,7 +106,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (project.hasProperty("RELEASE_STORE_FILE")) {
+            if (gameReleaseSigning) {
                 signingConfig signingConfigs.release
             }
                         
@@ -126,7 +128,10 @@ android {
             jniDebuggable true
             renderscriptDebuggable true
             // resValue  "string", "app_name", "${PROP_APP_NAME}-dbg"
-            // applicationIdSuffix ".debug"
+            // Windows QA 包与 Play 正式版可以同时安装。
+            if (providers.gradleProperty("gameQa").getOrElse("false").toBoolean()) {
+                applicationIdSuffix ".qa"
+            }
         }
     }
 }
