@@ -71,11 +71,17 @@ def store() -> None:
     out.mkdir(parents=True, exist_ok=True)
     square(1024).save(out / 'app_store_1024.png')
     square(512).save(out / 'google_play_512.png')
-    square(144).save(out / 'wechat_144.png')
     print('store icons')
+
+
+def windows() -> None:
+    # 桌面试玩包的快捷方式和应用窗口图标（tools/windows/build-web-play.ps1 拷成试玩目录的 app.ico 和网页的 favicon.ico）
+    rounded(256).save(REPO / 'tools/windows/app.ico', sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    print('windows icon')
 
 
 if __name__ == '__main__':
     ios()
     android()
     store()
+    windows()

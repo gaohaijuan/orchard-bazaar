@@ -53,7 +53,9 @@ $incoming = Join-Path $PlayRoot "incoming_$stamp"
 Copy-Item -LiteralPath $build -Destination $incoming -Recurse
 if (Test-Path -LiteralPath $web) { Move-Item -LiteralPath $web -Destination (Join-Path $PlayRoot "archive\web_$stamp") }
 Move-Item -LiteralPath $incoming -Destination $web
-foreach ($f in 'launch.ps1', 'start.bat', 'static-server.cjs') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination (Join-Path $PlayRoot $f) -Force }
+foreach ($f in 'launch.ps1', 'start.bat', 'static-server.cjs', 'app.ico') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination (Join-Path $PlayRoot $f) -Force }
+# 应用窗口（Edge --app）的图标：网页没有 favicon 时浏览器去要 /favicon.ico
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'app.ico') -Destination (Join-Path $web 'favicon.ico') -Force
 Set-Content -LiteralPath (Join-Path $PlayRoot 'VERSION.txt') -Value "$version $commit $stamp" -Encoding UTF8
 
 Step '4 桌面快捷方式（旧的先备份再改名，只动本游戏的两个）'
@@ -70,8 +72,8 @@ foreach ($kind in @(@{ Label = '试玩'; Arg = '' }, @{ Label = '真实进度'; 
     $lnk.Arguments = $kind.Arg.Trim()
     $lnk.WorkingDirectory = $PlayRoot
     $lnk.WindowStyle = 7
-    $ico = Join-Path $web 'favicon.ico'
-    if (Test-Path -LiteralPath $ico) { $lnk.IconLocation = $ico }
+    $ico = Join-Path $PlayRoot 'app.ico'
+    if (Test-Path -LiteralPath $ico) { $lnk.IconLocation = "$ico,0" }
     $lnk.Save()
     Write-Output "SHORTCUT=$($lnk.FullName)"
 }

@@ -81,7 +81,7 @@
 ./run.sh level-verify          # 全部关卡按参考解能过
 ./run.sh eco-sim               # 金币的账：一天挣多少、花多少、看几次广告（--no-ads、--win=0.5 …）
 ./run.sh native-apply          # 按 game.json 改写各平台构建配置和原生工程（打包时自动跑）
-./run.sh native-icons          # 从 art/approved/logo/logo_1024.png 生成各平台应用图标、iOS 启动屏
+./run.sh native-icons          # 从 art/approved/logo/logo_1024.png 生成各平台应用图标、iOS 启动屏、Windows 试玩包图标
 ./run.sh meta                  # 给新资源补 .meta（结果要提交）
 ./run.sh art-compress          # PNG 量化、背景音乐转 mp3
 ./run.sh font-subset           # 按文案重新裁字体（要原字体，见 client/tools/font_subset.py）
