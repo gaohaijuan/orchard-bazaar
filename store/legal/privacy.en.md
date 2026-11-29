@@ -1,6 +1,6 @@
 # Orchard Bazaar: Fruit Sort Privacy Policy
 
-Android 0.2.9 (20) and later · Effective 29 November 2026
+Android 0.3.0 (21) and later · Effective 29 November 2026
 
 This policy covers Orchard Bazaar: Fruit Sort on Google Play, package `com.tengdagames.orchardbazaar`. The operator is 郑州腾达游戏科技有限公司, listed on Google Play as Tengda Games. Our privacy contact is tengdagames@gmail.com.
 
@@ -8,17 +8,15 @@ This policy covers Orchard Bazaar: Fruit Sort on Google Play, package `com.tengd
 
 You play without an account. The game stores your level progress, stars, coins, items, collection cards, settings and your answer to the age question in its app storage on your device, so you can continue playing. The studio runs no game server and does not receive these records. This version does not allow Android system backup, and it has no cloud save. Clearing the app's storage or uninstalling the game removes this data.
 
-## Your age group and country
+## Your age group
 
-Before the game first needs ads (when you start level 2), it asks for your age group: 12 or under, 13–15, 16–17, 18 or over, or prefer not to say. The question does not suggest any answer and gives no reward for any answer. The answer stays on your device and is not sent to the studio or to Google.
+Before the game could first show an ad (when you clear level 1, before the result screen), it asks for your age group once: 12 or under, 13–17, or 18 or over. The three buttons look the same, none is pre-selected, and no answer gives a reward. The answer stays on your device and is not sent to the studio or to Google. The game does not read your SIM, network, language, time zone, store country, IP address or location to decide anything about ads or statistics.
 
-The game also reads, on the device, the country code of your SIM card and of the mobile network your phone is using. If they differ, either is missing, or the network type does not report a country, the country is treated as unknown. The game does not use your language, time zone, store country, IP address or precise location for this.
+The game uses your answer as follows:
 
-The game uses only these two pieces of information to decide whether ads may be shown and whether usage statistics are collected:
-
-- **12 or under, prefer not to say, or no answer:** the ad service is never started, no ad is requested or shown, and no usage statistics are collected. You can still play the whole game for free.
-- **13–17:** ads and statistics are turned on only in the United Kingdom (where the SIM and network country both say so). Ad requests are marked for child treatment and limited to content rated G: no personalised ads, no remarketing, and the advertising ID is not used. Only rewarded videos you choose to watch are offered. Elsewhere, players aged 13–17 are treated like the group above.
-- **18 or over:** ads are shown according to your privacy choices, with content rated up to T.
+- **Under 18 (12 or under, or 13–17):** ad requests are marked as directed to a child and limited to content rated G. Google then shows no personalised ads, no remarketing, and does not use the advertising ID; Google's privacy form is not shown, and where consent is missing only limited ads are served. Only rewarded videos the player chooses to watch are offered. No usage statistics or crash reports are collected.
+- **18 or over:** in the EEA, the UK and Switzerland, Google's privacy form is shown first; ads follow your choices, with content rated up to T. Usage statistics and crash reports work as described below.
+- **Not answered yet:** the ad service is not started and nothing is collected.
 
 ## Ads and privacy choices
 
@@ -26,15 +24,15 @@ The game uses Google AdMob. You can choose to watch a rewarded video to get a re
 
 When the ad service runs, Google's ads SDK collects and shares IP addresses (which Google can use to estimate a general location), interactions with ads, performance diagnostics, and device identifiers such as the Android advertising ID (adults only) and app set ID. Google uses these data to serve and measure ads, analyse its ad services and prevent fraud. Personalisation depends on your choices and Google's settings. Google uses encryption (TLS) for data its SDK transmits. See [Google's privacy policy](https://policies.google.com/privacy) and [how Google uses information from apps that use its services](https://policies.google.com/technologies/partner-sites).
 
-The game uses Google's User Messaging Platform (UMP). In regions where it applies (such as the EEA, the UK, Switzerland and some US states) Google shows a privacy form before ads load. In the EEA, the UK and Switzerland, the same form also decides whether usage statistics may store data on your device: Google passes your choice to Firebase (Google consent mode), and if you refuse storing and accessing information on your device, statistics stay off. When **Privacy options** appears in **Settings → Privacy & Terms**, you can review or change your choices there. If you do not consent, ads are not loaded.
+The game uses Google's User Messaging Platform (UMP). In regions where it applies (such as the EEA, the UK, Switzerland and some US states) Google shows a privacy form to players aged 18 or over before ads load. In the EEA, the UK and Switzerland, the same form also decides whether usage statistics may store data on your device: Google passes your choice to Firebase (Google consent mode), and if you refuse storing and accessing information on your device, statistics stay off. When **Privacy options** appears in **Settings → Privacy & Terms**, you can review or change your choices there. If you do not consent, ads are not loaded.
 
 ## Usage statistics and crash reports
 
-For players eligible as described above, the game uses Google Analytics for Firebase to understand how the game is played and to improve it. It records in-game events (such as levels started, won or lost, items used, ads watched and screens opened), a per-installation app instance ID, and device and app information (such as device model, OS version, app version, language and approximate country derived from IP). The game does not collect the advertising ID for statistics, does not set a user ID, and does not use these data for advertising; Google signals and data sharing are turned off. Statistics are retained for 2 months and then deleted automatically. For players who are not eligible, collection stays turned off.
+For players aged 18 or over, the game uses Google Analytics for Firebase to understand how the game is played and to improve it. It records in-game events (such as levels started, won or lost, items used, ads watched and screens opened), a per-installation app instance ID, and device and app information (such as device model, OS version, app version, language and approximate country derived from IP). The game does not collect the advertising ID for statistics, does not set a user ID, and does not use these data for advertising; Google signals and data sharing are turned off. Statistics are retained for 2 months and then deleted automatically. For players under 18, or who have not answered the age question, collection stays turned off.
 
-For the same eligible players, the game uses Firebase Crashlytics to find and fix crashes and script errors. A report contains the error and where it happened in the game's code, the device model, OS version, app version, the time, and a per-installation Crashlytics ID. It contains no game save and nothing you typed. Crash reports are kept for 90 days.
+For the same players aged 18 or over, the game uses Firebase Crashlytics to find and fix crashes and script errors. A report contains the error and where it happened in the game's code, the device model, OS version, app version, the time, and a per-installation Crashlytics ID. It contains no game save and nothing you typed. Crash reports are kept for 90 days.
 
-Outside the EEA, the UK and Switzerland, statistics and crash reports start automatically for eligible players; in those three regions they follow your choices in Google's privacy form (see above). Either way you can turn them off at any time in **Settings → Privacy & Terms → Statistics**: collection stops immediately and consent is withdrawn. Turning it off changes nothing in the game, and the game never offers coins, items or any other reward for turning statistics on.
+Outside the EEA, the UK and Switzerland, statistics and crash reports start automatically for players aged 18 or over; in those three regions they follow your choices in Google's privacy form (see above). Either way you can turn them off at any time in **Settings → Privacy & Terms → Statistics**: collection stops immediately and consent is withdrawn. Turning it off changes nothing in the game, and the game never offers coins, items or any other reward for turning statistics on.
 
 ## Data we do not collect
 
@@ -42,7 +40,7 @@ The game does not ask for or collect your name, email address, phone number, con
 
 ## Children
 
-The game is not directed at children under 13. Players who answer 12 or under, or who do not answer, see no ads and no statistics are collected. If you believe we have received data from a child, contact us and we will help delete it.
+Orchard Bazaar is a casual puzzle game for a general audience, including children. Because of that, the game asks every player their age group before any ad and treats every player under 18 as a child for ads: only non-personalised, G-rated ads from Google AdMob (a Google Play Families self-certified ads SDK), no advertising ID, and only rewarded videos the player taps to watch. For players under 18 the game collects no usage statistics and no crash reports, has no in-app purchases, no chat and no account, and asks for no personal information. If you are a parent or guardian and believe we have received data about your child, contact tengdagames@gmail.com and we will help delete it.
 
 ## Your rights and deleting data
 
