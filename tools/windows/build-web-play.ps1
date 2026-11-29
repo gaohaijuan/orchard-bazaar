@@ -58,13 +58,17 @@ foreach ($f in 'launch.ps1', 'start.bat', 'static-server.cjs', 'app.ico') { Copy
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'app.ico') -Destination (Join-Path $web 'favicon.ico') -Force
 Set-Content -LiteralPath (Join-Path $PlayRoot 'VERSION.txt') -Value "$version $commit $stamp" -Encoding UTF8
 
-Step '4 桌面快捷方式（旧的先备份再改名，只动本游戏的两个）'
+Step '4 桌面快捷方式（旧的先备份再改名，只动本游戏的；用户 2026-11-29 定只要一个「试玩」，真实进度在网址加 ?real=1 或 start.bat --real）'
 if (!$NoShortcut) {
 $desktop = [Environment]::GetFolderPath('Desktop')
 $shell = New-Object -ComObject WScript.Shell
 $backup = Join-Path $PlayRoot 'lnk-backup'
 New-Item -ItemType Directory -Force -Path $backup | Out-Null
-foreach ($kind in @(@{ Label = '试玩'; Arg = '' }, @{ Label = '真实进度'; Arg = ' --real' })) {
+# 以前还有「真实进度」快捷方式：备份后删掉，不再新建
+foreach ($o in @(Get-ChildItem -LiteralPath $desktop -Filter "$zhName * 真实进度.lnk" -ErrorAction SilentlyContinue)) {
+    Copy-Item -LiteralPath $o.FullName -Destination (Join-Path $backup "$($o.BaseName)_$stamp.lnk"); Remove-Item -LiteralPath $o.FullName
+}
+foreach ($kind in @(@{ Label = '试玩'; Arg = '' })) {
     $old = Get-ChildItem -LiteralPath $desktop -Filter "$zhName * $($kind.Label).lnk" -ErrorAction SilentlyContinue
     foreach ($o in $old) { Copy-Item -LiteralPath $o.FullName -Destination (Join-Path $backup "$($o.BaseName)_$stamp.lnk"); Remove-Item -LiteralPath $o.FullName }
     $lnk = $shell.CreateShortcut((Join-Path $desktop "$zhName $version $($kind.Label).lnk"))
