@@ -53,31 +53,6 @@ web_build() {
   echo "· 这是正式网页版（不带试玩模式、调试页）；要试玩用 ./run.sh"
 }
 
-# ---------------------------------------------------------------- 微信小游戏（docs/10 第 4 节）
-
-# 构建 → resources 挪到网上并瘦身（tools/wechat/remote.mjs）→ 有 tcb（云开发命令行）就传到云开发的静态网站托管；NO_UPLOAD=1 只打包不传
-wechat_build() {
-  local env remote="client/build/wechatgame-remote/remote"
-  node tools/native/apply.mjs
-  cocos_build wechatgame
-  node tools/wechat/remote.mjs
-  [ -d "$remote" ] || return 0
-  env="$(node -p "require('./game.json').wechat.cloudEnv || ''")"
-  if [ "${NO_UPLOAD:-}" = 1 ]; then
-    echo "· NO_UPLOAD=1：这次不上传，资源在 ${remote}"
-  elif [ -n "$env" ] && command -v tcb >/dev/null 2>&1; then
-    echo "· 上传资源到云开发环境 ${env} 的静态网站托管 …"
-    tcb hosting deploy "$remote" remote -e "$env" || die "上传失败：先 tcb login，或在云开发控制台「静态网站托管」里手动上传 ${remote} 整个文件夹"
-    echo "✓ 资源已上传（资源编号 $(cat client/build/wechatgame-remote/build-id.txt 2>/dev/null)，上传到微信时写进版本备注）"
-    # 旧资源不自动清：线上版、审核版、体验版可能各用一批文件，只有人知道哪几个包还在用。
-    # 要清时：node tools/wechat/prune.mjs <环境 ID> --keep <还在用的资源编号,...> [--yes]（docs/10 第 4 节）
-    echo "· 网上的旧资源没有清；要清时按还在用的包手动清：node tools/wechat/prune.mjs ${env} --keep <资源编号,...>"
-  else
-    echo "! 还要把 ${remote} 整个文件夹传到静态网站托管的根目录（云开发控制台 → 静态网站托管 → 上传文件夹；装了 tcb 并 tcb login 过会自动传）"
-  fi
-  echo "微信开发者工具导入 client/build/wechatgame 即可预览、上传"
-}
-
 # ---------------------------------------------------------------- 原生包（docs/10-开发底座.md）
 
 # iOS 的 Google Mobile Ads + UMP：下载到 client/native/engine/ios/sdk/（不进仓库），iOS 工程的 CMakeLists 链它。
@@ -480,11 +455,10 @@ read_choice() {
 }
 
 while :; do
-  printf '%s\n' '打包平台' '1 微信小游戏' '2 iOS' '3 Android' '4 网页版' '0 退出'
+  printf '%s\n' '打包平台' '1 iOS' '2 Android' '3 网页版' '0 退出'
   read_choice
   case "$choice" in
-    1) wechat_build; break ;;
-    2)
+    1)
       while :; do
         printf '%s\n' 'iOS 产物' '1 Xcode 工程' '2 模拟器 App' '3 未签名真机 App' '4 IPA' '5 装到手机' '6 上传 App Store Connect（上一次的 IPA）' '0 返回'
         read_choice
@@ -499,7 +473,7 @@ while :; do
           *) echo '请输入 0 至 6。' ;;
         esac
       done ;;
-    3)
+    2)
       while :; do
         printf '%s\n' 'Android 产物' '1 APK' '2 AAB' '3 Gradle 工程' '0 返回'
         read_choice
@@ -511,8 +485,8 @@ while :; do
           *) echo '请输入 0 至 3。' ;;
         esac
       done ;;
-    4) web_build; break ;;
+    3) web_build; break ;;
     0) exit 0 ;;
-    *) echo '请输入 0 至 4。' ;;
+    *) echo '请输入 0 至 3。' ;;
   esac
 done

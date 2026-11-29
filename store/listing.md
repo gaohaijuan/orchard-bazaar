@@ -1,4 +1,4 @@
-# 上架文案（三端）
+# 上架文案（Google Play 和 App Store）
 
 规矩见 `docs/06` 第 7 节。只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 `levels.json` 的 `total` = 160、收藏卡 `cards.json` = 48 张 8 册）。
 字数上限按各商店当时的规定，提交前在后台再核一次（`python3 tools/store/check_listing.py` 按下面写的上限数一遍）。App 的每种语言一份（`game.json` 的 `languages.app`），按当地休闲游戏的说法写，不直译；道具、模式的叫法和游戏里一致（`i18n/strings.csv`）。
@@ -440,11 +440,6 @@ Flower Sort ücretsizdir ve reklam içerir. Uygulama içi satın alma yoktur.
 
 ---
 
-## 微信小游戏
+## 已退出的平台
 
-| 字段 | 内容 |
-|---|---|
-| 名称 | Flower Sort（先在后台查重名；重名就用「Flower Sort 花朵分色」） |
-| 简介 | 把花拖到同色的花下面，挂满一根绳就收成一盆。160 关治愈分色谜题，问号花、藤蔓锁越玩越有意思；每日挑战、无尽模式、花园卡片收集，轻松解压，随时来一局。 |
-| 类目 | 休闲游戏 |
-| 详情页图 | `store/images/wechat/zh_CN/1–5.jpg`（1080×1920） |
+微信小游戏已退出本项目的开发、打包和提审范围（2026-11-29 用户定）。底座留下的微信相关代码和配置（`client/assets/scripts/platform/platformWechat.ts`、`tools/wechat/`、`client/build-config/wechatgame.json`、`game.json` 的 `wechat` 段和 `languages.wechat`）先不删，不维护、不构建、不验收。

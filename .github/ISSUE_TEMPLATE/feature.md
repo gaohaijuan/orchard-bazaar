@@ -13,4 +13,4 @@ labels: feat
 - [ ] 
 
 ## 涉及平台
-<!-- 全平台 / wechat / douyin / android -->
+<!-- 两端 / iOS（App Store）/ Android（Google Play） -->
