@@ -704,6 +704,8 @@ export function privacyPopup(): void {
   const h = 32 + rowsH + contactH + 32;
   const p = openPopup({ w: 620, h, title: tr('UI_PRIVACY_LEGAL') });
   let y = h / 2 - 32 - 48;
+  // 统计 ID 和删除说明：关掉统计时马上藏起来（重新打开后原生报来新状态，下次打开弹窗再显示）
+  const idNodes: Node[] = [];
   if (st.eligible) {
     let on = st.on;
     const row = slice(p.body, 'kit/row', 556, 96, 'row');
@@ -719,6 +721,7 @@ export function privacyPopup(): void {
       () => {
         on = !on;
         pf.setAnalyticsOptIn(on);
+        for (const n of idNodes) n.active = on;
         setImg(tg, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 116, 55);
         sfx(on ? 'toggleOn' : 'toggleOff');
         fx.squash(tg, 0.88);
@@ -744,6 +747,7 @@ export function privacyPopup(): void {
     at(id.node, 0, cy - 30);
     const hint = text(p.body, tr('UI_DELETE_HINT'), 22, { width: 540 });
     at(hint.node, 0, cy - 90);
+    idNodes.push(id.node, hint.node);
   }
 }
 

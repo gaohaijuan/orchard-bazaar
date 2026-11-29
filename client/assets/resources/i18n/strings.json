@@ -558,7 +558,7 @@
   "ODDS_CARD": "%s card",
   "ODDS_CARD_ANY": "Collection card",
   "ODDS_TEN": "10× pull: at least one %s or better card",
-  "ODDS_WHEEL_PITY": "After %d tries without a %s or better card, the next one is guaranteed",
+  "ODDS_WHEEL_PITY": "After %d tries without a card of %s rarity or better, the next one is guaranteed",
   "ODDS_CHEST": "Level chest",
   "ODDS_NORMAL": "Normal",
   "ODDS_HARD": "Hard",
