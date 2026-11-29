@@ -62,7 +62,7 @@
       "ru": "Так мы сможем показывать вам более подходящую рекламу.",
       "tr": "Böylece sana daha ilgi çekici reklamlar gösterebiliriz."
     },
-    "_identityComment": "TODO：本项目自己的发布身份还没建。bundleId、team、admobAppId 都是占位 / Google 测试值；不要沿用 Flower Sort（dabudian.top.flowersort）的。cloudSave 等有了自己的 Team 再开"
+    "_identityComment": "TODO：本作用新的 Apple 开发者账号和新的 AdMob 账号（用户 2026-11-29 定）。账号开好后填 team（Team ID）、bundleId、admobAppId；现在是占位 / Google 测试值。不要沿用 Flower Sort（dabudian.top.flowersort）的。cloudSave 等有了自己的 Team 再开"
   },
   "android": {
     "packageName": "com.example.starringcharge",
@@ -73,7 +73,7 @@
     "_uploadCertComment": "Google Play 上传密钥证书的 SHA-256 指纹，打 AAB 时核对",
     "playGamesAppId": "",
     "_playGamesAppIdComment": "云存档用 Play 游戏服务的存档（docs/01 4.13、docs/06 第 4 节）。Play 管理中心建好 Play 游戏服务、打开「已保存的游戏」后，把项目 ID（一串数字）填这里；空着 = Android 版没有云存档",
-    "_identityComment": "TODO：本项目自己的包名、AdMob 应用、Play 游戏服务、上传密钥都还没建；不要沿用 Flower Sort 的"
+    "_identityComment": "TODO：本作用新的 Google Play 开发者账号和新的 AdMob 账号（用户 2026-11-29 定）。账号开好后填 packageName、admobAppId、playGamesAppId、uploadCertSha256；不要沿用 Flower Sort 的"
   },
   "wechat": {
     "_comment": "TODO：appid 是微信小游戏后台的 AppID；cloudEnv 是云开发环境 ID（也是云存档用的数据库，要先建集合 saves，docs/06 第 2 节）；remoteUrl 是静态网站托管的域名（资源放网上，安装包只能 4 MB）。都空着时资源留在包里，只能在开发者工具的模拟器里跑（docs/10 第 4 节）",
