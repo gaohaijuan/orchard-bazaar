@@ -98,7 +98,7 @@ export class DailyPage extends Page {
       }
       cells.push(c);
     }
-    const div = tint(panel, 620, 3, hex('#DCE8F8'), 'divider');
+    const div = tint(panel, 620, 3, hex('#EBD3AE'), 'divider');
     at(div, 0, -10);
 
     // 今日宝箱：标题 + 一排奖品

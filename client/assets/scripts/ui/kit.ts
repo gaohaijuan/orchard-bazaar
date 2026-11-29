@@ -54,7 +54,7 @@ export interface Ink {
 
 export const INK = {
   ink: hex('#1F56B0'),
-  sub: hex('#5E86C0'),
+  sub: hex('#A07A55'),
   blue: hex('#1B6FD1'),
   amber: hex('#D98200'),
 };
