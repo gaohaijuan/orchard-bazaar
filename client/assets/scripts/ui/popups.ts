@@ -285,9 +285,9 @@ export function confirmLeave(onLeave: () => void): void {
  */
 export function agePopup(onDone: () => void): void {
   const p = openPopup({ w: 600, h: 700, title: tr('AGE_TITLE'), noClose: true });
-  const line = text(p.body, tr('AGE_LINE'), 30);
-  fit(line, 520, 30, 22);
-  at(line.node, 0, 270);
+  // 说明最多两行、在框里换行（英文一行放不下；字号不缩，docs/10 第 8 节）
+  const line = text(p.body, tr('AGE_LINE'), 28, { width: 520 });
+  at(line.node, 0, 262);
   const labels: Record<AgeBand, string> = { u12: 'AGE_U12', '13_15': 'AGE_13_15', '16_17': 'AGE_16_17', '18': 'AGE_18', na: 'AGE_NA' };
   AGE_BANDS.forEach((band, i) => {
     const b = button(p.body, {
