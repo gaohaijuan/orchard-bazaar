@@ -71,21 +71,32 @@ const ON_GRAY = flatInk('#7C889C');
 /** 蓝色的标签牌、列表行、技能键：强调色还是黄 */
 const ON_FLAT_BLUE = flatInk('#1A52BE', COLOR.yellow);
 const ON_GOLD = flatInk('#C47400');
+/**
+ * 果园「蜂蜜木框」皮肤（2026-11-29 用户选的方案 A，art/raw/orchard/popup/popup_A.png）：按钮、标题木牌、弹窗和行底换了图，
+ * 字影跟着换成各自厚度边的颜色；弹窗、行底上的字和单色图标用深棕（原来的深蓝在奶油底上不搭）
+ */
+const BTN_GREEN = flatInk('#4A5C0B');
+const BTN_BLUE = flatInk('#235276');
+const BTN_AMBER = flatInk('#7F4E12');
+const BTN_RED = flatInk('#802918');
+const BTN_GRAY = flatInk('#4D504C');
+const ON_PLATE = flatInk('#4B1A02', COLOR.yellow);
+const ON_CREAM: Ink = { text: hex('#5B3416'), accent: hex('#B5650D'), glyph: hex('#8A5527'), outline: null };
 
 /** 部件 → 上面放的字用什么颜色 */
 const PART_INK: Record<string, Ink> = {
-  'skin/j_btn_green': ON_GREEN,
-  'skin/j_btn_blue': ON_BLUE,
-  'skin/j_btn_amber': ON_AMBER,
-  'skin/j_btn_red': ON_RED,
-  'skin/j_btn_gray': ON_GRAY,
-  'skin/f_plate_blue': ON_FLAT_BLUE,
+  'skin/j_btn_green': BTN_GREEN,
+  'skin/j_btn_blue': BTN_BLUE,
+  'skin/j_btn_amber': BTN_AMBER,
+  'skin/j_btn_red': BTN_RED,
+  'skin/j_btn_gray': BTN_GRAY,
+  'skin/f_plate_blue': ON_PLATE,
   'skin/f_dock': ON_LIGHT,
   'skin/f_hud': ON_DARK,
   'skin/f_card': ON_LIGHT,
   'skin/f_card_s': ON_LIGHT,
-  'skin/f_popup': ON_LIGHT,
-  'skin/f_inset': ON_LIGHT,
+  'skin/f_popup': ON_CREAM,
+  'skin/f_inset': ON_CREAM,
   'skin/f_block': ON_FLAT_BLUE,
   'skin/f_block_s': ON_FLAT_BLUE,
   'skin/f_block_gold': ON_GOLD,

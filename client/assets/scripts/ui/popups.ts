@@ -298,7 +298,7 @@ export function agePopup(onDone: () => void): void {
   const labels: Record<AgeBand, string> = { u12: 'AGE_U12', '13_15': 'AGE_13_15', '16_17': 'AGE_16_17', '18': 'AGE_18', na: 'AGE_NA' };
   AGE_BANDS.forEach((band, i) => {
     const b = button(p.body, {
-      color: 'blue',
+      color: 'green',
       w: 440,
       h: 88,
       label: tr(labels[band]),
@@ -630,23 +630,23 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
     y -= 96 + 16;
     // 玩法说明 + 给个好评（有商店页的端才有，没有时玩法说明占整行）
     const rate = App.platform.hasCapability('rate');
-    const help = button(p.body, { color: 'blue', w: rate ? 270 : 556, h: 88, label: tr('UI_HELP'), fontSize: 32, onTap: () => helpPopup() });
+    const help = button(p.body, { color: 'green', w: rate ? 270 : 556, h: 88, label: tr('UI_HELP'), fontSize: 32, onTap: () => helpPopup() });
     at(help.node, rate ? -143 : 0, y - 8);
     if (rate) {
-      const r = button(p.body, { color: 'blue', w: 270, h: 88, label: tr('UI_RATE'), fontSize: 32, onTap: () => App.platform.openRating() });
+      const r = button(p.body, { color: 'green', w: 270, h: 88, label: tr('UI_RATE'), fontSize: 32, onTap: () => App.platform.openRating() });
       at(r.node, 143, y - 8);
     }
     y -= 112;
     // 隐私政策：不管有没有广告都要能打开（苹果 5.1.1、Google Play 用户数据政策，docs/06 第 1 节）
     if (App.platform.hasCapability('privacy_policy')) {
-      const b = button(p.body, { color: 'blue', w: 556, h: 88, label: tr('UI_PRIVACY_POLICY'), fontSize: 32, onTap: () => App.platform.openPrivacyPolicy() });
+      const b = button(p.body, { color: 'green', w: 556, h: 88, label: tr('UI_PRIVACY_POLICY'), fontSize: 32, onTap: () => App.platform.openPrivacyPolicy() });
       at(b.node, 0, y - 8);
       y -= 112;
     }
     // 广告的隐私选项（欧洲等地要能随时改同意，docs/10 第 5 节）
     if (App.platform.hasCapability('privacy_options')) {
       const b = button(p.body, {
-        color: 'blue',
+        color: 'green',
         w: 556,
         h: 88,
         label: tr('UI_PRIVACY_OPTIONS'),
