@@ -36,7 +36,7 @@
 
         <!-- AdMob 应用 ID（tools/native/apply.mjs 按 game.json 改写；现在是 Google 的测试 ID） -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-9619339310682073~3540038060" />
 
         <!-- 云存档：Play 游戏服务的项目 ID（docs/01 4.13）。tools/native/apply.mjs 按 game.json 的 android.playGamesAppId 加上或去掉
              （空着时是下面这行占位注释），值在 res/values/games.xml -->

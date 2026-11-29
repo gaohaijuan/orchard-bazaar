@@ -21,7 +21,7 @@ __pycache__/
 .env
 *.pem
 google-services.json
-# 例外：Firebase 的客户端配置（本项目自己的 Firebase 项目，还没建；Flower Sort 的已删掉）要进仓库，Mac 上 git pull 下来就能打包。里面只有项目和应用的标识，
+# 例外：Firebase 的客户端配置（本项目自己的 Firebase 项目 orchard-bazaar；Flower Sort 的已删掉）要进仓库，Mac 上 git pull 下来就能打包。里面只有项目和应用的标识，
 # Firebase 说明它不是密钥、可以放进提交的配置文件（https://firebase.google.com/docs/projects/api-keys ）；服务账号、登录凭据仍然不进仓库
 !client/native/engine/android/app/google-services.json
 

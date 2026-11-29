@@ -12,7 +12,7 @@ buildscript {
 }
 
 apply plugin: 'com.android.application'
-// Firebase Analytics：读同目录的 google-services.json（本项目自己的 Firebase 项目，还没建）。
+// Firebase Analytics：读同目录的 google-services.json（本项目自己的 Firebase 项目 orchard-bazaar，含正式包和 .qa 包）。
 // 没有这个文件时不套 Google Services 插件：Analytics 只打一条「缺 google_app_id」的日志、事件丢掉，不影响游戏
 if (file('google-services.json').exists()) {
     apply plugin: 'com.google.gms.google-services'
@@ -44,8 +44,8 @@ android {
         applicationId APPLICATION_ID
         minSdkVersion PROP_MIN_SDK_VERSION
         targetSdkVersion PROP_TARGET_SDK_VERSION
-        versionCode 8
-        versionName "0.1.7"
+        versionCode 9
+        versionName "0.1.8"
 
         externalNativeBuild {
             cmake {
