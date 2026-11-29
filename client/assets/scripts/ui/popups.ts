@@ -700,12 +700,26 @@ export function privacyPopup(): void {
   // 一行（开关行 96、按钮 88）占 112；下面联系方式：邮箱一行 40，统计 ID 和删除说明各按两行留 60
   const ROW = 112;
   const rowsH = ((st.eligible ? 1 : 0) + btns.length) * ROW - 16;
-  const contactH = 16 + (email ? 40 : 0) + (st.id ? 120 : 0);
+  // 统计 ID 和删除说明那 120 先算进去；统计关着就藏起来、框的下沿跟着收上去（上沿、标题不动）
+  const ID_H = 120;
+  const contactH = 16 + (email ? 40 : 0) + (st.id ? ID_H : 0);
   const h = 32 + rowsH + contactH + 32;
   const p = openPopup({ w: 620, h, title: tr('UI_PRIVACY_LEGAL') });
   let y = h / 2 - 32 - 48;
   // 统计 ID 和删除说明：关掉统计时马上藏起来（重新打开后原生报来新状态，下次打开弹窗再显示）
   const idNodes: Node[] = [];
+  let idShown = true;
+  const showId = (v: boolean): void => {
+    if (!idNodes.length || v === idShown) return;
+    idShown = v;
+    for (const n of idNodes) n.active = v;
+    const frame = p.body.getChildByName('frame');
+    const ft = frame?.getComponent(UITransform);
+    if (!frame || !ft) return;
+    const d = v ? ID_H : -ID_H;
+    ft.setContentSize(ft.width, ft.height + d);
+    frame.setPosition(frame.position.x, frame.position.y - d / 2, 0);
+  };
   if (st.eligible) {
     let on = st.on;
     const row = slice(p.body, 'kit/row', 556, 96, 'row');
@@ -721,7 +735,7 @@ export function privacyPopup(): void {
       () => {
         on = !on;
         pf.setAnalyticsOptIn(on);
-        for (const n of idNodes) n.active = on;
+        showId(on);
         setImg(tg, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 116, 55);
         sfx(on ? 'toggleOn' : 'toggleOff');
         fx.squash(tg, 0.88);
@@ -748,6 +762,7 @@ export function privacyPopup(): void {
     const hint = text(p.body, tr('UI_DELETE_HINT'), 22, { width: 540 });
     at(hint.node, 0, cy - 90);
     idNodes.push(id.node, hint.node);
+    showId(st.on);
   }
 }
 
@@ -760,7 +775,7 @@ export function privacyPopup(): void {
 export function oddsPopup(start = 0): void {
   const eco = App.config.eco;
   const rarity = (r: string) => tr(`UI_RARITY_${r.toUpperCase()}`);
-  // 一页 = 一串行：标题、两列行（名字 · 概率）、三列行（名字 · 普通关 · 难关）、说明（可折行）
+  // 一页 = 一串行：标题、两列行（名字 · 概率）、三列行（名字 · 普通关 · 难关）、说明（可折行）；字号：标题 30、行 28（行距 46）、说明 24（0.3.3 起，原来 24 / 22 太小太密）
   type Line = { t: 'head'; s: string } | { t: 'row'; cells: string[] } | { t: 'note'; s: string };
   const pages: Line[][] = [];
   const wheelPage: Line[] = [{ t: 'head', s: tr('H_FEAT_WHEEL') }];
@@ -823,25 +838,25 @@ export function oddsPopup(start = 0): void {
         y -= 48;
       } else if (line.t === 'row') {
         // 两列：名字靠左、概率靠右；三列：名字靠左，普通关、难关两列靠右排
-        const name = text(holder, line.cells[0], 24, { align: 'left' });
-        at(name.node, -W / 2 + 44, y - 16);
+        const name = text(holder, line.cells[0], 28, { align: 'left' });
+        at(name.node, -W / 2 + 44, y - 20);
         if (line.cells.length === 2) {
-          const v = text(holder, line.cells[1], 24, { align: 'right' });
-          at(v.node, W / 2 - 44, y - 16);
+          const v = text(holder, line.cells[1], 28, { align: 'right' });
+          at(v.node, W / 2 - 44, y - 20);
         } else {
           for (let c = 1; c < line.cells.length; c++) {
-            const v = text(holder, line.cells[c], 24, { align: 'right' });
-            at(v.node, W / 2 - 44 - (line.cells.length - 1 - c) * 130, y - 16);
+            const v = text(holder, line.cells[c], 28, { align: 'right' });
+            at(v.node, W / 2 - 44 - (line.cells.length - 1 - c) * 130, y - 20);
           }
         }
-        y -= 36;
+        y -= 46;
       } else {
         y -= 6;
-        const l = text(holder, line.s, 22, { width: W - 88 });
+        const l = text(holder, line.s, 24, { width: W - 88 });
         l.updateRenderData(true);
         const lh = (l.node.getComponent(UITransform) as UITransform).height;
-        at(l.node, 0, y - Math.max(28, lh) / 2);
-        y -= Math.max(28, lh) + 4;
+        at(l.node, 0, y - Math.max(32, lh) / 2);
+        y -= Math.max(32, lh) + 4;
       }
     }
     pageNo.string = `${k + 1} / ${pages.length}`;

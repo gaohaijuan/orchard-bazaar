@@ -13,7 +13,7 @@
 | 用户协议（`UI_TERMS`） | 配了 `terms` | 同上 | 同上 |
 | 隐私选项（`UI_PRIVACY_OPTIONS`） | 有广告且 UMP 说这个用户需要（欧洲等地） | 同上 | 打开 Google 的同意表；打不开提示 `BOOT_FAIL` |
 | 联系我们：邮箱（`UI_CONTACT`） | 配了 `contactEmail` | 26 号深棕字，居中，可折行 | — |
-| 统计 ID + 删除说明（`UI_ANALYTICS_ID`、`UI_DELETE_HINT`） | 统计开着且拿到了 ID | 22 号字，各最多两行 | — |
+| 统计 ID + 删除说明（`UI_ANALYTICS_ID`、`UI_DELETE_HINT`） | 统计开着且拿到了 ID | 22 号字，各最多两行；统计关着时藏起来，弹窗下沿跟着收上去 120（上沿、标题不动） | — |
 
 ## 不做
 - 不弹「统计是什么」的说明窗（统计按资格默认开，开关只用于撤回）。
