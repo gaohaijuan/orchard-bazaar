@@ -36,11 +36,11 @@
       "en"
     ]
   },
-  "version": "0.2.6",
-  "build": 17,
+  "version": "0.2.7",
+  "build": 18,
   "ios": {
     "bundleId": "com.example.starringcharge",
-    "build": 17,
+    "build": 18,
     "team": "",
     "minVersion": "15.0",
     "appStoreId": "",
@@ -73,7 +73,7 @@
     "_uploadCertComment": "Google Play 上传密钥证书的 SHA-256 指纹，打 AAB 时核对",
     "playGamesAppId": "",
     "_playGamesAppIdComment": "云存档用 Play 游戏服务的存档（docs/01 4.13、docs/06 第 4 节）。Play 管理中心建好 Play 游戏服务、打开「已保存的游戏」后，把项目 ID（一串数字）填这里；空着 = Android 版没有云存档",
-    "_identityComment": "公司 Tengda Games 的 Play 组织账号和 AdMob（pub-9619339310682073）。包名 2026-11-29 定为 com.tengdagames.orchardbazaar（上传后永久不能改）。2026-11-29 建好：Play 应用 4973707160484125270、AdMob 应用和 3 个广告位（ads.android）、Firebase 项目 orchard-bazaar（google-services.json 放 client/native/engine/android/app/，含正式包和 .qa 包）；uploadCertSha256 生成上传密钥后填，playGamesAppId 暂不做云存档、空着"
+    "_identityComment": "公司 Tengda Games 的 Play 组织账号和 AdMob（pub-9619339310682073）。包名 2026-11-29 定为 com.tengdagames.orchardbazaar（上传后永久不能改）。2026-11-29 建好：Play 应用 4973707160484125270、AdMob 应用和 3 个广告位（ads.android）、Firebase 项目 orchard-bazaar（google-services.json 不进仓库，放 Windows C:\\work\\secrets\\orchard-bazaar\\，打包时拷入；含正式包和 .qa 包）；uploadCertSha256 生成上传密钥后填，playGamesAppId 暂不做云存档、空着"
   },
   "wechat": {
     "_comment": "TODO：appid 是微信小游戏后台的 AppID；cloudEnv 是云开发环境 ID（也是云存档用的数据库，要先建集合 saves，docs/06 第 2 节）；remoteUrl 是静态网站托管的域名（资源放网上，安装包只能 4 MB）。都空着时资源留在包里，只能在开发者工具的模拟器里跑（docs/10 第 4 节）",

@@ -118,6 +118,7 @@ if (!(Test-Path -LiteralPath $engine)) { throw "找不到 Cocos Creator 3.8.8：
 $buildRoot = $repo
 $stage = $null
 $restoreClient = $false
+$gsCopy = $null
 $envBefore = @{}
 $buildEnv = @{
     ANDROID_HOME = $sdk; ANDROID_SDK_ROOT = $sdk; NDK_ROOT = $ndk; ANDROID_NDK_HOME = $ndk; ANDROID_NDK_ROOT = $ndk
@@ -156,6 +157,11 @@ try {
     Step '3 根据 game.json 写 Android 配置'
     & node "$buildRoot\tools\native\apply.mjs"
     if ($LASTEXITCODE -ne 0) { throw 'apply.mjs 拒绝构建，请检查以上配置错误' }
+    # Firebase 客户端配置不进仓库（工作室基线第 22 条），从本机密钥目录拷进这次构建，结束时删掉
+    $gsSource = 'C:\work\secrets\orchard-bazaar\google-services.json'
+    if (!(Test-Path -LiteralPath $gsSource)) { throw "缺 $gsSource（Firebase 项目 orchard-bazaar 的 google-services.json，含正式包和 .qa 包）" }
+    $gsCopy = Join-Path $client 'native\engine\android\app\google-services.json'
+    Copy-Item -LiteralPath $gsSource -Destination $gsCopy -Force
 
     Step '4 清理缓存，构建 Cocos Android 工程'
     foreach ($dir in 'library', 'temp', 'build\android') { Remove-BuildDirectory $client $dir }
@@ -221,6 +227,7 @@ try {
 } finally {
     Step '7 还原构建写过的文件'
     foreach ($key in $envBefore.Keys) { [Environment]::SetEnvironmentVariable($key, $envBefore[$key]) }
+    if ($gsCopy -and (Test-Path -LiteralPath $gsCopy)) { Remove-Item -LiteralPath $gsCopy -Force }
     if ($restoreClient) {
         git -C $repo checkout -- client
         if ($LASTEXITCODE -ne 0) { throw '还原 client 失败' }
