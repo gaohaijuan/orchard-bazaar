@@ -45,6 +45,12 @@
    "rope"
   ]
  },
+ "finish": {
+  "_comment": "收尾自动走（docs/01 1.9）：还差 maxLeft 盆以内、走一步就能过关时，动画停下 after 秒后替玩家拿起那一段，悬 lift 秒再放下",
+  "maxLeft": 2,
+  "after": 0.2,
+  "lift": 0.28
+ },
  "hint": {
   "tutorialLevels": 2,
   "tutorialSeconds": 2.5,

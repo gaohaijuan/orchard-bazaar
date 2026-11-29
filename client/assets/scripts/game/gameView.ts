@@ -202,6 +202,11 @@ export class GamePage extends Page {
   /** 代打：拿起来了、等着放下的那一步；下一次动手前还要等几秒（像真人想一下） */
   private autoMove: Move | null = null;
   private autoWait = 1;
+  /** 收尾自动走（docs/01 1.9）：走完一步后要查一次；查到的那一步、已经等了多久、拿起来没有 */
+  private finishCheck = false;
+  private finishMove: Move | null = null;
+  private finishT = 0;
+  private finishLifted = false;
   private fieldTop = 0;
   /** 顶栏进度显示到第几盆（盆飞到顶栏才加，比规则晚半拍） */
   private shownDone = 0;
@@ -547,7 +552,7 @@ export class GamePage extends Page {
       canGrab: (rope, first) => this.guide.length === 0 || (this.guide[0][0] === rope && this.guide[0][1] === first),
       onGrab: () => this.clearHint(),
       onCollect: (x, y, color, count, size) => this.collected(x, y + (this.fieldTop + this.fieldBottom) / 2, color, count, size),
-      canTouch: () => !this.arg.demo && !this.ended && !this.paused && this.s.status === Status.PLAYING && !this.tutorNode && !this.skillBusy(),
+      canTouch: () => !this.arg.demo && !this.ended && !this.paused && this.s.status === Status.PLAYING && !this.tutorNode && !this.skillBusy() && !this.finishMove,
       // 拿起、落下轻震一下，收满一盆震得重一点
       sound: (n) => {
         sfx(n);
@@ -700,6 +705,46 @@ export class GamePage extends Page {
     return true;
   }
 
+  /**
+   * 收尾自动走（docs/01 1.9）：玩家走完一步、动画停下以后，如果走一步就能过关，替玩家拿起那一段、悬一下再放下，不用再点。
+   * 演示、连打、分步教学、无尽不管；玩家手里拿着花时不抢
+   */
+  private autoFinish(dt: number): void {
+    const a = this.arg;
+    const c = App.config.ui.finish;
+    if (a.demo || a.endless || App.flags.autoplay || this.guide.length > 0 || this.s.status !== Status.PLAYING) {
+      this.finishCheck = false;
+      this.finishMove = null;
+      return;
+    }
+    if (this.board.busy) return;
+    if (!this.finishMove) {
+      if (!this.finishCheck || this.board.holding || this.tutorNode) return;
+      this.finishCheck = false;
+      const m = Rules.finishingMove(this.s, c.maxLeft);
+      if (!m) return;
+      this.finishMove = m;
+      this.finishT = 0;
+      this.finishLifted = false;
+      this.clearHint();
+      return;
+    }
+    this.finishT += dt;
+    const m = this.finishMove;
+    if (!this.finishLifted) {
+      if (this.finishT < c.after) return;
+      if (!this.board.autoPick(m[0], m[1])) {
+        this.finishMove = null;
+        return;
+      }
+      this.finishLifted = true;
+      this.finishT = 0;
+    } else if (this.finishT >= c.lift) {
+      this.finishMove = null;
+      if (!this.doMove(m[0], m[1], m[2])) this.board.cancelGrab();
+    }
+  }
+
   /** 代打两步之间想多久：大多 0.6–1.4 秒，偶尔多想一会儿 */
   private humanPause(): number {
     const r = Math.random();
@@ -818,6 +863,7 @@ export class GamePage extends Page {
       }
     }
     this.refreshHud();
+    this.finishCheck = this.s.status === Status.PLAYING;
     // 死局提醒：分帧算（pumpSolver），预算见 levels.json 的 deadBudget
     this.deadPending = this.s.status === Status.PLAYING && !this.arg.demo;
   }
@@ -1412,6 +1458,7 @@ export class GamePage extends Page {
       this.hintWant = 'idle';
     }
     this.pumpSolver();
+    this.autoFinish(dt);
     if (this.tutor && !this.tutorNode) Flow.checkTutorial(this);
     // 玩法：演示（调试页）route 按参考解点、bot 机器人按提示点；连打（./run.sh auto、调试页「从这关连打」）也按提示点。
     // 直播录屏用：节奏像真人——想一会儿（随机）→ 像点选一样先拿起那一段、悬一下 → 放下；收了盆多停一下。画面上不出任何「电脑在打」的字

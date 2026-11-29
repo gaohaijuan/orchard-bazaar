@@ -501,6 +501,8 @@ export interface GameUiConfig {
   /** 暂存槽：剩几格时变红闪；剩几格时提醒用道具（rescueSkills 里的发光，nudgeHand 第一个能用的放小手） */
   tray: { warnFree: number; skillNudgeFree: number; rescueSkills: string[]; nudgeHand: string[] };
   /** 闲着不点几秒后亮提示；前 tutorialLevels 关等 tutorialSeconds 秒；第一关一步没走时等 firstSeconds 秒（开局引导） */
+  /** 收尾自动走（docs/01 1.9） */
+  finish: { maxLeft: number; after: number; lift: number };
   hint: { tutorialLevels: number; tutorialSeconds: number; firstSeconds: number; seconds: number };
   /** 第几关开局弹哪几条说明（文案键，逗号隔开） */
   tips: Record<string, string>;

@@ -408,6 +408,20 @@ export function hasMove(s: GameState): boolean {
 }
 
 /**
+ * 收尾自动走（docs/01 1.9）：还差 maxLeft 盆以内、而且走一步就能过关时，返回那一步（有几步都能过关取第一步）；否则 null。
+ * 局内拿它在玩家走完、动画播完后自动替玩家走最后一步，不用再点
+ */
+export function finishingMove(s: GameState, maxLeft: number): Move | null {
+  if (s.status !== Status.PLAYING || s.target <= 0 || s.target - s.done > maxLeft) return null;
+  for (const m of legalMoves(s)) {
+    const t = s.clone();
+    move(t, m[0], m[1], m[2]);
+    if (t.status === Status.WON) return m;
+  }
+  return null;
+}
+
+/**
  * 直接收盆能补哪几盆（docs/01 1.7）：彩盆、没锁、没问号、绳上只有盆色的花（空绳也行），
  * 场上别的没锁的绳上看得见的同色花够补满。返回 [绳, 还缺几朵]，缺得少的在前
  */

@@ -718,3 +718,35 @@ describe('实验：撤销不盖回问号花（按花的编号）', () => {
     assert.equal(Rules.key(a), Rules.key(b));
   });
 });
+
+describe('收尾自动走（1.9）', () => {
+  it('走一步就能过关时给出那一步；还要两步、差的盆数超了、已经结束都给 null', () => {
+    // 蓝盆空着，蓝花在白绳上：挪过去就收满最后一盆
+    const one = GameState.fromLevel(
+      lv(
+        [
+          { cap: 2, pot: 1, f: [] },
+          { cap: 2, pot: PARK, f: [1, 1] },
+        ],
+        1,
+      ),
+    );
+    assert.deepEqual(Rules.finishingMove(one, 2), [1, 0, 0]);
+    assert.equal(Rules.finishingMove(one, 0), null, '差 1 盆，超过 maxLeft 0');
+    // 两朵蓝分在两根白绳上：一步收不满
+    const two = GameState.fromLevel(
+      lv(
+        [
+          { cap: 2, pot: 1, f: [] },
+          { cap: 2, pot: PARK, f: [1] },
+          { cap: 2, pot: PARK, f: [1] },
+        ],
+        1,
+      ),
+    );
+    assert.equal(Rules.finishingMove(two, 2), null);
+    Rules.move(one, 1, 0, 0);
+    assert.equal(one.status, Status.WON);
+    assert.equal(Rules.finishingMove(one, 2), null, '已经过关');
+  });
+});
