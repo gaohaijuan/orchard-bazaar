@@ -88,8 +88,12 @@ function releaseProblems(platform) {
     const units = game.ads[platform] ?? {};
     for (const k of ['rewarded', 'interstitial', 'banner']) {
       const v = String(units[k] ?? '').trim();
-      if (!v) out.push(`ads.${platform}.${k} 是空的`);
-      else if (isTest(v)) out.push(`ads.${platform}.${k} 还是 Google 的测试广告位`);
+      // 激励视频必须有；插屏、横幅空着 = 这一版不出（工作室基线第 31 条默认只用激励视频），填了才查
+      if (!v) {
+        if (k === 'rewarded') out.push(`ads.${platform}.${k} 是空的`);
+        continue;
+      }
+      if (isTest(v)) out.push(`ads.${platform}.${k} 还是 Google 的测试广告位`);
       else if (!/^ca-app-pub-\d+\/\d+$/.test(v)) out.push(`ads.${platform}.${k} 格式不对（应为 ca-app-pub-数字/数字）：${v}`);
     }
   }

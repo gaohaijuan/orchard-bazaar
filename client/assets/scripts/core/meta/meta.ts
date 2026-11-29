@@ -79,6 +79,7 @@ export function adsQuiet(ads: AdsConfig, levelId: number): boolean {
 export function shouldShowInterstitial(save: SaveData, ads: AdsConfig, levelId: number, now: number, day: number, replay = false): boolean {
   if (replay) return false;
   const rule = ads.interstitial;
+  if (rule.enabled === false) return false;
   const st = save.ads;
   const d = save.installDay >= 0 ? Math.max(0, day - save.installDay) : 0;
   const games = save.daily.day >= day ? save.daily.games : 0;

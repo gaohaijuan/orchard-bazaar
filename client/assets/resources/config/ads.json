@@ -39,6 +39,7 @@
   },
   "quietUntilLevel": 10,
   "interstitial": {
+    "enabled": false,
     "minLevel": 11,
     "minSeconds": 60,
     "minLevelsBetween": 0,

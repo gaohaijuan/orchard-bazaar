@@ -36,11 +36,11 @@
       "en"
     ]
   },
-  "version": "0.2.3",
-  "build": 14,
+  "version": "0.2.4",
+  "build": 15,
   "ios": {
     "bundleId": "com.example.starringcharge",
-    "build": 14,
+    "build": 15,
     "team": "",
     "minVersion": "15.0",
     "appStoreId": "",
@@ -86,28 +86,28 @@
   "levelLab": true,
   "_levelLabComment": "难度调试页：IPA 和 AAB 自动关闭。写 false 也会关闭开发和测试包的难度调试页",
   "ads": {
-    "_comment": "enabled：广告总开关。false = 三端都没有广告：看广告的入口全部隐藏，iOS / Android 不把广告 SDK 打进包。ios / android 是 AdMob 后台建的真实广告位，只有上架包（IPA、AAB）用；其它包用 test 里 Google 官方的测试广告位。微信只用微信官方的流量主广告位，空着 = 没有广告",
+    "_comment": "果园集市只用激励视频（用户 2026-11-29 定，工作室基线第 31 条）：interstitial、banner 一律空着，原生和界面都按空 = 没有。enabled：广告总开关。false = 三端都没有广告：看广告的入口全部隐藏，iOS / Android 不把广告 SDK 打进包。ios / android 是 AdMob 后台建的真实广告位，只有上架包（IPA、AAB）用；其它包用 test 里 Google 官方的测试广告位。微信只用微信官方的流量主广告位，空着 = 没有广告",
     "enabled": true,
     "ios": {
       "rewarded": "ca-app-pub-3940256099942544/1712485313",
-      "interstitial": "ca-app-pub-3940256099942544/4411468910",
-      "banner": "ca-app-pub-3940256099942544/2934735716"
+      "interstitial": "",
+      "banner": ""
     },
     "android": {
       "rewarded": "ca-app-pub-9619339310682073/1161286739",
-      "interstitial": "ca-app-pub-9619339310682073/8872576590",
-      "banner": "ca-app-pub-9619339310682073/3163412350"
+      "interstitial": "",
+      "banner": ""
     },
     "test": {
       "ios": {
         "rewarded": "ca-app-pub-3940256099942544/1712485313",
-        "interstitial": "ca-app-pub-3940256099942544/4411468910",
-        "banner": "ca-app-pub-3940256099942544/2934735716"
+        "interstitial": "",
+        "banner": ""
       },
       "android": {
         "rewarded": "ca-app-pub-3940256099942544/5224354917",
-        "interstitial": "ca-app-pub-3940256099942544/1033173712",
-        "banner": "ca-app-pub-3940256099942544/6300978111"
+        "interstitial": "",
+        "banner": ""
       }
     },
     "wechat": {

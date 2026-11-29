@@ -16,6 +16,11 @@ export function readJson<T>(path: string): T {
 
 export const eco = (): EconomyConfig => readJson<EconomyConfig>(join(CONFIG, 'economy.json'));
 export const ads = (): AdsConfig => readJson<AdsConfig>(join(CONFIG, 'ads.json'));
+/** 插屏规则的用例：按「打开插屏」测（果园集市这一版 ads.json 里 interstitial.enabled=false，关掉时另有用例） */
+export const adsWithInterstitial = (): AdsConfig => {
+  const a = ads();
+  return { ...a, interstitial: { ...a.interstitial, enabled: true } };
+};
 export const levels = (): LevelsConfig => readJson<LevelsConfig>(join(CONFIG, 'levels.json'));
 export const ui = (): GameUiConfig => readJson<GameUiConfig>(join(CONFIG, 'game_ui.json'));
 export const cards = (): CardDef[] => readJson<{ cards: CardDef[] }>(join(CONFIG, 'cards.json')).cards;

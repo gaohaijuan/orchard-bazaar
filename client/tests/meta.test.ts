@@ -23,7 +23,7 @@ import * as Tasks from '../assets/scripts/core/meta/tasks';
 import * as Themes from '../assets/scripts/core/meta/themes';
 import * as Wheel from '../assets/scripts/core/meta/wheel';
 import { Rng } from '../assets/scripts/core/rng/rng';
-import { ads, cards, eco as loadEco, fresh } from './helpers';
+import { ads, adsWithInterstitial, cards, eco as loadEco, fresh } from './helpers';
 
 const ECO = loadEco();
 const CARDS = cards();
@@ -125,13 +125,22 @@ describe('结算与进度', () => {
   });
 
   it('前 10 关不主动出广告（quietUntilLevel），插屏也是第 11 关起', () => {
-    const a = ads();
+    const a = adsWithInterstitial();
     assert.ok(Meta.adsQuiet(a, 10));
     assert.ok(!Meta.adsQuiet(a, 11));
     const s = fresh(ECO, 10);
     s.installDay = DAY - 30;
     assert.ok(!Meta.shouldShowInterstitial(s, a, 10, 1e6, DAY));
     assert.ok(Meta.shouldShowInterstitial(s, a, 11, 1e6, DAY));
+  });
+
+  it('插屏关掉（interstitial.enabled=false，果园集市只留激励视频）：什么时候都不弹', () => {
+    const s = fresh(ECO, 50);
+    s.installDay = DAY - 30;
+    const off = ads();
+    assert.equal(off.interstitial.enabled, false);
+    assert.ok(!Meta.shouldShowInterstitial(s, off, 50, 1e9, DAY));
+    assert.ok(Meta.shouldShowInterstitial(s, adsWithInterstitial(), 50, 1e9, DAY));
   });
 
   it('道具没库存看一次广告给 toolAdGrant 个', () => {
@@ -162,11 +171,11 @@ describe('结算与进度', () => {
 
   it('插屏频控：太早不弹', () => {
     const s = fresh(ECO, 1);
-    assert.equal(Meta.shouldShowInterstitial(s, ads(), 1, NOW, DAY), false);
+    assert.equal(Meta.shouldShowInterstitial(s, adsWithInterstitial(), 1, NOW, DAY), false);
   });
 
   it('新玩家插屏保护：装好当天、第二天要先打够局数，冷却也长；之后照常', () => {
-    const a = ads();
+    const a = adsWithInterstitial();
     const R = a.interstitial;
     const s = fresh(ECO, 30);
     s.installDay = DAY;
@@ -194,7 +203,7 @@ describe('结算与进度', () => {
   });
 
   it('插屏：重玩旧关不弹；刚看完激励视频 skipAfterRewardedSeconds 秒内不弹', () => {
-    const a = ads();
+    const a = adsWithInterstitial();
     const R = a.interstitial;
     assert.ok(R.skipAfterRewardedSeconds >= 60, '看完激励视频要有保护');
     const s = fresh(ECO, 40);

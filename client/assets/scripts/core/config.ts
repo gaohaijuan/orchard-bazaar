@@ -327,6 +327,8 @@ export interface AdsConfig {
    */
   quietUntilLevel?: number;
   interstitial: {
+    /** false = 这一版不出插屏（果园集市 2026-11-29 用户定只留激励视频，工作室基线第 31 条）；不写 = 出 */
+    enabled?: boolean;
     minLevel: number;
     minSeconds: number;
     minLevelsBetween: number;
