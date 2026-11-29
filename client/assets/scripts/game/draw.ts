@@ -191,7 +191,8 @@ export function drawFlower(parent: Node | null, color: number, s: number, _fc: F
   const n = img(parent, flowerKey(color), s / FLOWER_FILL, s / FLOWER_FILL, name);
   if (color < 0) {
     const q = text(n, '?', Math.round(s * 0.5), { color: hex('#FFFFFF'), outline: hex('#7C8594'), outlineWidth: 4 });
-    at(q.node, 0, s * 0.01);
+    // 纸袋（f_hidden）是侧着的：正面在图的右下（上面一截是折口、左边一条是侧面），问号放在正面中间（用户 2026-11-30：「纸袋上的问号没居中」）
+    at(q.node, s * 0.097, -s * 0.09);
   }
   return n;
 }
