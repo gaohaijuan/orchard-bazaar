@@ -12,11 +12,12 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
-    <!-- 广告 ID：game.json 关了广告时 apply.mjs 改成 tools:node="remove"。下面两个 Privacy Sandbox 的权限同样处理
-         （AdMob 和 Firebase Analytics 的库都会合并进来；关了广告时也去掉，Analytics 本来就不读广告 ID，见 application 里的设置） -->
+    <!-- 广告 ID：game.json 关了广告时 apply.mjs 改成 tools:node="remove"（成人广告要用；13–17 岁走儿童待遇时 SDK 不传）。
+         Privacy Sandbox 的三项（AdMob 和 Firebase Analytics 的库会合并进来）一律去掉：公司规矩（用户层技能 game-studio-pipeline 07 第 2 节） -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID"/>
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove"/>
     <!-- 应用内购买：这一版不做内购（CLAUDE.md 第 9 条）。依赖库（Cocos 的 libservice 等）合并进来的，这里删掉，
          免得 Google Play 把游戏标成「含应用内购买」，和后台填的不一致 -->
     <uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>
@@ -24,7 +25,7 @@
     <!-- appCategory="game"：Android 16（API 36）起大屏上会忽略「只能竖屏」，游戏不受这条约束（Google Play 2026-08-31 起要求 target 36） -->
     <application
         android:appCategory="game"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:label="@string/game_app_name"
         android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher">
@@ -41,6 +42,17 @@
              （空着时是下面这行占位注释），值在 res/values/games.xml -->
         <!-- GAME_PGS_APP_ID -->
 
+        <!-- 广告 SDK 不在 App 启动时自己初始化（默认会经这个 provider 起来）：要等玩家答了年龄题、地区和同意都允许，
+             GameAds 才 MobileAds.initialize（docs/06 第 4 节「年龄与广告资格」） -->
+        <provider
+            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
+            android:authorities="${applicationId}.mobileadsinitprovider"
+            tools:node="remove"/>
+
+        <!-- Firebase Analytics 默认不收集：答了年龄题、属于能统计的那一档以后 GameBridge 才打开（setAnalyticsCollectionEnabled），
+             12 岁及以下、不回答的一直关着 -->
+        <meta-data android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
         <!-- Firebase Analytics 只做游戏内统计（docs/06）：不收广告 ID，也不把数据用于广告个性化 -->
         <meta-data android:name="google_analytics_adid_collection_enabled"
             android:value="false" />

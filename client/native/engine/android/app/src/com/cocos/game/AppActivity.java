@@ -53,6 +53,8 @@ public class AppActivity extends CocosActivity {
     protected void onResume() {
         super.onResume();
         SDKWrapper.shared().onResume();
+        // 回到前台重新判断广告资格（换了 SIM、出国漫游等，docs/06 第 4 节）
+        GameAds.recheck();
     }
 
     @Override

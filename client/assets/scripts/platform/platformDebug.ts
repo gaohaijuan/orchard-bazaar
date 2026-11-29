@@ -1,7 +1,7 @@
 // 开发用实现：头像昵称与排行榜写死，存档在 localStorage，广告是模拟的。
 // 浏览器试玩、截图都用它；真实平台接入前三端都先跑它（docs/04 第 5 节）。
 import { sys } from 'cc';
-import { AdResult, Capability, PlatformBase, Profile, RankEntry, VibrateKind, WindowRect } from './platformBase';
+import { AdResult, AgeBand, Capability, PlatformBase, Profile, RankEntry, VibrateKind, WindowRect } from './platformBase';
 import { loadPlatformConfig } from './platformConfig';
 
 const PREFIX = 'starringcharge.'; // 存档键前缀 = game.json 的 codeName + '.'（./run.sh check 会查两边一致）
@@ -132,6 +132,18 @@ export class PlatformDebug extends PlatformBase {
 
   override track(event: string, params: Record<string, unknown> = {}): void {
     console.log('[track]', event, params);
+  }
+
+  /** 网页试玩不问年龄（没有广告 SDK）；地址栏 ?age=ask 时问一次，看弹窗用（答案不存） */
+  private ageAsked = false;
+
+  override needsAge(): boolean {
+    return this.launchQuery().age === 'ask' && !this.ageAsked;
+  }
+
+  override setAge(band: AgeBand): void {
+    this.ageAsked = true;
+    console.log(`[age] ${band}`);
   }
 
   override hasCapability(cap: Capability): boolean {

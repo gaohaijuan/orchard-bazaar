@@ -44,8 +44,8 @@ android {
         applicationId APPLICATION_ID
         minSdkVersion PROP_MIN_SDK_VERSION
         targetSdkVersion PROP_TARGET_SDK_VERSION
-        versionCode 6
-        versionName "0.1.5"
+        versionCode 7
+        versionName "0.1.6"
 
         externalNativeBuild {
             cmake {
@@ -168,12 +168,9 @@ dependencies {
     implementation 'androidx.activity:activity:1.13.0'
     // 广告：AdMob + 用户同意（UMP），ads/on/.../GameAds.java 用
     if (GAME_ADS) {
-        // 25.5.0：Unity 中介适配器 4.22.0.0 要求的版本（2026-11-28 从 23.6.0 升，同 fishsort）
+        // 25.5.0：有 setAgeRestrictedTreatment（25.3.0 起），13–17 岁走儿童待遇要用。
+        // 不接聚合（Flower Sort 接过 Unity 中介；本项目没有 Unity 账号，青少年路径也只能用 Families 认证的广告网络）
         implementation 'com.google.android.gms:play-services-ads:25.5.0'
-        // AdMob 中介：Unity Ads 参与竞价（docs/06「AdMob」）。只要适配器，Game ID、广告位在 AdMob 后台配，不进代码
-        implementation 'com.google.ads.mediation:unity:4.22.0.0'
-        // 适配器的 pom 不带 Unity Ads SDK 本身，要自己声明，版本跟适配器前三位一致（不声明 R8 报 Missing class com.unity3d.ads.*）
-        implementation 'com.unity3d.ads:unity-ads:4.22.0'
         implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
     }
     // 云存档：Play 游戏服务 v2 的存档，cloud/on/.../GameCloud.java 用

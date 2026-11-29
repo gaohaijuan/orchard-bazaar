@@ -17,8 +17,8 @@ import * as Flow from '../game/flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { Btn, PLATE_TEXT_LIFT, at, box, button, fit, fxImg, hex, img, lazyImg, onTap, opacity, plate, recycleFx, redDot, text } from '../ui/kit';
-import { openPopup } from '../ui/popup';
-import { settingsPopup } from '../ui/popups';
+import { openPopup, popupCount } from '../ui/popup';
+import { agePopup, settingsPopup } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, enterStagger, ui } from '../ui/shell';
 import { signInPopup } from './signin';
@@ -215,6 +215,11 @@ export class HomePage extends Page {
       Tween.stopAllByTarget(e.icon);
       e.icon.angle = 0;
       if (e.dot.active) fx.wiggle(e.icon, 7, 2.6);
+    }
+    // 老存档（已经过了第 1 关）还没答过年龄题：先问（docs/06 第 4 节）
+    if (App.save.data.level >= 2 && App.platform.needsAge() && popupCount() === 0) {
+      agePopup(() => this.show());
+      return;
     }
     // 上次 App 被关掉时有一局没打完：先问接着打吗（docs/01 4.2）
     if (Flow.offerResume()) return;

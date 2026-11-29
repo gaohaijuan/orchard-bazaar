@@ -26,6 +26,10 @@ export type Capability = 'ads' | 'banner' | 'cloud_save' | 'health_notice' | 'ia
 
 export type VibrateKind = 'light' | 'medium' | 'heavy';
 
+/** 年龄题的答案（docs/06 第 4 节）：12 岁及以下、13–15、16–17、18 及以上、暂不回答 */
+export type AgeBand = 'u12' | '13_15' | '16_17' | '18' | 'na';
+export const AGE_BANDS: AgeBand[] = ['u12', '13_15', '16_17', '18', 'na'];
+
 /** 屏幕上的一块区域，单位是平台的窗口坐标（微信是逻辑像素），附窗口宽高，界面层自己换算成设计单位 */
 export interface WindowRect {
   top: number;
@@ -67,7 +71,18 @@ export abstract class PlatformBase {
   /** 广告能不能用变了（拉到了、播完要重新拉、改了同意）时调：界面层在启动时接上，重画当前页 */
   onAdsChange: () => void = () => undefined;
 
-  /** 广告当前能不能用；不能用时界面要降级（改金币支付或隐藏入口，docs/01） */
+  /**
+   * 年龄题（docs/06 第 4 节）：这个平台要先问年龄才能决定广告和统计、而且还没问过时返回 true。
+   * 网页试玩不问（没有广告 SDK、统计只打在控制台）
+   */
+  needsAge(): boolean {
+    return false;
+  }
+
+  /** 记下年龄题的答案（存在本机），由原生按年龄和地区决定能不能放广告、开统计 */
+  setAge(_band: AgeBand): void {}
+
+    /** 广告当前能不能用；不能用时界面要降级（改金币支付或隐藏入口，docs/01） */
   adsAvailable(): boolean {
     return false;
   }

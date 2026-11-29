@@ -9,8 +9,21 @@ import org.json.JSONObject;
 final class GameAds {
     private GameAds() {}
 
-    static void start(Activity act, JSONObject ads) {
+    private static String age = "";
+
+    static void start(Activity act, JSONObject ads, String ageBand) {
         GameBridge.send("game.ads", "{\"ready\":false,\"off\":true}");
+        setAge(ageBand);
+    }
+
+    /** 没有广告也照年龄和地区决定开不开统计（docs/06 第 4 节） */
+    static void setAge(String ageBand) {
+        age = ageBand == null ? "" : ageBand;
+        GameBridge.setAnalytics(!"off".equals(GameBridge.audience(age)));
+    }
+
+    static void recheck() {
+        if (!age.isEmpty()) setAge(age);
     }
 
     static void showRewarded() {

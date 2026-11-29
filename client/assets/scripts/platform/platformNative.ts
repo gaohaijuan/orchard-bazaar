@@ -3,7 +3,9 @@
 // 两边实现同一组事件（下面 EV），参数和回复都是 JSON 字符串。
 //
 //   脚本 → 原生                         原生 → 脚本
-//   game.init    {ads: 广告位}             game.ads      {ready: 激励视频能播了没有, started: 广告 SDK 起来了（插屏、横幅能请求）, off: 这一版没有广告（没配广告位、包里没有 SDK）,
+//   game.init    {ads: 广告位, age: 年龄题答案（没答是空串）}
+//   game.age     {age: 年龄题答案}（刚答完；原生按年龄和地区决定广告、统计，docs/06 第 4 节）
+//                                          game.ads      {ready: 激励视频能播了没有, started: 广告 SDK 起来了（插屏、横幅能请求）, off: 这一版没有广告（没配广告位、包里没有 SDK）,
 //                                                         consent: false = 用户没同意（或改成不同意），请求不了广告}
 //                                          game.adfail   {format: rewarded | interstitial | consent | consent_form, code: 错误码, msg}（拉广告失败，记埋点 ad_load_fail）
 //   game.rewarded {placement}              game.rewarded {result: done | skipped | unavailable}
@@ -18,13 +20,14 @@
 //   game.cloudSave {data}                  game.cloudSave {ok}
 //                                          game.cloudChange {}（iCloud 说别的设备改了云端那份）
 import { native, sys } from 'cc';
-import { AdResult, Capability, PlatformBase, VibrateKind } from './platformBase';
+import { AdResult, AGE_BANDS, AgeBand, Capability, PlatformBase, VibrateKind } from './platformBase';
 import { adUnits, loadPlatformConfig, PlatformConfig } from './platformConfig';
 
 const PREFIX = 'starringcharge.'; // 存档键前缀 = game.json 的 codeName + '.'（./run.sh check 会查两边一致）
 
 const EV = {
   init: 'game.init',
+  age: 'game.age',
   ads: 'game.ads',
   adfail: 'game.adfail',
   rewarded: 'game.rewarded',
@@ -64,6 +67,8 @@ export class PlatformNative extends PlatformBase {
   private denied = false;
   /** 原生说这一版没有广告（game.json 关了广告、包里没有广告 SDK） */
   private off = false;
+  /** 年龄题的答案（本机存的，没答是空串） */
+  private ageBand: AgeBand | '' = '';
   /** 这一局已经记过的拉广告失败（种类 + 错误码）：失败会隔一阵重试，同一种只记一次 */
   private failsLogged = new Set<string>();
   /** 每种广告最近一次失败（广告测试页看，查「为什么没有广告」）：format → 「错误码 说明」 */
@@ -89,7 +94,10 @@ export class PlatformNative extends PlatformBase {
     bridge.addNativeEventListener(EV.ads, (arg: string) => {
       const r = parse(arg);
       const was = this.ready;
+      // off：这一版没有广告，或者按年龄和地区不能放（12 岁及以下、不回答、受限地区的 13–17）；
+      // 在设置里改了年龄重新有资格时，原生会再发 started 恢复
       if (r.off === true) this.off = true;
+      else if (r.started === true) this.off = false;
       if (r.consent === false) {
         // 没同意（或在隐私选项里改成不同意）：插屏、横幅也停，已显示的横幅收掉。之后只有新的 started（原生重新确认同意、SDK 启动）能恢复；
         // 资格关闭前发出的加载请求晚到的 ready: true 不算（fishsort #215）
@@ -133,7 +141,9 @@ export class PlatformNative extends PlatformBase {
         done?.(arg);
       });
     }
-    bridge.dispatchEventToNative(EV.init, JSON.stringify({ ads: adUnits(this.cfg, this.id) }));
+    const saved = this.loadData('age') as AgeBand;
+    this.ageBand = AGE_BANDS.includes(saved) ? saved : '';
+    bridge.dispatchEventToNative(EV.init, JSON.stringify({ ads: adUnits(this.cfg, this.id), age: this.ageBand }));
   }
 
   /** 发一个事件，等同名的回复 */
@@ -228,6 +238,16 @@ export class PlatformNative extends PlatformBase {
 
   override saveData(key: string, value: string): void {
     sys.localStorage.setItem(PREFIX + key, value);
+  }
+
+  override needsAge(): boolean {
+    return this.ageBand === '';
+  }
+
+  override setAge(band: AgeBand): void {
+    this.ageBand = band;
+    this.saveData('age', band);
+    native.jsbBridgeWrapper.dispatchEventToNative(EV.age, JSON.stringify({ age: band }));
   }
 
   override hasCapability(cap: Capability): boolean {

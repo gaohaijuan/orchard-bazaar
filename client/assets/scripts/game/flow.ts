@@ -30,7 +30,7 @@ import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { COLOR, at, button, img, text } from '../ui/kit';
 import { closeAllPopups, openPopup, popupCount } from '../ui/popup';
-import { confirmLeave, giftPopup, livesPopup, offerAd, prizeItems, revealCards, rewardPopup, settingsPopup, skillName, spend, watchAd } from '../ui/popups';
+import { agePopup, confirmLeave, giftPopup, livesPopup, offerAd, prizeItems, revealCards, rewardPopup, settingsPopup, skillName, spend, watchAd } from '../ui/popups';
 import { ui } from '../ui/shell';
 import * as TestMode from '../devtools/testMode';
 import type { GamePage } from './gameView';
@@ -134,6 +134,11 @@ export function startSpecial(): void {
 
 export function startLevel(level: number, variant?: number): void {
   const s = App.save.data;
+  // 第一次要用到广告之前问年龄（第 1 关不问：先让玩家玩上；docs/06 第 4 节）
+  if (level >= 2 && App.platform.needsAge()) {
+    agePopup(() => startLevel(level, variant));
+    return;
+  }
   // 关卡不循环：全部通关以后不再进关，提示新关卡敬请期待（docs/01 4.12）
   if (Meta.allCleared(level, App.config.levelCount)) {
     ui.toast(tr('UI_ALL_CLEAR_TIP'));

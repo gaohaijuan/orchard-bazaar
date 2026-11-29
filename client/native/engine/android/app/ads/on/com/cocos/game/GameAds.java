@@ -1,10 +1,17 @@
 // 广告：Google Mobile Ads（AdMob）+ 用户同意（UMP，欧洲等地要先问）。game.json 的 ads.enabled 为 true 时编进包
 // （app/build.gradle 的 GAME_ADS；关掉时用 ads/off 里的空实现，也不依赖广告 SDK）。由 GameBridge 转调，事件表见 platformNative.ts。
+// 启动顺序（docs/06 第 4 节，公司规矩）：App 启动时不跑广告 SDK（清单去掉了 MobileAdsInitProvider）→ 玩家答了年龄题 →
+// GameBridge.audience 按年龄和地区分成 adult / teen / off → off 什么都不做（不问同意、不初始化）→ 否则问同意（UMP）→
+// 同意了、GDPR 地区还要 TCF 第 1 项用途同意 → 设请求配置并读回核对 → MobileAds.initialize → 拉广告。
+// teen（13–17 岁、开放地区）：儿童待遇 + 内容分级 G，只有激励视频（不出插屏、横幅）；adult：分级上限 T。
 package com.cocos.game;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.preference.PreferenceManager;
+import android.util.Log;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
@@ -16,9 +23,11 @@ import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.AgeRestrictedTreatment;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.RequestConfiguration;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
@@ -46,6 +55,11 @@ final class GameAds {
     private static int interstitialRetry = RETRY_FIRST;
     private static int consentRetry = RETRY_FIRST;
     private static final Handler main = new Handler(Looper.getMainLooper());
+    private static final String TAG = "GameAds";
+    /** 年龄题答案（没答是空串）和由它定的路线：adult / teen / off（GameBridge.audience） */
+    private static String age = "";
+    private static String mode = "off";
+    private static boolean sdkStarted;
 
     private GameAds() {}
 
@@ -53,20 +67,97 @@ final class GameAds {
         GameBridge.send(event, json);
     }
 
-    /** game.init：记下广告位，先问同意（UMP），能请求广告了再启动 SDK、预加载 */
-    static void start(Activity act, JSONObject ads) {
+    /** game.init：记下广告位和年龄题答案（没答就什么都不做，等 game.age） */
+    static void start(Activity act, JSONObject ads, String ageBand) {
         activity = act;
         if (ads != null) {
             rewardedUnit = ads.optString("rewarded", "");
             interstitialUnit = ads.optString("interstitial", "");
             bannerUnit = ads.optString("banner", "");
         }
+        setAge(ageBand);
+    }
+
+    /** game.age（刚答完，或设置里改了）：重新分路线。路线变了先丢掉已经拉到的广告 */
+    static void setAge(String ageBand) {
+        age = ageBand == null ? "" : ageBand;
+        if (activity == null || age.isEmpty()) return;
+        String next = GameBridge.audience(age);
+        GameBridge.setAnalytics(!"off".equals(next));
         // 没配激励视频广告位就当这一版没有广告：不问同意，看广告的入口隐藏
-        if (rewardedUnit.isEmpty()) {
+        if (rewardedUnit.isEmpty()) next = "off";
+        boolean changed = !next.equals(mode);
+        mode = next;
+        Log.i(TAG, "AGE eligibility mode=" + mode);
+        if (changed) dropAds();
+        if ("off".equals(mode)) {
             send("game.ads", "{\"ready\":false,\"off\":true}");
             return;
         }
         askConsentThenStart();
+    }
+
+    /** 回到前台：地区可能变了（换卡、漫游），按原来的年龄题答案再判一次；路线没变什么都不做 */
+    static void recheck() {
+        if (activity == null || age.isEmpty()) return;
+        String next = rewardedUnit.isEmpty() ? "off" : GameBridge.audience(age);
+        if (!next.equals(mode)) setAge(age);
+    }
+
+    /** 失去资格或换路线：已经拉到的广告不能再用，横幅收掉 */
+    private static void dropAds() {
+        rewarded = null;
+        interstitial = null;
+        if (banner != null) {
+            banner.setVisibility(View.GONE);
+            banner.destroy();
+            banner = null;
+        }
+    }
+
+    /** 能请求广告吗：有路线、UMP 说能请求；GDPR 地区还要 TCF 第 1 项用途（在设备上存取信息）同意 */
+    private static boolean allowed() {
+        if ("off".equals(mode) || activity == null) return false;
+        if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return false;
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        int gdpr = prefs.getInt("IABTCF_gdprApplies", 0);
+        if (gdpr != 1) return true;
+        String purposes = prefs.getString("IABTCF_PurposeConsents", "");
+        return purposes != null && purposes.startsWith("1");
+    }
+
+    /** 按路线设请求配置，再读回核对：teen 儿童待遇 + 分级 G，adult 不设待遇、分级上限 T。对不上返回 false（不初始化、不拉广告） */
+    private static boolean configure() {
+        boolean teen = "teen".equals(mode);
+        String rating = teen ? RequestConfiguration.MAX_AD_CONTENT_RATING_G : RequestConfiguration.MAX_AD_CONTENT_RATING_T;
+        AgeRestrictedTreatment treatment = teen ? AgeRestrictedTreatment.CHILD : AgeRestrictedTreatment.UNSPECIFIED;
+        try {
+            MobileAds.setRequestConfiguration(MobileAds.getRequestConfiguration().toBuilder()
+                .setMaxAdContentRating(rating)
+                .setAgeRestrictedTreatment(treatment)
+                .build());
+        } catch (RuntimeException e) {
+            Log.w(TAG, "ADS config_set failed");
+            return false;
+        }
+        return readback();
+    }
+
+    /** 读回 SDK 实际拿着的请求配置，和路线要求的一致才算数（每次拉广告前都查） */
+    private static boolean readback() {
+        boolean teen = "teen".equals(mode);
+        RequestConfiguration now = MobileAds.getRequestConfiguration();
+        String want = teen ? RequestConfiguration.MAX_AD_CONTENT_RATING_G : RequestConfiguration.MAX_AD_CONTENT_RATING_T;
+        AgeRestrictedTreatment got = now.getAgeRestrictedTreatment();
+        boolean ok = want.equals(now.getMaxAdContentRating())
+            && (teen ? got == AgeRestrictedTreatment.CHILD : (got == null || got == AgeRestrictedTreatment.UNSPECIFIED));
+        if (!ok) Log.w(TAG, "ADS readback mismatch mode=" + mode);
+        return ok;
+    }
+
+    /** 拉广告前的总检查：有资格、同意、请求配置读回对得上 */
+    private static boolean canLoad() {
+        return sdkStarted && allowed() && readback();
     }
 
     static void openPrivacyOptions() {
@@ -86,6 +177,7 @@ final class GameAds {
     }
 
     private static void askConsentThenStart() {
+        if ("off".equals(mode)) return;
         ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
         ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
         info.requestConsentInfoUpdate(activity, params,
@@ -101,7 +193,7 @@ final class GameAds {
                 startSdk(info);
                 // 问同意本身失败了（第一次打开时连不上 Google 等）：同意状态停在「未知」、请求不了广告。
                 // 不再问的话这一局广告入口一直是灰的，要杀掉重开；隔一会儿再问，间隔和拉广告失败的重试一样
-                if (!info.canRequestAds()) {
+                if (!info.canRequestAds() && !"off".equals(mode)) {
                     int wait = consentRetry;
                     consentRetry = Math.min(RETRY_MAX, consentRetry * 2);
                     main.postDelayed(GameAds::askConsentThenStart, wait * 1000L);
@@ -110,13 +202,28 @@ final class GameAds {
     }
 
     private static void startSdk(ConsentInformation info) {
-        if (!info.canRequestAds()) {
+        if ("off".equals(mode)) return;
+        if (!allowed()) {
             // 用户没同意：这次请求不了广告，入口变灰；设置里的「隐私选项」还能改。
             // consent:false 让脚本那头插屏、横幅也停，之前发出的加载请求晚到的 ready 也不算（fishsort #215）
             send("game.ads", "{\"ready\":false,\"consent\":false}");
             return;
         }
+        // 请求配置一定在 initialize 之前设好、读回核对；对不上不启动
+        if (!configure()) {
+            send("game.ads", "{\"ready\":false,\"consent\":false}");
+            return;
+        }
+        if (sdkStarted) {
+            // 已经起来了（改了年龄、在隐私选项里重新同意）：直接按新路线拉
+            send("game.ads", "{\"ready\":false,\"started\":true}");
+            loadRewarded();
+            loadInterstitial();
+            return;
+        }
         MobileAds.initialize(activity, status -> {
+            sdkStarted = true;
+            Log.i(TAG, "ADS sdk_ready mode=" + mode);
             // SDK 起来了：插屏、横幅从这时起就能请求，不用等激励视频加载好（激励一直拉不到时插屏、横幅原来也被挡着）
             send("game.ads", "{\"ready\":false,\"started\":true}");
             loadRewarded();
@@ -141,8 +248,8 @@ final class GameAds {
     private static void loadRewarded() {
         // 已经有一条或正在加载就不重复请求（点了入口、到点重试可能同时触发）
         if (rewardedUnit.isEmpty() || rewarded != null || rewardedLoading) return;
-        // 同意被收回后，排队的重试不再发请求（fishsort #215）
-        if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return;
+        // 同意被收回、失去资格后，排队的重试不再发请求（fishsort #215）
+        if (!canLoad()) return;
         rewardedLoading = true;
         RewardedAd.load(activity, rewardedUnit, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
             @Override
@@ -185,7 +292,8 @@ final class GameAds {
 
     private static void loadInterstitial() {
         if (interstitialUnit.isEmpty() || interstitial != null || interstitialLoading) return;
-        if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return;
+        // 插屏只给成人（13–17 岁只有玩家自己选的激励视频）
+        if (!"adult".equals(mode) || !canLoad()) return;
         interstitialLoading = true;
         InterstitialAd.load(activity, interstitialUnit, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
             @Override
@@ -223,7 +331,7 @@ final class GameAds {
     }
 
     static void showRewarded() {
-        if (rewarded == null) {
+        if (rewarded == null || !allowed()) {
             send("game.rewarded", "{\"result\":\"unavailable\"}");
             loadRewarded();
             return;
@@ -233,7 +341,7 @@ final class GameAds {
     }
 
     static void showInterstitial() {
-        if (interstitial == null) {
+        if (interstitial == null || !"adult".equals(mode) || !allowed()) {
             send("game.interstitial", "{\"shown\":false}");
             loadInterstitial();
             return;
@@ -243,6 +351,8 @@ final class GameAds {
 
     static void setBannerVisible(boolean show) {
         if (bannerUnit.isEmpty()) return;
+        // 横幅只给成人；没资格时收掉
+        if (show && (!"adult".equals(mode) || !canLoad())) show = false;
         if (show && banner == null) {
             DisplayMetrics dm = activity.getResources().getDisplayMetrics();
             int widthDp = (int) (dm.widthPixels / dm.density);

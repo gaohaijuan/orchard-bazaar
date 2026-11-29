@@ -2,7 +2,8 @@
 // 版式见 docs/09。
 import { Color, Font, Label, Node, Sprite, Vec3, tween, UITransform } from 'cc';
 import type { CardResult, Prize } from '../core/meta/save';
-import type { AdResult } from '../platform/platformBase';
+import type { AdResult, AgeBand } from '../platform/platformBase';
+import { AGE_BANDS } from '../platform/platformBase';
 import * as Cards from '../core/meta/cards';
 import * as Lives from '../core/meta/lives';
 import * as Meta from '../core/meta/meta';
@@ -274,6 +275,35 @@ export function confirmLeave(onLeave: () => void): void {
   at(keep.node, 0, -84);
   const leave = button(p.body, { color: 'blue', w: 440, h: 88, label: tr('H_LEAVE'), fontSize: 34, onTap: () => (p.close(), onLeave()) });
   at(leave.node, 0, -190);
+}
+
+// ---------------------------------------------------------------- 年龄题
+
+/**
+ * 年龄题（docs/06 第 4 节）：第一次要用到广告之前问一次（点第 2 关、老存档进主页）。中性问法：不暗示选大一点有奖励，
+ * 「暂不回答」和其它选项一样大。答案交给平台层（存本机，原生按年龄和地区决定广告、统计），关掉才往下走
+ */
+export function agePopup(onDone: () => void): void {
+  const p = openPopup({ w: 600, h: 700, title: tr('AGE_TITLE'), noClose: true });
+  const line = text(p.body, tr('AGE_LINE'), 30);
+  fit(line, 520, 30, 22);
+  at(line.node, 0, 270);
+  const labels: Record<AgeBand, string> = { u12: 'AGE_U12', '13_15': 'AGE_13_15', '16_17': 'AGE_16_17', '18': 'AGE_18', na: 'AGE_NA' };
+  AGE_BANDS.forEach((band, i) => {
+    const b = button(p.body, {
+      color: 'blue',
+      w: 440,
+      h: 88,
+      label: tr(labels[band]),
+      fontSize: 34,
+      onTap: () => {
+        App.platform.setAge(band);
+        p.close();
+        onDone();
+      },
+    });
+    at(b.node, 0, 170 - i * 104);
+  });
 }
 
 // ---------------------------------------------------------------- 生命

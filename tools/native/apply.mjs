@@ -217,7 +217,8 @@ if (existsSync(android)) {
   );
   // 广告 ID 权限（连同 Privacy Sandbox 的两个）：关掉广告时显式去掉（tools:node="remove"），Play 后台的「广告 ID」声明就能选不用。
   // AdMob 和 Firebase Analytics 的库都会把它们合并进来，所以开着 Analytics 也要去
-  const AD_PERMS = ['com.google.android.gms.permission.AD_ID', 'android.permission.ACCESS_ADSERVICES_AD_ID', 'android.permission.ACCESS_ADSERVICES_ATTRIBUTION'];
+  // Privacy Sandbox 的三项（ACCESS_ADSERVICES_*）不管开不开广告一律去掉（公司规矩：用户层技能 game-studio-pipeline 07 第 2 节），清单里写死 tools:node="remove"
+  const AD_PERMS = ['com.google.android.gms.permission.AD_ID'];
   edit(join(android, 'app/AndroidManifest.xml'), (s) => {
     s = s.replace(/(android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"\s*android:value=")[^"]*(")/, `$1${game.android.admobAppId}$2`);
     for (const p of AD_PERMS) {
