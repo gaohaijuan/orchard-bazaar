@@ -2,7 +2,7 @@
 // 有标题时底板往上长 HEAD，蓝色标题牌骑在上沿正中；右上角红色关闭键压在板角上。标题区加在 h 之外，内容坐标不受影响。
 import { Node, tween } from 'cc';
 import { popIn, popOut } from './fx';
-import { COLOR, blockInput, box, LIGHT_INK, fit, keyButton, onTap, opacity, plate, resizePlate, setInk, size, slice, text, textWidth, tint } from './kit';
+import { COLOR, blockInput, box, CREAM_INK, fit, keyButton, onTap, opacity, plate, resizePlate, setInk, size, slice, text, textWidth, tint } from './kit';
 
 /** 标题区高度 */
 export const HEAD = 64;
@@ -65,7 +65,7 @@ export function openPopup(o: PopupOpts): Popup {
   const head = o.title !== undefined ? HEAD : 0;
   const body = box('body', root, o.w, o.h);
   // 内容直接放在 body 上：按白色底板取字色（深蓝、不描边）
-  setInk(body, LIGHT_INK);
+  setInk(body, CREAM_INK);
   // 框的皮往上长出标题区；内容仍以 body 中心为原点
   const frame = slice(body, 'skin/f_popup', o.w, o.h + head, 'frame');
   frame.setPosition(0, head / 2, 0);

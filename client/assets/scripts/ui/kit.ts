@@ -129,6 +129,8 @@ export function inkOf(n: Node | null): Ink {
 
 export const DARK_INK = ON_DARK;
 export const LIGHT_INK = ON_LIGHT;
+/** 弹窗里（蜂蜜木框的奶油内底）：深棕字 */
+export const CREAM_INK = ON_CREAM;
 /** 染了色的白色部件（稀有度名牌）上：白字、不描边 */
 export const WHITE_INK: Ink = { text: COLOR.white, accent: COLOR.yellow, glyph: null, outline: null };
 
@@ -878,7 +880,7 @@ export interface Bar {
 /** 进度条：底槽 + 从左往右长的填充（填充最短也有一个高度宽，圆头不变形） */
 export function progressBar(parent: Node, w: number, h: number, color: 'green' | 'yellow' | 'blue' = 'green'): Bar {
   // 浅色卡片上用浅蓝凹槽，深色底上用深色半透明槽
-  const track = slice(parent, inkOf(parent) === ON_LIGHT ? 'kit/bar_track_light' : 'kit/bar_track', w, h, 'bar');
+  const track = slice(parent, inkOf(parent) === ON_LIGHT || inkOf(parent) === ON_CREAM ? 'kit/bar_track_light' : 'kit/bar_track', w, h, 'bar');
   const fill = slice(track, `kit/bar_${color}`, w, h, 'fill');
   const set = (frac: number) => {
     const f = Math.max(0, Math.min(1, frac));
