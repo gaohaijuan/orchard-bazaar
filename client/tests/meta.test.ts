@@ -1,6 +1,7 @@
 // 外围系统（core/meta）的规则：数值从 economy.json 读，不在测试里写死，改了数值测试照样过；改了规则要改这里。
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import * as Odds from '../assets/scripts/core/meta/odds';
 import * as Album from '../assets/scripts/core/meta/album';
 import * as Bonus from '../assets/scripts/core/meta/bonus';
 import * as Cards from '../assets/scripts/core/meta/cards';
@@ -643,5 +644,34 @@ describe('日期往回调（跨时区、改系统时间）', () => {
     DailyChallenge.win(s, ECO, cards(), MON, 0, rng);
     assert.ok(DailyChallenge.wonToday(s, MON - 1), '回到前一天也算今天过了');
     assert.equal(DailyChallenge.isFree(s, MON - 1), false);
+  });
+});
+
+describe('概率公示（工作室基线第 30 条，core/meta/odds.ts）', () => {
+  const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+  it('宝箱抽奖各奖品加起来 100%，和配置的 weight 占比一致', () => {
+    const o = Odds.wheel(ECO);
+    assert.ok(Math.abs(sum(o.map((r) => r.percent)) - 100) < 1e-9);
+    const total = sum(ECO.wheel.prizes.map((p) => p.weight));
+    ECO.wheel.prizes.forEach((p, i) => assert.ok(Math.abs(o[i].percent - (p.weight / total) * 100) < 1e-9));
+  });
+  it('过关宝箱：普通关金币 + 道具 + 卡 = 100%；难关必出卡、稀有及以上更多', () => {
+    const n = Odds.levelChest(ECO, false);
+    assert.equal(n.coins + n.skill + n.card, 100);
+    assert.equal(n.coins, ECO.chest.normal.coins);
+    const c = Odds.levelChest(ECO, true);
+    assert.equal(c.card, 100);
+    for (const r of [n, c]) assert.ok(Math.abs(sum(r.rarities.map((x) => x.percent)) - 100) < 1e-9);
+    const rare = (r: { rarities: { rarity: string; percent: number }[] }) => sum(r.rarities.filter((x) => ['rare', 'epic', 'legend'].includes(x.rarity)).map((x) => x.percent));
+    assert.ok(rare(c) > rare(n));
+  });
+  it('特殊挑战奖包加起来 100%；连击送卡按连击数从小到大', () => {
+    assert.ok(Math.abs(sum(Odds.special(ECO).map((r) => r.percent)) - 100) < 1e-9);
+    const cc = Odds.comboCard(ECO);
+    for (let i = 1; i < cc.length; i++) assert.ok(cc[i].at > cc[i - 1].at);
+  });
+  it('百分比显示最多两位小数', () => {
+    assert.equal(Odds.pct(53), '53%');
+    assert.equal(Odds.pct(0.30927835), '0.31%');
   });
 });

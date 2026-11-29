@@ -7,6 +7,7 @@ import { AGE_BANDS } from '../platform/platformBase';
 import * as Cards from '../core/meta/cards';
 import * as Lives from '../core/meta/lives';
 import * as Meta from '../core/meta/meta';
+import * as Odds from '../core/meta/odds';
 import * as PlayerData from '../core/meta/playerData';
 import * as Skills from '../core/meta/skills';
 import * as Tasks from '../core/meta/tasks';
@@ -741,6 +742,106 @@ export function privacyPopup(): void {
     const hint = text(p.body, tr('UI_DELETE_HINT'), 22, { width: 540 });
     at(hint.node, 0, cy - 90);
   }
+}
+
+// ---------------------------------------------------------------- 概率说明
+
+/**
+ * 随机奖励的概率公示（工作室基线第 30 条，docs/ux/odds.md）：宝箱抽奖页、收藏页的「概率」按钮打开，左右翻三页——
+ * 宝箱抽奖 · 过关宝箱和卡的稀有度 · 连击送卡和特殊挑战奖励。数字全由 core/meta/odds.ts 从配置算，和真正的抽法是同一份数据
+ */
+export function oddsPopup(start = 0): void {
+  const eco = App.config.eco;
+  const rarity = (r: string) => tr(`UI_RARITY_${r.toUpperCase()}`);
+  // 一页 = 一串行：标题、两列行（名字 · 概率）、三列行（名字 · 普通关 · 难关）、说明（可折行）
+  type Line = { t: 'head'; s: string } | { t: 'row'; cells: string[] } | { t: 'note'; s: string };
+  const pages: Line[][] = [];
+  const wheelPage: Line[] = [{ t: 'head', s: tr('H_FEAT_WHEEL') }];
+  for (const o of Odds.wheel(eco)) {
+    const name =
+      o.kind === 'coins' ? `${tr('PRIZE_COINS')} ×${o.amount}` : o.kind === 'skill' ? tr('ODDS_SKILL') : o.kind === 'card' ? tr('ODDS_CARD', rarity(o.rarity)) : tr('UI_MINUTES', Math.round(o.amount / 60));
+    wheelPage.push({ t: 'row', cells: [name, Odds.pct(o.percent)] });
+  }
+  wheelPage.push({ t: 'note', s: tr('ODDS_TEN', rarity(eco.wheel.tenMinRarity)) });
+  wheelPage.push({ t: 'note', s: tr('ODDS_WHEEL_PITY', eco.wheel.pityAfter, rarity(eco.wheel.pityMinRarity)) });
+  pages.push(wheelPage);
+  const n = Odds.levelChest(eco, false);
+  const h = Odds.levelChest(eco, true);
+  const chestPage: Line[] = [{ t: 'head', s: tr('ODDS_CHEST') }, { t: 'row', cells: ['', tr('ODDS_NORMAL'), tr('ODDS_HARD')] }];
+  chestPage.push({ t: 'row', cells: [`${tr('PRIZE_COINS')} ${eco.chest.normal.coinMin}–${eco.chest.normal.coinMax}`, Odds.pct(n.coins), Odds.pct(h.coins)] });
+  chestPage.push({ t: 'row', cells: [tr('ODDS_SKILL'), Odds.pct(n.skill), Odds.pct(h.skill)] });
+  chestPage.push({ t: 'row', cells: [tr('ODDS_CARD_ANY'), Odds.pct(n.card), Odds.pct(h.card)] });
+  chestPage.push({ t: 'head', s: tr('ODDS_RARITY') });
+  n.rarities.forEach((r, i) => chestPage.push({ t: 'row', cells: [rarity(r.rarity), Odds.pct(r.percent), Odds.pct(h.rarities[i].percent)] }));
+  chestPage.push({ t: 'note', s: tr('ODDS_CHEST_PITY', eco.chest.pityAfter) });
+  chestPage.push({ t: 'note', s: tr('ODDS_SHARED') });
+  pages.push(chestPage);
+  const morePage: Line[] = [{ t: 'head', s: tr('ODDS_COMBO') }];
+  for (const c of Odds.comboCard(eco)) morePage.push({ t: 'row', cells: [tr('ODDS_COMBO_ROW', c.at), Odds.pct(c.percent)] });
+  const sp = Odds.special(eco);
+  if (sp.length > 0) {
+    morePage.push({ t: 'head', s: tr('ODDS_SPECIAL') });
+    for (const r of sp) {
+      const parts: string[] = [];
+      if (r.coins > 0) parts.push(`${tr('PRIZE_COINS')} ×${r.coins}`);
+      for (const [id, k] of Object.entries(r.tools)) parts.push(`${skillName(id)} ×${k}`);
+      morePage.push({ t: 'row', cells: [parts.join(' + '), Odds.pct(r.percent)] });
+    }
+  }
+  pages.push(morePage);
+
+  const W = 620;
+  const H = 860;
+  const p = openPopup({ w: W, h: H, title: tr('UI_ODDS_TITLE') });
+  const holder = box('page', p.body, W, H - 120);
+  at(holder, 0, 50);
+  const pageNo = text(p.body, '', 30);
+  at(pageNo.node, 0, -H / 2 + 60);
+  const prev = keyButton(p.body, 'blue', 'kit/ic_back', 80, () => show(i - 1));
+  at(prev, -200, -H / 2 + 60);
+  const next = keyButton(p.body, 'blue', 'kit/ic_back', 80, () => show(i + 1));
+  at(next, 200, -H / 2 + 60);
+  (next.getChildByName('glyph') as Node).setScale(-1, 1, 1);
+  let i = start;
+  const show = (k: number): void => {
+    if (k < 0 || k >= pages.length) return;
+    i = k;
+    holder.destroyAllChildren();
+    let y = (H - 120) / 2 - 24;
+    for (const line of pages[k]) {
+      if (line.t === 'head') {
+        y -= 12;
+        const l = text(holder, line.s, 30);
+        at(l.node, 0, y - 18);
+        y -= 48;
+      } else if (line.t === 'row') {
+        // 两列：名字靠左、概率靠右；三列：名字靠左，普通关、难关两列靠右排
+        const name = text(holder, line.cells[0], 24, { align: 'left' });
+        at(name.node, -W / 2 + 44, y - 16);
+        if (line.cells.length === 2) {
+          const v = text(holder, line.cells[1], 24, { align: 'right' });
+          at(v.node, W / 2 - 44, y - 16);
+        } else {
+          for (let c = 1; c < line.cells.length; c++) {
+            const v = text(holder, line.cells[c], 24, { align: 'right' });
+            at(v.node, W / 2 - 44 - (line.cells.length - 1 - c) * 130, y - 16);
+          }
+        }
+        y -= 36;
+      } else {
+        y -= 6;
+        const l = text(holder, line.s, 22, { width: W - 88 });
+        l.updateRenderData(true);
+        const lh = (l.node.getComponent(UITransform) as UITransform).height;
+        at(l.node, 0, y - Math.max(28, lh) / 2);
+        y -= Math.max(28, lh) + 4;
+      }
+    }
+    pageNo.string = `${k + 1} / ${pages.length}`;
+    opacity(prev).opacity = k === 0 ? 90 : 255;
+    opacity(next).opacity = k === pages.length - 1 ? 90 : 255;
+  };
+  show(start);
 }
 
 // ---------------------------------------------------------------- 玩法说明

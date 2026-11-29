@@ -1,6 +1,6 @@
 // 宝箱抽奖页（docs/01、docs/09）。主页子页面，左上返回。
 // 一只大宝箱 + 剩余次数 + 主按钮（有次数「开箱」，没次数「200 金币开箱」），下面一排：十连、看广告 +1、分享 +1。
-// 不展示概率。宝箱周围飘着几个装着奖品的光球（金币、技能、收藏卡、无限生命：告诉玩家能开出什么）。
+// 概率公示：「剩几次」右边的「概率」按钮（ui/popups.ts 的 oddsPopup，工作室基线第 30 条）。宝箱周围飘着几个装着奖品的光球（金币、技能、收藏卡、无限生命：告诉玩家能开出什么）。
 // 开箱（约 1.6 秒）：光球被吸进宝箱 → 宝箱跟着一串越来越快的音一下一下鼓、越晃越大、光越来越亮 → 弹开：闪白、放射光、
 // 冲击波、彩纸、屏幕震 → 奖品从箱子里升起来亮相 → 收藏卡先翻面 → 开奖弹窗。十连：十个奖品喷出来排成两排。
 import { Color, Node, Sprite, Tween, Vec3, tween } from 'cc';
@@ -14,7 +14,7 @@ import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { at, box, button, COLOR, fmt, img, lazyImg, opacity, setImg, slice, text, twoLines } from '../ui/kit';
-import { PrizeItem, cardItem, needCoins, offerAd, revealCards, rewardGranted, rewardPopup, skillIcon, skillName, watchAd } from '../ui/popups';
+import { PrizeItem, cardItem, needCoins, oddsPopup, offerAd, revealCards, rewardGranted, rewardPopup, skillIcon, skillName, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, headBottom, pageHead, ui } from '../ui/shell';
 
@@ -130,6 +130,9 @@ export class WheelPage extends Page {
     const cnt = slice(v, 'kit/title_plate', 320, 72, 'left');
     at(cnt, 0, cntY);
     at(text(cnt, tr('H_SPINS_LEFT', left), 32).node, 0, 0);
+    // 概率公示（工作室基线第 30 条）：「剩几次」右边一个小按钮，打开概率说明第 1 页（宝箱抽奖）
+    const odds = button(v, { color: 'blue', w: 150, h: 56, label: tr('UI_ODDS'), fontSize: 24, onTap: () => oddsPopup(0) });
+    at(odds.node, 160 + 20 + 75, cntY);
 
     // 主按钮：有次数「开箱」，没次数「金币 1000 开箱」
     const main =
