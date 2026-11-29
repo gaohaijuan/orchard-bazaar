@@ -42,7 +42,7 @@ describe('配置和资源对得上', () => {
   });
 
   it('game.json 的语言在文案表里都有一列', () => {
-    const csvHead = readFileSync(join(ROOT, 'i18n/strings.csv'), 'utf8').split('\n')[0].split(',');
+    const csvHead = readFileSync(join(ROOT, 'i18n/strings.csv'), 'utf8').split(/\r?\n/)[0].split(',');
     for (const l of new Set([...game.languages.app, ...game.languages.wechat])) assert.ok(csvHead.includes(l), `strings.csv 缺 ${l} 列`);
   });
 });
