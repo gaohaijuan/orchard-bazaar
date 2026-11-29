@@ -65,7 +65,6 @@ const ON_LIGHT: Ink = { text: INK.ink, accent: INK.amber, glyph: hex('#3F8DFF'),
 const flatInk = (o: string, accent: Color = COLOR.white): Ink => ({ text: COLOR.white, accent, glyph: null, outline: null, depth: hex(o) });
 const ON_GREEN = flatInk('#268F1B');
 const ON_BLUE = flatInk('#1E55C4');
-const ON_AMBER = flatInk('#C47400');
 const ON_RED = flatInk('#BC3320');
 const ON_GRAY = flatInk('#7C889C');
 /** 蓝色的标签牌、列表行、技能键：强调色还是黄 */
