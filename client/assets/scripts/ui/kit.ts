@@ -63,13 +63,6 @@ const ON_DARK: Ink = { text: COLOR.white, accent: COLOR.yellow, glyph: null, out
 const ON_LIGHT: Ink = { text: INK.ink, accent: INK.amber, glyph: hex('#3F8DFF'), outline: null };
 /** 平面的彩色部件（的新设计）：白字不描边，下面压一道和部件下边同色的实色 */
 const flatInk = (o: string, accent: Color = COLOR.white): Ink => ({ text: COLOR.white, accent, glyph: null, outline: null, depth: hex(o) });
-const ON_GREEN = flatInk('#268F1B');
-const ON_BLUE = flatInk('#1E55C4');
-const ON_RED = flatInk('#BC3320');
-const ON_GRAY = flatInk('#7C889C');
-/** 蓝色的标签牌、列表行、技能键：强调色还是黄 */
-const ON_FLAT_BLUE = flatInk('#1A52BE', COLOR.yellow);
-const ON_GOLD = flatInk('#C47400');
 /**
  * 果园「蜂蜜木框」皮肤（2026-11-29 用户选的方案 A，art/raw/orchard/popup/popup_A.png）：按钮、标题木牌、弹窗和行底换了图，
  * 字影跟着换成各自厚度边的颜色；弹窗、行底上的字和单色图标用深棕（原来的深蓝在奶油底上不搭）
@@ -82,6 +75,13 @@ const BTN_GRAY = flatInk('#4D504C');
 const ON_PLATE = flatInk('#4B1A02', COLOR.yellow);
 const ON_CREAM: Ink = { text: hex('#5B3416'), accent: hex('#B5650D'), glyph: hex('#8A5527'), outline: null };
 
+/**
+ * 页面部件也换成蜂蜜木框 + 黏土（2026-11-30，基线第 51 条总览发现底座亮蓝部件和弹窗两套风格并存；art/raw/orchard/page-parts/）：
+ * 卡片、白卡是奶油色 → 深棕字；方键、关卡圆钮、丝带、金卡、胶囊 → 白字压各自厚度边的颜色；顶栏胶囊是深木色 → 白字深棕描边
+ */
+const ON_HUD: Ink = { text: COLOR.white, accent: COLOR.yellow, glyph: null, outline: hex('#5A2A0C') };
+const ON_HONEY = flatInk('#7F4E12', hex('#FFF3C4'));
+
 /** 部件 → 上面放的字用什么颜色 */
 const PART_INK: Record<string, Ink> = {
   'skin/j_btn_green': BTN_GREEN,
@@ -90,24 +90,24 @@ const PART_INK: Record<string, Ink> = {
   'skin/j_btn_red': BTN_RED,
   'skin/j_btn_gray': BTN_GRAY,
   'skin/f_plate_blue': ON_PLATE,
-  'skin/f_dock': ON_LIGHT,
-  'skin/f_hud': ON_DARK,
-  'skin/f_card': ON_LIGHT,
-  'skin/f_card_s': ON_LIGHT,
+  'skin/f_dock': ON_HONEY,
+  'skin/f_hud': ON_HUD,
+  'skin/f_card': ON_CREAM,
+  'skin/f_card_s': ON_CREAM,
   'skin/f_popup': ON_CREAM,
   'skin/f_inset': ON_CREAM,
-  'skin/f_block': ON_FLAT_BLUE,
-  'skin/f_block_s': ON_FLAT_BLUE,
-  'skin/f_block_gold': ON_GOLD,
-  'skin/f_block_gold_s': ON_GOLD,
-  'skin/f_key_blue': ON_BLUE,
-  'skin/f_key_green': ON_GREEN,
-  'skin/f_key_red': ON_RED,
-  'skin/f_ribbon': ON_RED,
-  'skin/f_node_green': ON_GREEN,
-  'skin/f_node_blue': ON_BLUE,
-  'skin/f_node_purple': flatInk('#6B3CC4'),
-  'skin/f_node_gray': ON_GRAY,
+  'skin/f_block': ON_CREAM,
+  'skin/f_block_s': ON_CREAM,
+  'skin/f_block_gold': flatInk('#8A4A06'),
+  'skin/f_block_gold_s': flatInk('#8A4A06'),
+  'skin/f_key_blue': flatInk('#2F5771'),
+  'skin/f_key_green': flatInk('#506707'),
+  'skin/f_key_red': flatInk('#883218'),
+  'skin/f_ribbon': BTN_RED,
+  'skin/f_node_green': flatInk('#4C6505'),
+  'skin/f_node_blue': flatInk('#2E5772'),
+  'skin/f_node_purple': flatInk('#59357A'),
+  'skin/f_node_gray': flatInk('#56584C'),
 };
 
 const inks = new WeakMap<Node, Ink>();

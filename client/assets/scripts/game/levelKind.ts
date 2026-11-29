@@ -22,8 +22,8 @@ export interface KindStyle {
 }
 
 export const KIND_STYLE: Record<'hard' | 'boss', KindStyle> = {
-  hard: { tag: 'skin/f_tag_hard', node: 'skin/f_node_orange', icon: 'icon/kind_hard', outline: hex('#B23A0E'), label: 'UI_CHALLENGE_TAG', banner: 'UI_BANNER_HARD' },
-  boss: { tag: 'skin/f_tag_boss', node: 'skin/f_node_purple', icon: 'icon/kind_boss', outline: hex('#4C1D95'), label: 'UI_TAG_SUPER', banner: 'UI_BANNER_SUPER' },
+  hard: { tag: 'skin/f_tag_hard', node: 'skin/f_node_orange', icon: 'icon/kind_hard', outline: hex('#8F5213'), label: 'UI_CHALLENGE_TAG', banner: 'UI_BANNER_HARD' },
+  boss: { tag: 'skin/f_tag_boss', node: 'skin/f_node_purple', icon: 'icon/kind_boss', outline: hex('#59357A'), label: 'UI_TAG_SUPER', banner: 'UI_BANNER_SUPER' },
 };
 
 /** 第 level 关是哪一种（超过关卡总数后按循环到的那一关算） */
