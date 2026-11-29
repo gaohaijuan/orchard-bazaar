@@ -3,15 +3,13 @@
 规矩见 `docs/06` 第 7 节。只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 `levels.json` 的 `total` = 160、收藏卡 `cards.json` = 48 张 8 册）。
 字数上限按各商店当时的规定，提交前在后台再核一次（`python3 tools/store/check_listing.py` 按下面写的上限数一遍）。App 的每种语言一份（`game.json` 的 `languages.app`），按当地休闲游戏的说法写，不直译；道具、模式的叫法和游戏里一致（`i18n/strings.csv`）。
 
-> **下面的文案还是 Flower Sort 的**（这套代码从它换皮而来）。主题换成果园集市，名字定下来以后整份重写。
-
-- 包名：待定（`game.json` 现在是 `com.example.starringcharge` 占位；不用 Flower Sort 的 `dabudian.top.flowersort`）
-- 名称：果园集市 / 果園集市 / Orchard Bazaar（日「果樹園マルシェ」、韩「과수원 장터」）；商店标题拟用「Orchard Bazaar: Fruit Sort」（26 字符，Play 上限 30）；拟用包名 `com.tengdagames.orchardbazaar`（测试阶段建 Play 应用时写进 `game.json`）
+- 包名：`com.tengdagames.orchardbazaar`
+- 名称：果园集市 / 果園集市 / Orchard Bazaar（日「果樹園マルシェ」、韩「과수원 장터」）；英文商店标题「Orchard Bazaar: Fruit Sort」（26 字符，Play 上限 30）
 - 类别：App Store「游戏 → 解谜」，副类别「休闲」；Google Play「解谜」
 - 内购：没有；广告：有（AdMob）
 - 上架图：`store/images/`（`./store/gen.sh` 出图 → `python3 tools/store/export.py` 导出），每种语言 5 张，Google Play 置顶大图各语言共用一张
 
-`store/app-ads.txt`：把 `pub-0000000000000000` 换成自己的 AdMob 发布商 ID，放到开发者网站根目录；两个商店后台的「开发者网站」填同一个网站。
+app-ads.txt 已放在开发者网站根目录 tengda-games-studio.pages.dev，发布商 pub-9619339310682073。
 
 ---
 
@@ -23,33 +21,29 @@
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | Relaxing color sorting puzzle |
-| Keywords | organize,match,garden,bloom,brain,logic,relax,calm,casual,offline,pot,rope,colour,game |
-| Promotional Text | Drag, sort and bloom! Fill every pot with matching flowers in 160 cozy levels, then race the clock in Endless mode. |
+| Name | Orchard Bazaar: Fruit Sort |
+| Subtitle | One basket at a time |
+| Keywords | puzzle,color,match,rope,logic,harvest,combo,cards,collection,casual |
+| Promotional Text | What's in the paper bag? Bring it to the end of a rope to find out. Then line up your next two baskets for a combo. |
 
 **Description**
 
 ```
-Drag flowers onto matching colors, fill every pot and watch your garden bloom! Flower Sort is a cozy, satisfying color sorting puzzle you can play at your own pace.
+The basket is one apple short, but a whole string of fruit hangs below that apple. Which rope has room for them all?
 
-HOW TO PLAY
-• Drag a flower, together with every flower below it, onto a rope that ends in the same color, or onto an empty rope.
-• When a rope is full of its pot's color, the pot is collected.
-• Collect all the pots to clear the level.
-• Stuck? Use Undo, Hint, Rope or Fill.
+How to play
+• Pick up a fruit and everything hanging below it comes along. Drag the bunch to an empty rope or one whose tip matches the fruit you picked. Make sure the whole bunch fits.
+• Fill a rope with fruit the color of its basket to collect it. Gather the target number of baskets to clear the level. When you're one move from finishing, the game makes that move for you.
+• Need a hand? Try Undo, Hint, Rope or Fill.
 
-FEATURES
-• 160 levels that slowly get trickier
-• Mystery flowers that reveal their color, and vine locks to open
-• New worlds bring frozen flowers, sunny pots, ropes of different lengths and double-row boards
-• Chain pot after pot for combos and bonus coins
-• Daily challenges, special challenges and a timed Endless mode
-• Collect 48 cute flower cards across 8 garden albums
-• Daily check-in, treasure draws and daily tasks full of rewards
-• Relaxing music, no timer in normal levels, play anytime
+Around the orchard
+• Take your time through 160 increasingly tricky levels. Regular levels have no timer.
+• A paper bag reveals its fruit at the tip of a rope. If branches block a rope, collect baskets of the fruit pictured on the wooden sign to release it.
+• Fill a glowing sun basket to thaw frozen fruit. Plan your moves around short ropes, long ropes and two rows of hanging fruit.
+• Collect baskets back to back for a combo and extra coins. Try the Daily Puzzle, a special Challenge or a timed round of Endless.
+• Look for Apple Pie and Rainbow Tart among the 48 cards in your eight orchard albums, one for each chapter. Come back for daily check-ins, Treasure draws and daily tasks.
 
-Flower Sort is free to play with ads. There are no in-app purchases.
+There's no charge to play. The game includes ads and has no in-app purchases.
 ```
 
 ### 简体中文 · `zh_CN`
@@ -58,385 +52,358 @@ Flower Sort is free to play with ads. There are no in-app purchases.
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | 解压花朵分色小游戏 |
-| Keywords | 分类,排序,三消,休闲,益智,花园,花盆,绳子,烧脑,放松,单机,颜色,整理,治愈 |
-| Promotional Text | 拖一拖、分一分、开满一盆！160 关治愈分色谜题，还有限时无尽模式等你来挑战。 |
+| Name | 果园集市：水果排序 |
+| Subtitle | 挂满一串，收下一篮 |
+| Keywords | 分色,益智,休闲,解谜,连击,纸袋,收集,卡片,金币,闯关 |
+| Promotional Text | 纸袋里藏着什么？把它挪到绳尾看看。给下一篮腾好位置，试试能不能连收两篮，再去收藏册里找找那张彩虹水果塔。 |
 
 **Description**
 
 ```
-把花拖到同色的花下面，挂满一根绳就收成一盆，让花园开满鲜花！Flower Sort 是一款轻松解压的分色益智游戏，想玩多久就玩多久。
+一串水果挂在眼前，先挪哪颗？普通关不限时，留一根空绳周转，慢慢理出这一篮的颜色。
 
 怎么玩
-• 拿起一朵花（连同它下面的花一起），拖到绳尾同色的绳上，或者空绳上。
-• 一根绳挂满它花盆的颜色，就收成一盆。
-• 收够目标盆数就过关。
-• 卡住了？用撤销、提示、加绳、收盆。
+• 拖起一颗水果，它下面的整串都会跟着走。找一根尾端同色的绳接上，也可以放到空绳上，记得给整串留够位置。
+• 一根绳挂满和篮子同色的水果，就能收一篮。收够目标篮数就过关，只差最后一步时，游戏会帮你走完。
+• 遇上难题，可以用撤销、提示、加绳或收篮。
 
-游戏特色
-• 160 关，难度一点点往上走
-• 问号花露到绳尾才翻开，藤蔓锁要收对花盆才解开
-• 新世界解锁冰冻花、阳光盆、长短不一的绳子和双排大棋盘
-• 连着收盆打出连击，多拿金币
-• 每日挑战、特殊挑战，还有限时的无尽模式
-• 收集 48 张可爱的花朵卡片，集齐 8 本收藏册
-• 每天签到、抽奖、任务，奖励拿不停
-• 轻松的音乐，普通关卡不限时，随时随地玩
+果园里有什么
+• 160 关越往后越考验眼力。纸袋到了绳尾才露出神秘水果。遇到枝叶缠住的绳，就照木牌收够相应的水果篮，把绳解开。
+• 装满发光的阳光篮，冰冻水果就会解冻。绳子有长有短，碰上上下两排，还能跨排挪水果。
+• 连续收篮能打出连击，多拿金币。想换个节奏，可以玩每日挑战、特殊挑战，或是在无尽模式里和时间赛跑。
+• 从清晨苹果园逛到冬日暖棚，8 个章节各有一册收藏卡。48 张里既有青提，也有苹果派和彩虹水果塔。
+• 每天还能来签到、抽奖、做每日任务。
 
-Flower Sort 免费游玩，含广告，没有内购。
+游戏免费游玩，含广告，没有应用内购买。
 ```
 
 ### 繁體中文 · `zh_TW`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | 紓壓花朵分色小遊戲 |
-| Keywords | 分類,排序,休閒,益智,花園,花盆,繩子,燒腦,放鬆,單機,顏色,整理,療癒,消除 |
-| Promotional Text | 拖一拖、分一分、開滿一盆！160 關療癒分色謎題，還有限時無盡模式等你來挑戰。 |
+| Name | 果園集市：水果排序 |
+| Subtitle | 挪一串，收成一整籃 |
+| Keywords | 益智,解謎,配色,休閒,連擊,紙袋,卡片,圖鑑,金幣,闖關 |
+| Promotional Text | 紙袋裡裝的是哪種水果？把它移到繩尾，答案就揭曉了。算好下一串的位置，試試接連收兩籃！ |
 
 **Description**
 
 ```
-把花拖到同色的花下面，掛滿一根繩就收成一盆，讓花園開滿鮮花！Flower Sort 是一款輕鬆紓壓的分色益智遊戲，想玩多久就玩多久。
+還差一顆就能收成，偏偏它底下還掛著一串水果。先借用哪條空繩，把這一籃湊齊？一般關卡不限時，可以慢慢想。
 
 怎麼玩
-• 拿起一朵花（連同它下面的花一起），拖到繩尾同色的繩上，或是空繩上。
-• 一根繩掛滿它花盆的顏色，就收成一盆。
-• 收夠目標盆數就過關。
-• 卡住了？用復原、提示、加繩、收盆。
+• 拖曳一顆水果，下方整串都會跟著移動。接到繩尾水果同色的繩子，或放上空繩，留意整串放不放得下。
+• 繩子掛滿與籃子同色的水果，就能收成一籃。收齊指定的籃數即可過關，只差最後一步時，遊戲會自動幫你完成。
+• 想換個走法，可以用復原、提示、加繩或收籃。
 
-遊戲特色
-• 160 關，難度一點一點往上
-• 問號花露到繩尾才翻開，藤蔓鎖要收對花盆才解開
-• 新世界解鎖冰凍花、陽光盆、長短不一的繩子和雙排大棋盤
-• 連續收盆打出連擊，多拿金幣
-• 每日挑戰、特殊挑戰，還有限時的無盡模式
-• 收集 48 張可愛的花朵卡片，集滿 8 本收藏冊
-• 每天簽到、抽獎、任務，獎勵領不完
-• 輕鬆的音樂，一般關卡不限時，隨時隨地都能玩
+逛逛果園
+• 160 關逐漸加深難度。紙袋移到繩尾才看得見裡頭的水果。遇上枝葉纏住繩子，就照木牌上的圖案收齊對應的水果籃。
+• 裝滿發亮的陽光籃，就能解凍冰封的水果。繩子有長有短，排成上下兩排時，也能跨排移動。
+• 接連收籃能打出連擊，賺取額外金幣。試試每日挑戰、特殊挑戰，或到限時的無盡模式挑戰手速。
+• 8 個果園章節各有一冊收藏卡，48 張卡裡找得到青蘋果、櫻桃塔，還有彩虹水果塔。
+• 每天都能回來簽到、抽獎、解每日任務。
 
-Flower Sort 免費遊玩，含廣告，沒有內購。
+遊戲可免費遊玩，含廣告，沒有 App 內購買項目。
 ```
 
 ### 日本語 · `ja`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | 癒しの花いろ仕分けパズル |
-| Keywords | 仕分け,色合わせ,パズル,脳トレ,暇つぶし,癒し,ガーデン,花,鉢,ロープ,オフライン,カジュアル,無料 |
-| Promotional Text | ドラッグして、仕分けて、満開に！癒しの160ステージと、時間と勝負するエンドレスモードで遊ぼう。 |
+| Name | 果樹園マルシェ：フルーツ仕分け |
+| Subtitle | ひと房動かす色合わせパズル |
+| Keywords | 収穫,ロープ,かご,カード,図鑑,コンボ,脳トレ,暇つぶし,デイリー |
+| Promotional Text | 紙袋の中身は、ロープの先に来るまでお楽しみ。次のかごまで考えて果物を動かせば、連続収穫でコインも増えるよ。 |
 
 **Description**
 
 ```
-同じ色の花の下へドラッグして、ロープを鉢の色でいっぱいにすれば収穫！お庭を花でいっぱいにしよう。Flower Sort は、自分のペースで遊べる癒しの色仕分けパズルです。
+あとひとつでかごがいっぱい。でも、そのりんごの下にはまだ果物がずらり。空のロープをうまく使って、収穫までの手順を考えよう。
 
 遊び方
-• 花をつかむと、その下の花もいっしょに動きます。先の色が同じロープか、空のロープに置こう。
-• ロープが鉢の色でいっぱいになると、鉢を収穫。
-• 目標の数だけ鉢を収穫したらクリア！
-• 困ったら「もどす」「ヒント」「ロープ」「満タン」を使おう。
+• 果物をドラッグすると、その下の果物も全部ついてくるよ。先端の果物がつかんだ果物と同じ色なら、そこにつなげよう。全部が収まる空のロープに移してもいいよ。
+• ロープをかごと同じ色の果物で満たすと、ひとかご収穫。目標のかご数に届けばクリア！ あと一手でクリアできるときは自動で仕上げてくれるよ。
+• 迷ったら「もどす」「ヒント」「ロープ」「収穫」を使ってみよう。
 
-特長
-• 少しずつ手ごたえが増す全160ステージ
-• 先に出ると色がわかる「？」の花、鉢を収穫すると外れるツタのロック
-• 新しいワールドでは凍った花、太陽の鉢、長さの違うロープ、2段の大きな盤面が登場
-• 続けて収穫してコンボ、コインがもっともらえる
-• デイリーチャレンジ、チャレンジ、時間と勝負するエンドレスモード
-• かわいいお花カード48枚、図鑑8冊をコンプリートしよう
-• ログボ、宝箱、デイリーミッションでごほうびたっぷり
-• 癒しのBGM、通常ステージは時間制限なし。いつでも遊べる
+果樹園のお楽しみ
+• 少しずつ手ごたえが増す全160ステージ。通常ステージには時間制限がないから、じっくり考えられるよ。
+• 紙袋はロープの先で開いて、中の果物が顔を出すよ。枝が絡んだロープは、木の看板に描かれた果物を必要なかご数だけ収穫してほどこう。
+• 凍った果物は、光る太陽のかごを満たすと解凍！ 長さの違うロープや、上下2段のロープにも挑もう。
+• 続けて収穫すればコンボでコインを追加。デイリーパズルや特別なチャレンジ、時間を競うエンドレスモードでも遊べるよ。
+• 8つの章をめぐり、図鑑8冊にカード全48枚を集めよう。マスカットやレインボータルトもあるよ。ログボを受け取ったら、宝箱やデイリークエストものぞいてみてね。
 
-Flower Sort は基本無料（広告あり）。アプリ内課金はありません。
+無料で遊べます。広告あり。アプリ内課金はありません。
 ```
 
 ### 한국어 · `ko`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | 힐링 꽃 색깔 분류 퍼즐 |
-| Keywords | 정렬,두뇌,정원,화분,오프라인,캐주얼,무료,게임,맞추기,컬러,플라워,두뇌게임,힐링게임 |
-| Promotional Text | 끌어서 분류하고 활짝 피우세요! 힐링 레벨 160개와 시간과 승부하는 무한 모드가 기다려요. |
+| Name | 과수원 장터: 과일 분류 퍼즐 |
+| Subtitle | 한 줄 가득, 한 바구니 수확 |
+| Keywords | 색깔,두뇌,논리,힐링,캐주얼,카드,도감,콤보,도전 |
+| Promotional Text | 종이봉투에 든 과일이 궁금하다면 줄 끝으로 옮겨 보세요. 다음 바구니까지 연달아 수확하면 콤보로 코인도 더 받아요. |
 
 **Description**
 
 ```
-같은 색 꽃 아래로 끌어서 줄을 화분 색으로 가득 채우면 수확! 정원을 꽃으로 가득 채워 보세요. Flower Sort는 내 속도대로 즐기는 힐링 색깔 분류 퍼즐이에요.
+사과 하나만 옮기면 한 바구니를 채울 수 있는데, 사과 아래로 과일이 줄줄이 달렸네요. 어느 줄에 자리를 내 주면 좋을까요?
 
 플레이 방법
-• 꽃을 잡으면 그 아래 꽃도 함께 움직여요. 끝 색이 같은 줄이나 빈 줄에 놓으세요.
-• 줄이 화분 색으로 가득 차면 화분을 수확해요.
-• 목표 개수만큼 수확하면 클리어!
-• 막히면 되돌리기, 힌트, 줄 추가, 채우기를 써 보세요.
+• 과일 하나를 잡아 끌면 그 아래 과일까지 함께 움직여요. 잡은 과일과 같은 색이 끝에 달린 줄이나 빈 줄에 놓으세요. 한꺼번에 들어갈 자리가 있어야 해요.
+• 바구니와 같은 색 과일로 줄을 가득 채우면 한 바구니 수확! 목표한 바구니 수를 채우면 클리어예요. 마지막 한 수만 남으면 자동으로 마무리해 줘요.
+• 막힐 때는 되돌리기, 힌트, 줄 추가, 수확을 써 보세요.
 
-특징
-• 조금씩 어려워지는 160개 레벨
-• 줄 끝에 나와야 색이 보이는 물음표 꽃, 화분을 모으면 풀리는 덩굴 잠금
-• 새 월드에서는 얼어붙은 꽃, 햇살 화분, 길이가 다른 줄, 2단 보드가 등장해요
-• 연속 수확으로 콤보, 코인 보너스까지
-• 데일리 챌린지, 챌린지, 시간과 승부하는 무한 모드
-• 귀여운 꽃 카드 48장, 도감 8권 완성하기
-• 출석 보상, 보물상자, 일일 미션으로 보상 가득
-• 편안한 음악, 일반 레벨은 시간 제한 없이 언제든지
+과수원 둘러보기
+• 갈수록 까다로워지는 160개 레벨이 있어요. 일반 레벨에는 시간 제한이 없어 천천히 생각해도 돼요.
+• 종이봉투가 줄 끝에 오면 안에 든 과일이 보여요. 가지에 묶인 줄은 나무 팻말에 그려진 과일을 필요한 바구니 수만큼 모으면 풀려요.
+• 빛나는 햇살 바구니를 채우면 얼어붙은 과일이 녹아요. 길이가 다른 줄도 있고, 위아래 두 단으로 나뉜 곳에서는 아랫단의 과일을 윗단으로 옮길 수도 있어요.
+• 연달아 수확하면 콤보로 코인을 더 받아요. 데일리 퍼즐과 특별 챌린지에 도전하거나 무한 모드에서 시간 안에 몇 바구니까지 채울 수 있는지 시험해 보세요.
+• 8개 챕터마다 도감이 한 권씩 있어요. 청포도부터 무지개 타르트까지 카드 48장을 모아 보세요. 출석 보상과 보물상자 뽑기, 일일 미션도 챙겨요.
 
-Flower Sort는 무료 게임이며 광고가 포함되어 있어요. 인앱 구매는 없어요.
+무료로 플레이할 수 있어요. 광고가 포함되어 있으며 인앱 구매는 없어요.
 ```
 
 ### Deutsch · `de`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | Entspanntes Farben-Puzzle |
-| Keywords | sortieren,blumen,garten,farbe,rätsel,denkspiel,logik,entspannen,offline,topf,seil,kostenlos |
-| Promotional Text | Ziehen, sortieren, erblühen lassen! 160 gemütliche Level und ein Endlos-Modus gegen die Uhr warten auf dich. |
+| Name | Orchard Bazaar: Obst sortieren |
+| Subtitle | Farbknobelei am Seil |
+| Keywords | rätsel,ernte,korb,logik,sammeln,karten,kombo,entspannung,denkspiel |
+| Promotional Text | Was steckt in der Papiertüte? Am Seilende verrät sie es dir. Plane schon den nächsten Korb ein und hol dir mit zwei Ernten in Folge eine Kombo. |
 
 **Description**
 
 ```
-Zieh Blumen an die gleiche Farbe, füll jeden Topf und lass deinen Garten erblühen! Flower Sort ist ein gemütliches Farbsortier-Puzzle, das du in deinem eigenen Tempo spielst.
+Ausgerechnet am kürzesten Seil fehlt nur noch ein Apfel. Ein Blick aufs Nachbarseil lohnt sich, denn mit einer gut geplanten Ernte kannst du gleich die nächste vorbereiten.
 
-SO WIRD GESPIELT
-• Pack eine Blume – alle Blumen darunter kommen mit – und leg sie an ein Seil, das mit derselben Farbe endet, oder an ein leeres Seil.
-• Ist ein Seil voll mit der Farbe seines Topfes, wird der Topf geerntet.
-• Ernte alle Töpfe, um das Level zu schaffen.
-• Feststecken? Nutze Zurück, Tipp, Seil oder Auffüllen.
+So geht’s
+• Zieh eine Frucht mitsamt allem, was darunter hängt, an ein anderes Seil. Wähle ein leeres Seil oder eins, an dessen Ende eine Frucht derselben Farbe hängt wie die in deiner Hand.
+• Hängt ein Seil bis unten voll mit Obst in der Farbe seines Korbs, ist der Korb geerntet. Sammle so viele Körbe, wie das Level verlangt. Fehlt nur noch ein Zug zum Ziel, übernimmt ihn das Spiel.
+• Wenn du feststeckst, helfen dir die Extras Zurück, Tipp, Seil und Ernten.
 
-HIGHLIGHTS
-• 160 Level, die nach und nach kniffliger werden
-• Rätselblumen, die ihre Farbe erst zeigen, und Rankenschlösser zum Öffnen
-• Neue Welten mit gefrorenen Blumen, Sonnentöpfen, unterschiedlich langen Seilen und Doppelreihen
-• Ernte Topf um Topf für Combos und Bonusmünzen
-• Tägliche Aufgaben, Challenges und ein Endlos-Modus gegen die Uhr
-• Sammle 48 süße Blumenkarten in 8 Alben
-• Täglicher Bonus, Schatzziehungen und Tagesaufgaben voller Belohnungen
-• Entspannte Musik, kein Zeitlimit in normalen Leveln
+Bei der Ernte
+• Die 160 Level werden nach und nach kniffliger. In den normalen Leveln kannst du dir so viel Zeit lassen, wie du möchtest.
+• Erst am Seilende zeigt sich, welches Obst in der Papiertüte steckt. Halten Äste ein Seil fest, ernte genug Körbe mit dem Obst vom Holzschild.
+• Füll den leuchtenden Sonnenkorb, um gefrorenes Obst aufzutauen. Kurze und lange Seile sowie zwei Reihen übereinander bringen dich ins Tüfteln.
+• Ernte mehrere Körbe hintereinander für eine Kombo und zusätzliche Münzen. Löse das Tagesrätsel, wag dich an eine besondere Challenge oder spiel im Modus Endlos gegen die Uhr.
+• Zu jedem der acht Kapitel gehört ein Sammelalbum. Entdecke unter den 48 Karten den Apfelkuchen und das Kirschtörtchen. Hol dir auch deinen täglichen Bonus, öffne einen Schatz oder löse Tagesaufgaben.
 
-Flower Sort ist kostenlos spielbar und enthält Werbung. Es gibt keine In-App-Käufe.
+Das Spiel ist kostenlos und enthält Werbung. Es gibt keine In-App-Käufe.
 ```
 
 ### Français · `fr`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | Puzzle de tri de couleurs zen |
-| Keywords | trier,fleurs,jardin,couleur,casse-tête,logique,réflexion,détente,hors ligne,pot,corde,gratuit |
-| Promotional Text | Glisse, trie et fais fleurir ! 160 niveaux tout doux et un mode Sans fin contre la montre t’attendent. |
+| Name | Orchard Bazaar: Tri de fruits |
+| Subtitle | Un panier à la fois |
+| Keywords | puzzle,couleurs,récolte,cordes,énigme,logique,détente,collection,cartes,combo |
+| Promotional Text | Que cache le sac en papier ? Amène-le au bout de la corde pour le découvrir. Prépare déjà la récolte suivante pour enchaîner deux paniers. |
 
 **Description**
 
 ```
-Glisse les fleurs sur la même couleur, remplis chaque pot et fais fleurir ton jardin ! Flower Sort est un puzzle de tri de couleurs relaxant, à ton rythme.
+Tu pourrais déjà récolter ce panier, mais avec un peu d’astuce, tu peux en préparer deux d’affilée. Prends le temps de regarder ce qui pend au bout de chaque corde.
 
-COMMENT JOUER
-• Prends une fleur : toutes les fleurs en dessous suivent. Pose-les sur une corde qui finit par la même couleur, ou sur une corde vide.
-• Quand une corde est pleine de la couleur de son pot, le pot est récolté.
-• Récolte tous les pots pour finir le niveau.
-• Bloqué ? Utilise Annuler, Indice, Corde ou Remplir.
+Comment jouer
+• Fais glisser un fruit avec tous ceux qui pendent en dessous. Choisis une corde qui se termine par un fruit de la même couleur que celui que tu as saisi, ou une corde vide. Il faut assez de place pour toute la grappe.
+• Quand une corde est pleine de fruits assortis à son panier, tu récoltes le panier. Atteins le nombre de paniers demandé pour réussir le niveau. Quand il ne reste qu’un coup à jouer pour finir, le jeu s’en charge.
+• En cas de besoin, utilise les bonus Annuler, Indice, Corde ou Cueille.
 
-POINTS FORTS
-• 160 niveaux de plus en plus malins
-• Des fleurs mystère qui révèlent leur couleur et des verrous de lianes à ouvrir
-• De nouveaux mondes avec fleurs gelées, pots soleil, cordes de tailles variées et doubles rangées
-• Enchaîne les pots pour des combos et des pièces bonus
-• Défis du jour, épreuves spéciales et un mode Sans fin chronométré
-• Collectionne 48 jolies cartes fleurs dans 8 albums
-• Cadeau quotidien, trésors et missions du jour pleins de récompenses
-• Musique douce, pas de chrono dans les niveaux normaux
+Au verger
+• Les 160 niveaux se corsent petit à petit. Dans les niveaux classiques, prends ton temps, il n’y a pas de chrono.
+• Un sac en papier dévoile son fruit au bout de la corde. Des branches bloquent le passage ? Récolte assez de paniers du fruit dessiné sur la pancarte en bois pour dégager la corde.
+• Remplis le panier soleil pour dégeler les fruits. Joue avec des cordes de plusieurs longueurs et fais passer tes fruits d’une rangée à l’autre.
+• Enchaîne les récoltes pour gagner des pièces en plus grâce aux combos. Essaie le Défi du jour, une Épreuve spéciale ou le mode Sans fin contre la montre.
+• Huit chapitres, huit albums et 48 cartes à collectionner, dont la Tarte aux pommes et les Cerises rubis. Reviens chercher ton cadeau quotidien, ouvrir un trésor ou remplir tes missions du jour.
 
-Flower Sort est gratuit et contient des publicités. Il n’y a aucun achat intégré.
+Le jeu est gratuit et contient des publicités. Il n’y a aucun achat intégré.
 ```
 
 ### Español · `es`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | Puzle relajante de colores |
-| Keywords | ordenar,flores,jardín,rompecabezas,lógica,mente,relax,sin conexión,maceta,cuerda,gratis,casual |
-| Promotional Text | ¡Arrastra, ordena y florece! 160 niveles relajantes y un modo Infinito contra reloj te esperan. |
+| Name | Orchard Bazaar: Ordena frutas |
+| Subtitle | Cosecha cesta a cesta |
+| Keywords | puzle,colores,cuerdas,ingenio,lógica,combos,cartas,colección,desafío |
+| Promotional Text | ¿Qué fruta esconde la bolsa de papel? Llévala hasta la punta de la cuerda y sal de dudas. Si preparas la siguiente cesta, podrás encadenar dos cosechas. |
 
 **Description**
 
 ```
-¡Arrastra las flores al mismo color, llena cada maceta y haz florecer tu jardín! Flower Sort es un puzle de ordenar colores relajante para jugar a tu ritmo.
+Una bolsa de papel cuelga entre la fruta. ¿Te conviene despejar esa cuerda para ver qué hay dentro o recoger primero la cesta que ya tienes casi lista?
 
-CÓMO JUGAR
-• Toma una flor y las de abajo se mueven con ella. Suéltalas en una cuerda que termine en el mismo color o en una cuerda vacía.
-• Cuando una cuerda se llena del color de su maceta, la maceta se completa.
-• Completa todas las macetas para superar el nivel.
-• ¿Atascado? Usa Deshacer, Pista, Cuerda o Llenar.
+Cómo se juega
+• Arrastra una fruta y te llevarás también todas las que cuelgan debajo. Busca una cuerda que termine en una fruta del mismo color que la que has elegido, o deja el grupo en una cuerda vacía.
+• Llena la cuerda con fruta del color de su cesta para recogerla. Alcanza el número de cestas que pide el nivel para pasarlo. Si solo te queda un movimiento para acabar, el juego lo hace por ti.
+• Si te atascas, tienes cuatro ayudas a mano. Prueba Deshacer, Pista, Cuerda o Recoge.
 
-CARACTERÍSTICAS
-• 160 niveles que se vuelven más ingeniosos poco a poco
-• Flores misterio que revelan su color y candados de enredadera
-• Nuevos mundos con flores congeladas, macetas de sol, cuerdas de distinto largo y tableros dobles
-• Completa macetas seguidas para hacer combos y ganar monedas extra
-• Desafíos diarios, retos especiales y un modo Infinito contra reloj
-• Colecciona 48 cartas de flores en 8 álbumes
-• Regalo diario, tesoros y misiones diarias llenas de premios
-• Música relajante y sin límite de tiempo en los niveles normales
+Por el huerto
+• Los 160 niveles se complican poco a poco. Los normales no tienen límite de tiempo.
+• En la punta de la cuerda se abre la bolsa de papel y aparece la fruta. Si las ramas bloquean una cuerda, recoge suficientes cestas de la fruta que indica el cartel de madera.
+• Llena la cesta de sol para descongelar la fruta. Calcula el espacio en cuerdas de distintas longitudes y mueve la fruta entre dos filas.
+• Recoge varias cestas seguidas para hacer un combo y ganar monedas extra. Juega al Reto diario, prueba un reto especial o mide tu rapidez en el modo Infinito contrarreloj.
+• Cada uno de los ocho capítulos tiene su propio álbum. Entre las 48 cartas encontrarás la Tarta de manzana y las Cerezas rubí. También puedes recoger tu regalo diario, abrir un tesoro y completar las misiones del día.
 
-Flower Sort es gratis y tiene anuncios. No tiene compras dentro de la app.
+Jugar es gratis. El juego contiene anuncios y no tiene compras integradas.
 ```
 
 ### Português (Brasil) · `pt`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | Quebra-cabeça de cores |
-| Keywords | ordenar,flores,jardim,cor,puzzle,lógica,mente,relaxante,offline,vaso,corda,grátis,casual |
-| Promotional Text | Arraste, organize e floresça! 160 fases relaxantes e um modo Infinito contra o tempo esperam por você. |
+| Name | Orchard Bazaar: Separe frutas |
+| Subtitle | Uma cesta de cada vez |
+| Keywords | quebra-cabeça,cores,lógica,cordas,colheita,cartas,coleção,combo,desafio |
+| Promotional Text | O que será que tem no saco de papel? Leve o saco até a ponta da corda para descobrir. Já deixe a próxima cesta encaminhada e emende um combo. |
 
 **Description**
 
 ```
-Arraste as flores para a mesma cor, complete cada vaso e faça seu jardim florescer! Flower Sort é um quebra-cabeça relaxante de organizar cores, no seu ritmo.
+Só falta uma maçã para completar a cesta. O detalhe é que tem mais fruta pendurada nela. Em qual corda cabe tudo?
 
-COMO JOGAR
-• Pegue uma flor e as de baixo vêm junto. Solte numa corda que termina na mesma cor ou numa corda vazia.
-• Quando a corda fica cheia da cor do vaso, o vaso é colhido.
-• Colha todos os vasos para passar de fase.
-• Travou? Use Desfazer, Dica, Corda ou Encher.
+Como jogar
+• Arraste uma fruta para levar junto todas as que estão penduradas abaixo dela. Use uma corda vazia ou uma que tenha na ponta uma fruta da mesma cor que a escolhida. O grupo todo precisa caber.
+• Encha a corda com frutas da cor da cesta para colher uma cesta cheia. Colha o número de cestas pedido para passar de fase. Quando só falta uma jogada para terminar, o jogo faz essa última por você.
+• Bateu a dúvida? Use Desfazer, Dica, Corda ou Colher.
 
-DESTAQUES
-• 160 fases que ficam mais desafiadoras aos poucos
-• Flores-mistério que revelam a cor e cadeados de trepadeira para abrir
-• Novos mundos com flores congeladas, vasos de sol, cordas de tamanhos diferentes e tabuleiros duplos
-• Colha vasos em sequência para fazer combos e ganhar moedas extras
-• Desafios diários, desafios especiais e um modo Infinito contra o tempo
-• Colecione 48 cartas de flores em 8 álbuns
-• Presente diário, tesouros e missões diárias cheias de prêmios
-• Música relaxante e sem limite de tempo nas fases normais
+No pomar
+• As 160 fases ficam mais difíceis aos poucos. Nas fases normais, dá para pensar com calma, sem cronômetro.
+• O saco de papel se abre na ponta da corda e revela a fruta. Se os galhos prenderem uma corda, colha cestas suficientes da fruta que aparece na placa de madeira para soltá-la.
+• Complete a cesta de sol para descongelar as frutas. Há cordas curtas e compridas e até duas fileiras para passar as frutas de uma para a outra.
+• Colha cestas em sequência para fazer combos e ganhar moedas extras. Experimente o Desafio diário, encare um desafio especial ou jogue o modo Infinito contra o relógio.
+• Cada um dos oito capítulos tem um álbum. São 48 cartas para colecionar, entre elas a Torta de maçã e a Torta arco-íris. Passe também para pegar seu presente diário, abrir um tesouro e fazer as missões do dia.
 
-Flower Sort é grátis e tem anúncios. Não há compras no app.
+O jogo é gratuito, tem anúncios e não oferece compras no app.
 ```
 
 ### Italiano · `it`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | Puzzle rilassante di colori |
-| Keywords | ordinare,fiori,giardino,colore,rompicapo,logica,mente,relax,offline,vaso,corda,gratis,casual |
-| Promotional Text | Trascina, ordina e fai fiorire! Ti aspettano 160 livelli rilassanti e la modalità Infinito contro il tempo. |
+| Name | Orchard Bazaar: Smista frutta |
+| Subtitle | Un cesto alla volta |
+| Keywords | rompicapo,colori,corde,logica,raccolto,carte,collezione,combo,relax |
+| Promotional Text | Cosa ci sarà nel sacchetto di carta? Portalo in fondo alla corda per scoprirlo. Se prepari anche il cesto successivo, puoi fare una combo di raccolti. |
 
 **Description**
 
 ```
-Trascina i fiori sullo stesso colore, riempi ogni vaso e fai fiorire il tuo giardino! Flower Sort è un rompicapo rilassante in cui ordinare i colori con calma.
+Tenere da parte una corda vuota fa comodo quando le altre sono quasi piene. Sposta un po’ di frutta e prepara il prossimo cesto da raccogliere.
 
-COME SI GIOCA
-• Prendi un fiore: quelli sotto lo seguono. Lasciali su una corda che finisce con lo stesso colore o su una corda vuota.
-• Quando una corda è piena del colore del suo vaso, il vaso è completato.
-• Completa tutti i vasi per superare il livello.
-• Bloccato? Usa Annulla, Aiuto, Corda o Riempi.
+Come si gioca
+• Trascina un frutto insieme a tutti quelli appesi sotto. Scegli una corda che abbia in fondo un frutto dello stesso colore di quello che hai preso, oppure una corda vuota.
+• Riempi la corda con frutti del colore del suo cesto per raccoglierlo. Per superare il livello, raccogli il numero di cesti richiesto. Quando manca una sola mossa per finire, ci pensa il gioco.
+• Se serve una mano, prova Annulla, Aiuto, Corda o Cogli.
 
-CARATTERISTICHE
-• 160 livelli sempre un po' più ingegnosi
-• Fiori mistero che svelano il colore e lucchetti di rampicanti da aprire
-• Nuovi mondi con fiori ghiacciati, vasi del sole, corde di lunghezze diverse e doppie file
-• Completa vasi di fila per combo e monete bonus
-• Sfide giornaliere, eventi speciali e la modalità Infinito a tempo
-• Colleziona 48 carte fiorite in 8 album
-• Regalo giornaliero, tesori e missioni giornaliere ricche di premi
-• Musica rilassante e nessun limite di tempo nei livelli normali
+Nel frutteto
+• I 160 livelli diventano via via più impegnativi. Nei livelli normali puoi prenderti tutto il tempo che vuoi.
+• Il sacchetto di carta rivela il suo frutto in fondo alla corda. Se i rami bloccano una corda, guarda il frutto sul cartello di legno e raccogline abbastanza cesti per liberarla.
+• Riempi il cesto del sole per scongelare i frutti. Calcola lo spazio sulle corde di lunghezze diverse e sposta la frutta anche tra due file sovrapposte.
+• Raccogli più cesti di seguito per fare una combo e guadagnare monete extra. Affronta la Sfida del giorno, partecipa a un Evento speciale o gioca contro il tempo in modalità Infinito.
+• Ogni capitolo ha il suo album. Tra le 48 carte degli otto album ci sono la Torta di mele e la Crostata arcobaleno. Torna a ritirare il regalo giornaliero, aprire un tesoro e completare le missioni del giorno.
 
-Flower Sort è gratuito e contiene pubblicità. Non ci sono acquisti in-app.
+Il gioco è gratuito e contiene pubblicità. Non ci sono acquisti in-app.
 ```
 
 ### Русский · `ru`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | Спокойная сортировка цветов |
-| Keywords | сортер,головоломка,логика,сад,горшок,верёвка,релакс,офлайн,бесплатно,игра,ум,цветок |
-| Promotional Text | Перетаскивай, сортируй и собирай букеты! 160 уютных уровней и Бесконечный режим на время. |
+| Name | Orchard Bazaar: Разложи фрукты |
+| Subtitle | Собирай корзины по цвету |
+| Keywords | головоломка,логика,урожай,верёвки,комбо,карточки |
+| Promotional Text | Что прячется в бумажном пакете? Передвинь его на конец верёвки и загляни внутрь. Продумай ход так, чтобы собрать две корзины подряд и получить комбо. |
 
 **Description**
 
 ```
-Перетаскивай цветы к цветам того же цвета, заполняй горшки и укрась свой сад! Flower Sort — уютная головоломка-сортировка, в которую можно играть в своём темпе.
+Бумажный пакет на верёвке вот-вот раскроется. Хочешь узнать, что внутри, или сначала соберёшь корзину яблок?
 
-КАК ИГРАТЬ
-• Возьми цветок — цветы под ним поедут вместе. Положи их на верёвку, которая кончается тем же цветом, или на пустую.
-• Когда верёвка заполнена цветом своего горшка, горшок собран.
-• Собери все горшки, чтобы пройти уровень.
-• Застрял? Используй «Назад», «Совет», «Верёвку» или «Заполнить».
+Как играть
+• Потяни за фрукт, и все фрукты под ним переместятся вместе с ним. Выбери пустую верёвку или ту, на конце которой висит фрукт того же цвета, что и выбранный. Для связки должно хватить места.
+• Когда вся верёвка увешана фруктами под цвет корзины, ты получаешь полную корзину. Набери нужное число корзин и пройди уровень. Когда до победы останется один ход, игра сделает его за тебя.
+• Если нужна помощь, пригодятся «Назад», «Совет», «Верёвка» и «Собрать».
 
-ОСОБЕННОСТИ
-• 160 уровней, которые постепенно становятся хитрее
-• Цветы-загадки, которые открывают свой цвет, и замки из лиан
-• Новые миры: замёрзшие цветы, солнечные горшки, верёвки разной длины и двойные ряды
-• Собирай горшки подряд — получай комбо и бонусные монеты
-• Ежедневные задачи, испытания и Бесконечный режим на время
-• Собери 48 милых цветочных карточек в 8 альбомах
-• Ежедневный подарок, клады и задания с наградами
-• Спокойная музыка и никакого таймера в обычных уровнях
+За урожаем
+• Впереди 160 уровней, и задачи постепенно усложняются. В обычных уровнях таймера нет.
+• На конце верёвки бумажный пакет раскроется и покажет фрукт. Если верёвку опутали ветки, собери нужное число корзин с фруктами, нарисованными на деревянной табличке.
+• Наполни солнечную корзину, чтобы лёд на фруктах растаял. У верёвок бывает разная длина, а когда они висят в два ряда, фрукты можно переносить и между рядами.
+• Собирай корзины подряд для комбо и дополнительных монет. Попробуй «Задачу дня», особые испытания или режим «Бесконечно» на время.
+• В каждой из восьми глав есть свой альбом. Среди 48 карточек найдутся «Яблочный пирог» и «Радужный тарт». Заглядывай за ежедневным подарком, открывай клады и выполняй задания дня.
 
-Flower Sort — бесплатная игра с рекламой. Встроенных покупок нет.
+Игра бесплатная, с рекламой. Встроенных покупок нет.
 ```
 
 ### Türkçe · `tr`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Flower Sort |
-| Subtitle | Rahatlatıcı renk bulmacası |
-| Keywords | sıralama,çiçek,bahçe,zeka,mantık,rahatla,çevrimdışı,saksı,ip,ücretsiz,oyun,eşleştir |
-| Promotional Text | Sürükle, sırala, çiçek açtır! 160 keyifli seviye ve zamana karşı Sonsuz mod seni bekliyor. |
+| Name | Orchard Bazaar: Meyveleri Ayır |
+| Subtitle | Sepet sepet renk bulmacası |
+| Keywords | hasat,ip,mantık,kart,koleksiyon,kombo,eşleştirme,oyun |
+| Promotional Text | Kâğıt torbada hangi meyve var? Torbayı ipin ucuna getir, içinden ne çıkacağını gör. Sonraki sepeti de hazır tutarsan peş peşe hasatla kombo yapabilirsin. |
 
 **Description**
 
 ```
-Çiçekleri aynı renge sürükle, her saksıyı doldur ve bahçeni çiçeklerle donat! Flower Sort, kendi hızında oynayacağın rahatlatıcı bir renk sıralama bulmacası.
+Bir sepeti doldurmaya az kaldı. Boş ipi şimdi mi kullansan, yoksa sıradaki sepet için mi saklasan?
 
-NASIL OYNANIR
-• Bir çiçeği tut, altındaki çiçekler de onunla gelir. Ucu aynı renkte olan bir ipe ya da boş bir ipe bırak.
-• Bir ip saksısının rengiyle dolunca saksı toplanır.
-• Bölümü geçmek için tüm saksıları topla.
-• Takıldın mı? Geri al, İpucu, İp ya da Doldur'u kullan.
+Nasıl oynanır?
+• Bir meyveyi tutup altındakilerle birlikte sürükle. Ucunda tuttuğun meyveyle aynı renkte bir meyve olan ipi seç ya da boş bir ip kullan. İpte hepsine yetecek kadar yer olmalı.
+• İpi sepetin rengindeki meyvelerle doldurunca bir sepet hasat edersin. İstenen sayıda sepet toplayınca seviyeyi geçersin. Bitirmene tek hamle kaldığında oyun o hamleyi senin için yapar.
+• Takılırsan Geri al, İpucu, İp veya Topla seçeneklerini kullanabilirsin.
 
-ÖZELLİKLER
-• Yavaş yavaş zorlaşan 160 seviye
-• Rengini sonradan gösteren gizemli çiçekler ve açılacak sarmaşık kilitleri
-• Yeni dünyalarda donmuş çiçekler, güneş saksıları, farklı uzunlukta ipler ve çift sıralı tahtalar
-• Art arda saksı toplayıp kombo yap, ekstra altın kazan
-• Günlük görevler, etkinlikler ve zamana karşı Sonsuz mod
-• 8 albümde 48 sevimli çiçek kartı topla
-• Günlük hediye, hazine çekilişi ve ödül dolu günlük görevler
-• Rahatlatıcı müzik, normal seviyelerde süre sınırı yok
+Hasat zamanı
+• 160 seviyede bulmacalar giderek zorlaşır. Normal seviyelerde süre sınırı yok, hamleni rahatça düşünebilirsin.
+• Kâğıt torba ipin ucunda açılır ve içindeki meyve ortaya çıkar. Dallar bir ipi sardıysa tahta levhadaki meyveden yeterince sepet toplayıp ipi aç.
+• Parlayan güneş sepetini doldur, donmuş meyvelerin buzu çözülsün. İplerin kimi uzun, kimi kısa. İki sıra ip olduğunda meyveleri sıralar arasında da taşıyabilirsin.
+• Peş peşe sepet toplayarak kombo yap ve fazladan altın kazan. Günün bulmacasını çöz, özel bir etkinliğe katıl ya da Sonsuz modda zamana karşı oyna.
+• Sekiz bölümün her birinde bir albüm seni bekliyor. Elmalı Turta ve Gökkuşağı Tart dâhil 48 kartı biriktir. Günlük hediyeni almayı, hazine açmayı ve günlük görevleri tamamlamayı da unutma.
 
-Flower Sort ücretsizdir ve reklam içerir. Uygulama içi satın alma yoktur.
+Oyun ücretsizdir ve reklam içerir. Uygulama içi satın alma yoktur.
 ```
 
 ---
 
 ## Google Play
 
-应用名称（30）各语言都是 **Flower Sort**；完整说明（4000）用上面同语言的 Description。简短说明（80）：
+应用名称（30）与 App Store 的 Name 一致，完整说明（4000）用上面同语言的 Description。
+
+| 语言 | 应用名称 |
+|---|---|
+| en | Orchard Bazaar: Fruit Sort |
+| zh_CN | 果园集市：水果排序 |
+| zh_TW | 果園集市：水果排序 |
+| ja | 果樹園マルシェ：フルーツ仕分け |
+| ko | 과수원 장터: 과일 분류 퍼즐 |
+| de | Orchard Bazaar: Obst sortieren |
+| fr | Orchard Bazaar: Tri de fruits |
+| es | Orchard Bazaar: Ordena frutas |
+| pt | Orchard Bazaar: Separe frutas |
+| it | Orchard Bazaar: Smista frutta |
+| ru | Orchard Bazaar: Разложи фрукты |
+| tr | Orchard Bazaar: Meyveleri Ayır |
+
+简短说明（80）：
 
 | 语言 | 简短说明 |
 |---|---|
-| en | Drag flowers to matching colors, fill every pot and let your garden bloom! |
-| zh_CN | 把花拖到同色的花下面，挂满一盆就收走，轻松解压的分色谜题！ |
-| zh_TW | 把花拖到同色的花下面，掛滿一盆就收走，輕鬆紓壓的分色謎題！ |
-| ja | 同じ色の花へドラッグして鉢をいっぱいに！癒しの色仕分けパズル |
-| ko | 같은 색 꽃끼리 모아 화분을 채우세요! 힐링 색깔 분류 퍼즐 |
-| de | Zieh Blumen zur gleichen Farbe, füll jeden Topf und lass den Garten blühen! |
-| fr | Trie les fleurs par couleur, remplis les pots et fais fleurir ton jardin ! |
-| es | ¡Ordena flores por color, llena cada maceta y haz florecer tu jardín! |
-| pt | Organize as flores por cor, complete os vasos e faça o jardim florescer! |
-| it | Ordina i fiori per colore, riempi i vasi e fai fiorire il giardino! |
-| ru | Сортируй цветы по цвету, собирай горшки и укрась свой сад! |
-| tr | Çiçekleri renge göre sırala, saksıları doldur, bahçeni çiçeklendir! |
+| en | Sort fruit by color on hanging ropes. Harvest baskets across 160 puzzle levels. |
+| zh_CN | 把同色水果接到绳尾，挂满就收一篮。160 关慢慢解，连续收篮还能多拿金币。 |
+| zh_TW | 把同色水果接在繩尾，一串掛滿就收成一籃。挑戰 160 關，集滿 8 冊果園收藏卡。 |
+| ja | 果物を色ごとにロープへ。かごと同じ色でそろえて収穫！全160ステージ。 |
+| ko | 같은 색 과일을 줄에 이어 바구니를 채워 보세요. 160개 레벨에 도전! |
+| de | Sortiere Obst an Seilen nach Farben und ernte Korb für Korb in 160 Leveln. |
+| fr | Trie les fruits par couleur et récolte tes paniers au fil de 160 niveaux. |
+| es | Agrupa la fruta por colores y recoge cestas a lo largo de 160 niveles. |
+| pt | Separe as frutas por cor nas cordas e complete as cestas em 160 fases. |
+| it | Raggruppa la frutta per colore e raccogli i cesti lungo 160 livelli. |
+| ru | Разложи фрукты по цвету на верёвках и собери урожай в 160 головоломках. |
+| tr | İplerdeki meyveleri renklerine göre ayır, 160 seviyede sepet sepet hasat yap. |
 
 ---
 
