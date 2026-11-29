@@ -39,7 +39,7 @@ const ENTRY_GAP = 36;
 /** 入口的标签牌离屏幕边多远 */
 const ENTRY_MARGIN = 22;
 /** 标题 logo（ui/board/logo）的高宽比 */
-const LOGO_ASPECT = 591 / 900;
+const LOGO_ASPECT = 687 / 900;
 /** 「开始」按钮：上面大字「开始」，下面小字「第 N 关」；按钮底边离屏幕底 START_BOTTOM。右边紧挨着一个选关键（选哪一关和开始是一件事，放一起） */
 const START_W = 430;
 /** 微信小游戏里左边多一个设置键，开始窄一点，三个按钮一共 702 宽 */
@@ -115,7 +115,7 @@ export class HomePage extends Page {
       { id: 'endless', feature: 'endless', icon: 'icon/entry_endless', name: 'H_FEAT_ENDLESS', open: () => Flow.startEndless() },
     ];
     const x0 = Screen.W / 2 - ENTRY_MARGIN - LABEL_W / 2;
-    // 中间（docs/ux/home.md）：顶上 Flower Sort 的标题 logo（宽 400）；两列入口挪到 logo 下面；中间留给背景画面
+    // 中间（docs/ux/home.md）：顶上游戏 logo「Orchard Bazaar」（宽 400）；两列入口挪到 logo 下面；中间留给背景画面
     const logoW = Math.min(400, Screen.W - 2 * (ENTRY_MARGIN + LABEL_W) - 20);
     const logoH = logoW * LOGO_ASPECT;
     this.logo = img(root, 'board/logo', logoW, logoH, 'logo');
