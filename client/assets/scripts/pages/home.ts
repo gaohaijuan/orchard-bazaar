@@ -40,9 +40,7 @@ const ENTRY_GAP = 36;
 const ENTRY_MARGIN = 22;
 /** 标题 logo（ui/board/logo）的高宽比 */
 const LOGO_ASPECT = 687 / 900;
-/** 「开始」按钮：上面大字「开始」，下面小字「第 N 关」；按钮底边离屏幕底 START_BOTTOM。右边紧挨着一个选关键（选哪一关和开始是一件事，放一起） */
-const START_W = 430;
-/** 微信小游戏里左边多一个设置键，开始窄一点，三个按钮一共 702 宽 */
+/** 「开始」按钮：上面大字「开始」，下面小字「第 N 关」；按钮底边离屏幕底 START_BOTTOM。左边设置键、右边选关键，三个按钮一共 702 宽、居中对称 */
 const START_W_WITH_SETTINGS = 390;
 const START_H = 156;
 const START_BOTTOM = 50;
@@ -126,13 +124,13 @@ export class HomePage extends Page {
     left.forEach((d, i) => this.entry(root, d, -x0, row1 - i * step));
     right.forEach((d, i) => this.entry(root, d, x0, row1 - i * step));
     // 「开始」：全屏唯一的主按钮，平面绿色大按钮，两行字。
-    // 微信小游戏：顶栏挤在胶囊那一行，设置键放不下，挪到这里：「设置 · 开始 · 选关」三个对称排，开始窄一点
-    const startW = Screen.cap ? START_W_WITH_SETTINGS : START_W;
+    // 「设置 · 开始 · 选关」三个对称排，开始窄一点（原来只有微信小游戏这样；2026-11-30 用户说主页底部不对称，App 也改成这样，顶栏不再放设置键）
+    const startW = START_W_WITH_SETTINGS;
     this.start = button(root, { color: 'green', w: startW, h: START_H, onTap: () => Flow.startLevel(App.save.data.level) });
-    const startX = Screen.cap ? 0 : -(LEVELS_W + START_GAP) / 2;
+    const startX = 0;
     at(this.start.node, startX, btnY);
     this.levelsKey(root, startX + startW / 2 + START_GAP + LEVELS_W / 2, btnY);
-    if (Screen.cap) this.settingsKey(root, startX - startW / 2 - START_GAP - LEVELS_W / 2, btnY);
+    this.settingsKey(root, startX - startW / 2 - START_GAP - LEVELS_W / 2, btnY);
     const row = this.start.node.getChildByName('row') as Node;
     const play = text(row, tr('UI_PLAY'), 66);
     at(play.node, 0, 22);
@@ -163,7 +161,7 @@ export class HomePage extends Page {
     this.entries.set(def.id, { def, labelW: LABEL_W, font: LABEL_FONT, node: n, icon: ic, lock, dot, label });
   }
 
-  /** 设置键（只在微信小游戏里放这儿，平常在顶栏右端）：和选关键一样的蓝色高按钮，齿轮 + 小字 */
+  /** 设置键（「开始」左边，和右边的选关键对称）：和选关键一样的蓝色高按钮，齿轮 + 小字 */
   private settingsKey(root: Node, x: number, y: number): void {
     const b = button(root, { color: 'blue', w: LEVELS_W, h: START_H, onTap: () => settingsPopup('home') });
     at(b.node, x, y);

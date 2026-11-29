@@ -138,8 +138,9 @@ class TopBar {
     // 平面顶栏（新设计）：不再有一整条底板，四块东西各自浮在场景上——
     // 头像方块 | 金币小条（带绿色加号）| 生命小条（回满前带倒计时）| 设置键。两条小条是不凸起的白色圆角块，字深蓝不描边（容器一律是白的）。
     // 微信小游戏（有胶囊按钮）：整条挪到胶囊那一行、和胶囊一样高，右边停在胶囊左边（上面太空）；
-    // 那一行放上设置键太挤，设置键挪到主页底部「开始」的左边（HomePage），这里只放头像、金币、生命
-    const withKey = !Screen.cap;
+    // 那一行放上设置键太挤，设置键挪到主页底部「开始」的左边（HomePage），这里只放头像、金币、生命。
+    // 2026-11-30 起 App 和浏览器也这样（用户：「主页底部不对称，建议把设置按钮放在开始左边」），顶栏不再放设置键
+    const withKey = false;
     // 微信版：条和字按 0.84 倍（原来缩到胶囊高 0.73 倍，太小），头像单独放大到 84；整排宽按字体量过放得下
     const k = Screen.cap ? 0.84 : 1;
     this.k = k;
@@ -166,7 +167,7 @@ class TopBar {
     const room = BW - AV - KEY - G * (withKey ? 3 : 2);
     const CW = Math.round(room * 0.54);
     const lw = room - CW;
-    this.fitWidth = !withKey;
+    this.fitWidth = !!Screen.cap;
     this.PH = PH;
     const coinTap = plate(this.node, 'skin/f_dock', CW, PH, 'coins');
     // 数字放在条的正中线上（按字体量过：数字的字形中心就在节点中心，字没上下居中）
