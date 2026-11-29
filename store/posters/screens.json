@@ -1,0 +1,203 @@
+{
+  "game_version": "0.1.6",
+  "commit": "e75cfdb",
+  "origin": "upper left; xywh in final pixels",
+  "replace": "Resize each full 1080x1920 raw screenshot to screen_xywh without cropping. Paste it at (x,y) on an opaque RGB canvas, then alpha-composite the corresponding RGBA base over the canvas.",
+  "feature": {
+    "file": "feature_1024x500.png",
+    "background": "bases/feature_bg.png",
+    "logo": "bases/title_logo_en.png",
+    "size": [
+      1024,
+      500
+    ],
+    "logo_xywh": [
+      111,
+      56,
+      487,
+      388
+    ]
+  },
+  "screens": [
+    {
+      "file": "shot1_en.png",
+      "title": "Sort fruit by color!",
+      "language": "en",
+      "base": "bases/shot1_en.png",
+      "raw": "raw/play_en.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-4fd884dc-8109-46a6-a169-f366bd229c45.png"
+    },
+    {
+      "file": "shot1_zh.png",
+      "title": "按颜色挂水果",
+      "language": "zh",
+      "base": "bases/shot1_zh.png",
+      "raw": "raw/play_zh.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-2d09ce20-8ede-48bf-9a8a-06aa9b8844f2.png"
+    },
+    {
+      "file": "shot2_en.png",
+      "title": "Fill baskets, chain combos",
+      "language": "en",
+      "base": "bases/shot2_en.png",
+      "raw": "raw/combo_en.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-1169b7e9-b0cc-4b0a-81ee-857044abd7fa.png"
+    },
+    {
+      "file": "shot2_zh.png",
+      "title": "收满一篮 连击爽翻",
+      "language": "zh",
+      "base": "bases/shot2_zh.png",
+      "raw": "raw/combo_zh.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-7eb04f98-7a46-4a17-a24f-4a0e0ea08dad.png"
+    },
+    {
+      "file": "shot3_en.png",
+      "title": "Fresh twists every world",
+      "language": "en",
+      "base": "bases/shot3_en.png",
+      "raw": "raw/twist_en.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-3b5ff092-e7e2-4f75-8e14-3700e9c3541d.png"
+    },
+    {
+      "file": "shot3_zh.png",
+      "title": "每个世界都有新花样",
+      "language": "zh",
+      "base": "bases/shot3_zh.png",
+      "raw": "raw/twist_zh.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-7ce96c63-93e8-499a-800e-4fec3544c8ce.png"
+    },
+    {
+      "file": "shot4_en.png",
+      "title": "Collect 48 orchard cards",
+      "language": "en",
+      "base": "bases/shot4_en.png",
+      "raw": "raw/album_en.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-2eb81186-e894-4900-9183-5fd07388498f.png"
+    },
+    {
+      "file": "shot4_zh.png",
+      "title": "收集 48 张果园卡",
+      "language": "zh",
+      "base": "bases/shot4_zh.png",
+      "raw": "raw/album_zh.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-dc6cdad7-f7d1-4580-b544-2512c2fccef7.png"
+    },
+    {
+      "file": "shot5_en.png",
+      "title": "Relax in a sunny orchard",
+      "language": "en",
+      "base": "bases/shot5_en.png",
+      "raw": "raw/home_en.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-f4934394-8f9e-4cd0-a228-208358822eab.png"
+    },
+    {
+      "file": "shot5_zh.png",
+      "title": "阳光果园 轻松一刻",
+      "language": "zh",
+      "base": "bases/shot5_zh.png",
+      "raw": "raw/home_zh.jpg",
+      "screen_xywh": [
+        153,
+        446,
+        774,
+        1376
+      ],
+      "size": [
+        1080,
+        1920
+      ],
+      "imagegen_source": "exec-a5c72c44-5cc3-4878-a693-34175e49eec2.png"
+    }
+  ]
+}
