@@ -14,6 +14,7 @@
 //   game.vibrate {kind}
 //   game.share   {text}                    game.share    {ok}
 //   game.track   {name, params}（统计，Firebase Analytics；不回复）
+//   game.error   {msg, stack}（脚本错误，Crashlytics 非致命问题；不回复）
 //   game.analytics {off: 玩家在设置里关了统计}  game.analytics {eligible: 有资格统计, on: 真在统计, id: 统计 ID（Firebase 应用实例 ID）}
 //   game.privacy {}（打开隐私选项）          game.privacy  {ok: 表单打开了没有}
 //                                          game.consent  {privacy: 要不要「隐私选项」入口（UMP 说需要才给，欧洲等地）}
@@ -40,6 +41,7 @@ const EV = {
   consent: 'game.consent',
   track: 'game.track',
   analytics: 'game.analytics',
+  error: 'game.error',
   cloudLoad: 'game.cloudLoad',
   cloudSave: 'game.cloudSave',
   cloudChange: 'game.cloudChange',
@@ -149,6 +151,13 @@ export class PlatformNative extends PlatformBase {
         done?.(arg);
       });
     }
+    // 脚本错误按 Crashlytics 非致命问题上报（工作室基线第 35 条）：Cocos 原生在脚本异常时调 __errorHandler(文件, 行, 信息, 调用栈)
+    const g = globalThis as unknown as Record<string, unknown>;
+    const prev = g.__errorHandler as ((...a: unknown[]) => void) | undefined;
+    g.__errorHandler = (file: unknown, line: unknown, msg: unknown, stack: unknown) => {
+      this.reportError(String(msg ?? ''), typeof stack === 'string' && stack ? stack : `${String(file)}:${String(line)}`);
+      prev?.(file, line, msg, stack);
+    };
     const saved = this.loadData('age') as AgeBand;
     this.ageBand = AGE_BANDS.includes(saved) ? saved : '';
     bridge.dispatchEventToNative(EV.init, JSON.stringify({ ads: adUnits(this.cfg, this.id), age: this.ageBand, analyticsOff: this.loadData('analytics_off') === '1' }));
@@ -314,6 +323,16 @@ export class PlatformNative extends PlatformBase {
 
   override openTerms(lang = 'en'): void {
     if (this.cfg?.terms) sys.openURL(legalUrl(this.cfg.terms, lang));
+  }
+
+  /** 这次启动报过的脚本错误（信息 + 栈第一行）：同一个只报一次，最多 20 个（统计没资格时原生直接丢） */
+  private errorsSent = new Set<string>();
+
+  reportError(msg: string, stack: string): void {
+    const key = `${msg}|${stack.split('\n')[0] ?? ''}`;
+    if (this.errorsSent.has(key) || this.errorsSent.size >= 20) return;
+    this.errorsSent.add(key);
+    native.jsbBridgeWrapper.dispatchEventToNative(EV.error, JSON.stringify({ msg: msg.slice(0, 300), stack: stack.slice(0, 3000) }));
   }
 
   override contactEmail(): string {

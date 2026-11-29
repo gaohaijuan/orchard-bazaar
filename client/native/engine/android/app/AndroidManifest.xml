@@ -53,6 +53,9 @@
              12 岁及以下、不回答的一直关着 -->
         <meta-data android:name="firebase_analytics_collection_enabled"
             android:value="false" />
+        <!-- Crashlytics 同样默认关，和统计同一资格才开（GameBridge.applyAnalytics） -->
+        <meta-data android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
         <!-- Firebase Analytics 只做游戏内统计（docs/06）：不收广告 ID，也不把数据用于广告个性化 -->
         <meta-data android:name="google_analytics_adid_collection_enabled"
             android:value="false" />

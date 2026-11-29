@@ -8,14 +8,18 @@ buildscript {
     }
     dependencies {
         classpath 'com.google.gms:google-services:4.6.0'
+        // Crashlytics：上传 R8 映射、写构建 ID（没有构建 ID 的包启动时 Crashlytics 会报错，所以只在有 google-services.json 时一起套）
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.2'
     }
 }
 
 apply plugin: 'com.android.application'
 // Firebase Analytics：读同目录的 google-services.json（本项目自己的 Firebase 项目 orchard-bazaar，含正式包和 .qa 包；不进仓库，build-android.ps1 打包时拷进来）。
 // 没有这个文件时不套 Google Services 插件：Analytics 只打一条「缺 google_app_id」的日志、事件丢掉，不影响游戏
-if (file('google-services.json').exists()) {
+def GAME_FIREBASE = file('google-services.json').exists()
+if (GAME_FIREBASE) {
     apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
 }
 
 // 带不带广告 SDK：tools/native/apply.mjs 按 game.json 的 ads.enabled 改写。
@@ -46,8 +50,8 @@ android {
         applicationId APPLICATION_ID
         minSdkVersion PROP_MIN_SDK_VERSION
         targetSdkVersion PROP_TARGET_SDK_VERSION
-        versionCode 19
-        versionName "0.2.8"
+        versionCode 20
+        versionName "0.2.9"
 
         externalNativeBuild {
             cmake {
@@ -166,6 +170,9 @@ dependencies {
     // Firebase Analytics（只接统计，GameBridge.java 的 game.track）；版本由 BoM 定
     implementation platform('com.google.firebase:firebase-bom:35.2.0')
     implementation 'com.google.firebase:firebase-analytics'
+    // Crashlytics（崩溃和脚本错误，资格和统计相同，GameBridge.applyAnalytics 打开；清单默认关）。
+    // 没有 google-services.json 时没有 FirebaseApp，Crashlytics 不初始化，库带着也不影响（GameBridge 调用前查 FirebaseApp）
+    implementation 'com.google.firebase:firebase-crashlytics'
     // Play Console 报 androidx.fragment、androidx.activity 版本过时：没有直接用它们，是 play-services-basement（AdMob、Firebase 都依赖，
     // 18.9.0 已是最新）带进来的 fragment 1.1.0 → activity 1.0.0（2019 年的版本）。这里显式写新版，Gradle 取高的那个。
     // 要求 minSdk ≥ 23、compileSdk ≥ 36、AGP ≥ 8.9.1（game.json 的 android.minSdk 24、targetSdk 36，AGP 8.10.1）
@@ -176,7 +183,9 @@ dependencies {
         // 25.5.0：有 setAgeRestrictedTreatment（25.3.0 起），13–17 岁走儿童待遇要用。
         // 不接聚合（Flower Sort 接过 Unity 中介；本项目没有 Unity 账号，青少年路径也只能用 Families 认证的广告网络）
         implementation 'com.google.android.gms:play-services-ads:25.5.0'
-        implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+        // UMP ≥ 3.2：AdMob「隐私权和消息」开了同意模式时，由 UMP 把欧洲经济区 / 英国 / 瑞士玩家对 analytics_storage 等四项的选择写给 Firebase
+        //（用户层技能 game-studio-pipeline 08 第 2 节，2026-11-29 定）
+        implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
     }
     // 云存档：Play 游戏服务 v2 的存档，cloud/on/.../GameCloud.java 用
     if (GAME_CLOUD) {

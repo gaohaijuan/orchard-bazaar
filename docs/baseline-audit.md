@@ -1,6 +1,6 @@
 # 工作室统一基线自查（果园集市 / Orchard Bazaar）
 
-> 2026-11-29 按用户层技能 game-studio-pipeline `references/12-studio-baseline.md` 第 3 节自查，对照版本 0.2.3（提交 eb1354c）。弹窗与同意按 `11-privacy-legal.md` 第 4 节。
+> 2026-11-29 按用户层技能 game-studio-pipeline `references/12-studio-baseline.md` 第 3 节自查，对照版本 0.2.3（提交 eb1354c）；同日改到 0.2.9，状态按 0.2.9 更新（每条后面写了哪一版改的）。弹窗与同意按 `11-privacy-legal.md` 第 4 节。
 > 结论：✅ 达标 · ❌ 不达标 · ⚠️ 部分达标 · — 不适用。不达标项的待办按「合规 > 发布 > 测试 > 其余」排在第 2 节；合规项（25–29、33）上架前必须改完。
 
 ## 1. 逐条
@@ -28,20 +28,20 @@
 | 19 | 经济原则 + 模拟 | ✅ | `./run.sh eco-sim`；数值照 Flower Sort |
 | 20 | 版本号规则 | ⚠️ | 版本只在 `game.json` 改、versionCode 只增 ✅；送审打 tag 还没到这一步 |
 | 21 | QA 包 / 正式包同源、清单对比、SHA-256、证书指纹、16 KB | ⚠️ | Windows 脚本 `build-android.ps1` 已做 QA/AAB、清单对比、SHA-256、16 KB；上传密钥和证书指纹核对还没做 |
-| 22 | 密钥、签名、google-services.json 不进仓库 | ❌ | `client/native/engine/android/app/google-services.json` 在仓库里（底座 A 的做法，`.gitignore` 白名单）。改成放 `C:\work\secrets\orchard-bazaar\`、打包时拷进构建副本 |
+| 22 | 密钥、签名、google-services.json 不进仓库 | ✅ | 0.2.7：移出仓库，放 `C:\work\secrets\orchard-bazaar\`，`build-android.ps1` 打包时拷入、结束删掉（git 历史里还有旧提交，文件本身不是密钥） |
 | 23 | Play 国家/地区除中国外全开 | — | 还没到填 Play 资料；到时照做 |
 | 24 | R8、appCategory=game、feature required=false、无 BILLING | ✅ | 0.1.6 AAB 实测：整包保留 0 条，无 BILLING，`appCategory="game"`，wifi/portrait `required=false` |
-| 25 | 海外不做首启隐私弹窗；隐私政策、用户协议、联系方式放设置 | ⚠️ | 没有首启弹窗 ✅；设置里只有隐私政策，**缺用户协议和联系方式** |
+| 25 | 海外不做首启隐私弹窗；隐私政策、用户协议、联系方式放设置 | ✅ | 0.2.5：设置 → 隐私与条款（隐私政策、用户协议、隐私选项、联系邮箱、统计 ID） |
 | 26 | 中性年龄题、回答前广告不运行、12-/不答无广告无统计、13–17 逐国 | ✅ | 开始第 2 关前（老存档进主页）问；13–17 只英国。0.1.6 模拟器实测 |
 | 27 | UMP（欧洲法规消息）/ ATT / 隐私选项入口 | ⚠️ | 代码有 UMP 和「隐私选项」入口 ✅；**AdMob 后台还没建并发布欧洲法规消息、没 curl 验证 COLLECT_CONSENT**；iOS ATT 暂不适用（先只上 Play） |
 | 28 | 大陆版弹窗 | — | 不做微信 / 大陆版 |
 | 29 | 隐私政策 ⇔ 数据安全 ⇔ 广告 ID ⇔ 清单 ⇔ 申报依据表一致 | ❌ | 还没有申报依据表；第 33 条改完后隐私政策要跟着改再部署 |
-| 30 | 随机奖励概率公示 | ❌ | 转盘、宝箱「不展示概率」（照 Flower Sort） |
-| 31 | 默认只激励；插屏/横幅/中介要用户同意 | ⚠️ | 沿用 Flower Sort 的插屏（第 11 关起、仅 18+）和横幅，AdMob 已建这两个广告位；用户没单独确认过 → 问用户 |
+| 30 | 随机奖励概率公示 | ✅ | 0.2.8：抽奖页、收藏页「概率」按钮（`oddsPopup`，`core/meta/odds.ts` 有测试） |
+| 31 | 默认只激励；插屏/横幅/中介要用户同意 | ✅ | 用户 2026-11-29 定只留激励视频；0.2.4 去掉插屏和横幅 |
 | 32 | done 后发奖、没填充隐藏、重试 15 s 起最长 5 min、app-ads.txt | ✅ | |
-| 33 | Firebase 默认关、只对 18+ 且设置里自己开；不设用户 ID、无广告 ID、信号关、保留 2 个月 | ❌ | 现在（0.2.0）答完年龄、属于能统计的档（18+、英国 13–17）就自动开，没有设置开关。不设用户 ID、`google_analytics_adid_collection_enabled=false`、信号关、两项保留 2 个月 ✅。没有 Crashlytics |
-| 34 | 统一事件口径 | ⚠️ | `level_start` / `level_end` / `tutorial_*` / `ad_offer` / `ad_load_fail` ✅；激励广告现在叫 `ad_rewarded_result(result)`、`ad_reward_granted`，要改成 `rewarded_ad_complete` / `rewarded_ad_skipped` / `reward_granted` |
-| 35 | GA 维度参数发字符串、登记；脚本错误按非致命上报 | ❌ | 维度已在 GA 566212782 登记 ✅；`success`、`available`、`shown` 等发的是数字 1/0；没有非致命错误上报 |
+| 33 | 统计按公司表（2026-11-29 定：欧洲经济区/英国/瑞士以外合格玩家自动开；三地跟 UMP 同意模式；设置里可撤回）+ Crashlytics；不设用户 ID、无广告 ID、信号关、保留 2 个月 | ⚠️ | 代码 0.2.9 已按新规则（`GameBridge.applyAnalytics`、UMP 3.2、Crashlytics 同资格、设置开关 0.2.5）；不设用户 ID、无广告 ID、信号关、保留 2 个月 ✅。**待**：AdMob「隐私权和消息」打开同意模式；Java 改动编译和模拟器验证（含拒绝 TCF 第 1 项后无事件、DebugView 收件）；iOS 统计询问（上 iOS 时做） |
+| 34 | 统一事件口径 | ✅ | 0.2.6：`rewarded_ad_complete` / `rewarded_ad_skipped` / `reward_granted(placement, source)`；`ad_impression` 交 AdMob 关联（已关联） |
+| 35 | GA 维度参数发字符串、登记；脚本错误按非致命上报 | ⚠️ | 0.2.6 维度参数发字符串（`success` 按标准发整数，另有 `result`）；0.2.9 脚本错误经 Crashlytics 非致命上报。**待**：GA 再登记 `source` 维度 |
 | 36 | 12 种语言、按当地说法 | ✅ | `es` 按拉美写法待核（商店文案已写） |
 | 37 | 字号固定、缩字记录为 0、字体子集 | ⚠️ | 字体子集 ✅；没跑过 12 种语言的 `gsDebug.fitLog` 全量检查 |
 | 38 | 新界面先写规格 | ⚠️ | 年龄题弹窗没写 `docs/ux` 规格（版式照通用弹窗） |
@@ -56,6 +56,8 @@
 | 47 | 中文汇报 | ✅ | |
 
 ## 2. 待办（上架前；按「合规 > 发布 > 测试 > 其余」）
+
+**进度（0.2.9）**：1（按新规则）、2、4、6、7（本来就关着：上架包不加载测试模式）、8、10 已完成；剩 3（隐私政策改完重部署、申报依据表）、5（AdMob 欧洲法规消息 + 打开同意模式）、9、11–14。
 
 **合规（必须改完才送审）**
 1. 第 33 条：统计改成默认关，只有 18+ 玩家在设置里自己打开（打开时弹一次说明），关掉立即停；英国 13–17 不再统计；GDPR 地区仍要 TCF 第 1 项同意。设置里同时显示统计 ID（Firebase 应用实例 ID）作删除凭据（11 第 4.7 节）。
@@ -83,4 +85,4 @@
 
 - 基线第 12 条要求广告 / 统计资格有假桥测试，本项目 CLAUDE.md 硬性约束第 12 条写「界面、服务、平台层不写单测」。做法：把资格判定挪进 `core/`（本来就该是纯逻辑），测试照旧只测 `core/`，两边都满足。
 - 基线第 22 条不让 `google-services.json` 进仓库，本项目（底座 A）原来让它进仓库、`docs/04` 也这么写。按基线改，同时改 `docs/04` 和 `.gitignore`。
-- 第 33 条和 2026-11-29 下午工作室「统一 Firebase」消息（狗腿子会话：13+ 按年龄、地区、同意自动统计，0.2.0 已照做）不一致；以基线为准。
+- 第 33 条：基线一度写成「默认关、18+ 自己开」，后经 color-pause-f2 更正、用户定为公司表（自动开 + 三地跟 UMP + 设置可撤回），与 0.2.0 的做法一致，已按最终版改。

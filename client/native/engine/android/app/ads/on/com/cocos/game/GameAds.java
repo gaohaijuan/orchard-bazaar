@@ -61,8 +61,8 @@ final class GameAds {
     private static String mode = "off";
     /** 只看年龄题（和地区）定的路线，不管有没有配广告位：统计跟它走（updateAnalytics） */
     private static String route = "off";
-    /** 上次给 GameBridge 的统计开关（null = 还没给过），没变就不重复设 */
-    private static Boolean analytics;
+    /** 上次给 GameBridge 的统计资格（null = 还没给过），没变就不重复设 */
+    private static String analytics;
     private static boolean sdkStarted;
 
     private GameAds() {}
@@ -101,22 +101,35 @@ final class GameAds {
     }
 
     /**
-     * 统计开不开（公司规矩：用户层技能 game-studio-pipeline 08 第 2 节，docs/05 第 7 节）：年龄路线不是 off、问过 UMP（同意状态不是「未知」），
-     * GDPR 地区还要 TCF 第 1 项（在设备上存取信息）同意。答年龄、问完同意、改隐私选项、回到前台都重判；撤回立即关
+     * 统计资格（用户层技能 game-studio-pipeline 08 第 2 节，2026-11-29 定；docs/05 第 7 节）：年龄路线不是 off、问过 UMP（同意状态不是「未知」）。
+     * GDPR 地区（欧洲经济区 / 英国 / 瑞士）不另弹窗：同意模式由 UMP 写给 Firebase，GameBridge 只按年龄和设置开关收；
+     * 拒绝了 TCF 第 1 项（在设备上存取信息）时 analytics_storage 也拒绝。答年龄、问完同意、改隐私选项、回到前台都重判
      */
     private static void updateAnalytics() {
-        boolean on = false;
+        boolean eligible = false;
+        boolean gdpr = false;
+        boolean storageOk = true;
         if (activity != null && !"off".equals(route)) {
             ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
             if (info.getConsentStatus() != ConsentInformation.ConsentStatus.UNKNOWN) {
+                eligible = true;
                 SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+                gdpr = prefs.getInt("IABTCF_gdprApplies", 0) == 1;
                 String purposes = prefs.getString("IABTCF_PurposeConsents", "");
-                on = prefs.getInt("IABTCF_gdprApplies", 0) != 1 || (purposes != null && purposes.startsWith("1"));
+                storageOk = !gdpr || (purposes != null && purposes.startsWith("1"));
             }
         }
-        if (analytics != null && analytics == on) return;
-        analytics = on;
-        GameBridge.setAnalytics(on);
+        String key = eligible + "/" + gdpr + "/" + storageOk + "/" + route;
+        if (key.equals(analytics)) return;
+        analytics = key;
+        GameBridge.setAnalytics(eligible, gdpr, storageOk, "teen".equals(route));
+    }
+
+    /** 玩家在设置里重新打开统计（GDPR 地区）：再问一次 UMP 的同意状态，让它把玩家原来的选择重新写给 Firebase（不会重复弹表，除非 UMP 认为需要） */
+    static void refreshConsent() {
+        if (activity == null || "off".equals(route)) return;
+        analytics = null;
+        askConsentThenStart();
     }
 
     /** 回到前台：地区可能变了（换卡、漫游），按原来的年龄题答案再判一次；路线没变什么都不做 */
