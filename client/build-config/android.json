@@ -14,7 +14,7 @@
   "outputName": "android",
   "packages": {
     "android": {
-      "packageName": "com.example.starringcharge",
+      "packageName": "com.tengdagames.orchardbazaar",
       "orientation": {
         "portrait": true,
         "upsideDown": false,

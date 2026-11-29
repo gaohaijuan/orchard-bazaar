@@ -37,7 +37,7 @@
   "adsEnabled": true,
   "privacyPolicy": "",
   "store": {
-    "android": "",
+    "android": "https://play.google.com/store/apps/details?id=com.tengdagames.orchardbazaar",
     "ios": ""
   },
   "storeRelease": false,
