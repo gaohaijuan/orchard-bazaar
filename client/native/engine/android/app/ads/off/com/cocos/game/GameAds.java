@@ -16,12 +16,11 @@ final class GameAds {
         setAge(ageBand);
     }
 
-    /** 没有广告也照年龄和地区决定开不开统计（docs/06 第 4 节） */
+    /** 没有广告也照年龄决定开不开统计（docs/06 第 4 节；未满 18 岁不统计） */
     static void setAge(String ageBand) {
         age = ageBand == null ? "" : ageBand;
         // 没有广告就没有 UMP：按非 GDPR 地区处理（这种版本要上欧洲，得另接 UMP 或同等的同意表，用户层技能 08 第 2 节）
-        String route = GameBridge.audience(age);
-        GameBridge.setAnalytics(!"off".equals(route), false, true, "teen".equals(route));
+        GameBridge.setAnalytics("adult".equals(GameBridge.audience(age)), false, true);
     }
 
     static void refreshConsent() {}

@@ -1,7 +1,7 @@
 // 脚本和 Android 原生之间的桥，事件表见 assets/scripts/platform/platformNative.ts 的文件头（和 iOS 的 GameBridge.mm 同一组）。
 // 广告在 GameAds：开着广告时是 app/ads/on 里的 AdMob 实现，关掉时是 app/ads/off 里的空实现（app/build.gradle 的 GAME_ADS）。
 // 统计（game.track）交给 Firebase Analytics（app/google-services.json 的项目）。
-// 年龄与资格（docs/06 第 4 节）：答了年龄题才判断；12 岁及以下、不回答、13–17 岁在没开放的地区 → 不放广告、不开统计（audience）。
+// 年龄与资格（docs/06 第 4 节）：答了年龄题才判断；未满 18 岁 → 儿童待遇广告、不开统计；18 岁及以上 → 正常（欧洲三地先 UMP）（audience）。
 // 云存档（game.cloudLoad / game.cloudSave）在 GameCloud：配了 Play 游戏服务时是 app/cloud/on 里的实现，没配时是 app/cloud/off 里的空实现（app/build.gradle 的 GAME_CLOUD）。
 package com.cocos.game;
 
@@ -11,7 +11,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
-import android.telephony.TelephonyManager;
 import android.util.Log;
 
 import com.cocos.lib.CocosHelper;
@@ -41,12 +40,8 @@ public final class GameBridge {
     private static volatile boolean analyticsGdpr = false;
     /** GDPR 地区玩家同意了 TCF 第 1 项（在设备上存取信息）；拒绝了 analytics_storage 也拒绝、不开 Crashlytics */
     private static volatile boolean analyticsStorageOk = true;
-    /** 13–17 岁路线：广告类三项一律拒绝 */
-    private static volatile boolean analyticsTeen = false;
     /** Crashlytics 开着没有（脚本错误上报看它） */
     private static volatile boolean crashOn = false;
-    /** 13–17 岁放广告、开统计的地区（ISO 国家码，小写）。公司规矩只开英国（数字同意年龄 13 岁），其余关闭 */
-    private static final String[] TEEN_REGIONS = {"gb"};
     private static final String TAG = "GameBridge";
 
     private GameBridge() {}
@@ -96,49 +91,31 @@ public final class GameBridge {
     // ---------------------------------------------------------------- 统计
 
     /**
-     * 按年龄题答案和地区定这个玩家走哪条路：adult（18 岁及以上）、teen（13–17 岁，而且在开放的地区）、off（其余：
-     * 12 岁及以下、不回答、没答、13–17 岁在没开放或认不出的地区）。off 不放广告、不开统计
+     * 按年龄题答案定这个玩家走哪条路（工作室规则 2026-11-29，用户层技能 07 第 2–3 节、11 第 4.4 节）：adult（18 岁及以上）、
+     * child（12 岁及以下、13–17 岁：儿童待遇广告，不开统计）、off（还没答）。不分地区，不读 SIM / 网络国家
      */
     static String audience(String age) {
         if ("18".equals(age)) return "adult";
-        if ("13_15".equals(age) || "16_17".equals(age)) {
-            String region = region();
-            for (String r : TEEN_REGIONS) if (r.equals(region)) return "teen";
-        }
+        if ("u12".equals(age) || "13_17".equals(age)) return "child";
         return "off";
-    }
-
-    /** 地区：SIM 卡的国家和当前移动网络的国家一致才算认得出（不用语言、时区、结算国家）；缺一个、对不上、CDMA 网络都算认不出（空串） */
-    static String region() {
-        try {
-            TelephonyManager tm = (TelephonyManager) activity.getSystemService(Activity.TELEPHONY_SERVICE);
-            if (tm == null || tm.getPhoneType() == TelephonyManager.PHONE_TYPE_CDMA) return "";
-            String sim = tm.getSimCountryIso();
-            String net = tm.getNetworkCountryIso();
-            if (sim == null || net == null || sim.isEmpty() || !sim.equalsIgnoreCase(net)) return "";
-            return sim.toLowerCase(Locale.ROOT);
-        } catch (RuntimeException e) {
-            return "";
-        }
     }
 
     /** GameAds 判定的统计资格（年龄、地区、同意）；真开不开还要看玩家在设置里关没关 */
     /**
-     * GameAds 判定的统计资格（用户层技能 game-studio-pipeline 08 第 2 节，2026-11-29 定）：eligible = 年龄路线不是 off 且 UMP 问过；
-     * gdpr = 欧洲经济区 / 英国 / 瑞士（UMP 说 GDPR 适用）；storageOk = 那里的玩家同意了 TCF 第 1 项；teen = 13–17 岁路线
+     * GameAds 判定的统计资格（用户层技能 game-studio-pipeline 08 第 2 节，2026-11-29 定）：eligible = 18 岁及以上且 UMP 问过（未满 18 岁一律不统计）；
+     * gdpr = 欧洲经济区 / 英国 / 瑞士（UMP 说 GDPR 适用）；storageOk = 那里的玩家同意了 TCF 第 1 项
      */
-    static void setAnalytics(boolean eligible, boolean gdpr, boolean storageOk, boolean teen) {
+    static void setAnalytics(boolean eligible, boolean gdpr, boolean storageOk) {
         analyticsEligible = eligible;
         analyticsGdpr = gdpr;
         analyticsStorageOk = storageOk;
-        analyticsTeen = teen;
         applyAnalytics();
     }
 
     /**
      * 统计开关：有资格、玩家没在设置里关才开；关掉立即停（撤回 = setAnalyticsCollectionEnabled(false) + 同意全拒）。
      * 同意模式：GDPR 地区以外我们自己给 analytics_storage、广告类三项一律拒绝；GDPR 地区由 UMP（AdMob 开了同意模式）把玩家的选择写给 Firebase，
-     * 我们不授予 analytics_storage，只在拒绝了 TCF 第 1 项时全拒、13–17 岁时拒绝广告类三项。Crashlytics 同一资格（GDPR 地区还要第 1 项同意）
+     * 我们不授予 analytics_storage，只在拒绝了 TCF 第 1 项时全拒。Crashlytics 同一资格（GDPR 地区还要第 1 项同意）
      */
     private static void applyAnalytics() {
         boolean on = analyticsEligible && !analyticsOff;
@@ -149,8 +126,6 @@ public final class GameBridge {
             analytics.setConsent(consent(true, false));
         } else if (!analyticsStorageOk) {
             analytics.setConsent(consent(false, false));
-        } else if (analyticsTeen) {
-            analytics.setConsent(consent(null, false));
         }
         analytics.setAnalyticsCollectionEnabled(on);
         setCrashlytics(on && (!analyticsGdpr || analyticsStorageOk));

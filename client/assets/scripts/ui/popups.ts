@@ -290,15 +290,18 @@ export function confirmLeave(onLeave: () => void): void {
 // ---------------------------------------------------------------- 年龄题
 
 /**
- * 年龄题（docs/06 第 4 节）：第一次要用到广告之前问一次（点第 2 关、老存档进主页）。中性问法：不暗示选大一点有奖励，
- * 「暂不回答」和其它选项一样大。答案交给平台层（存本机，原生按年龄和地区决定广告、统计），关掉才往下走
+ * 年龄题（docs/06 第 4 节；工作室规则 2026-11-29）：第一次可能出广告之前问一次——第一关通关、结算页出现之前（Flow.win），老存档进主页时兜底。
+ * 只分三档（12 岁及以下 / 13–17 / 18 及以上），三个按钮一样大、一样颜色，没有默认项，不能跳过、不能关；只问一次，设置里不放修改入口。
+ * 中性问法：不暗示选大一点有奖励。答案交给平台层（存本机，原生按年龄决定广告待遇和统计）
  */
 export function agePopup(onDone: () => void): void {
-  const p = openPopup({ w: 600, h: 700, title: tr('AGE_TITLE'), noClose: true });
+  const n = AGE_BANDS.length;
+  const h = 700 - (5 - n) * 104;
+  const p = openPopup({ w: 600, h, title: tr('AGE_TITLE'), noClose: true });
   // 说明最多两行、在框里换行（英文一行放不下；字号不缩，docs/10 第 8 节）
   const line = text(p.body, tr('AGE_LINE'), 28, { width: 520 });
-  at(line.node, 0, 262);
-  const labels: Record<AgeBand, string> = { u12: 'AGE_U12', '13_15': 'AGE_13_15', '16_17': 'AGE_16_17', '18': 'AGE_18', na: 'AGE_NA' };
+  at(line.node, 0, h / 2 - 88);
+  const labels: Record<AgeBand, string> = { u12: 'AGE_U12', '13_17': 'AGE_13_17', '18': 'AGE_18' };
   AGE_BANDS.forEach((band, i) => {
     const b = button(p.body, {
       color: 'green',
@@ -312,7 +315,7 @@ export function agePopup(onDone: () => void): void {
         onDone();
       },
     });
-    at(b.node, 0, 170 - i * 104);
+    at(b.node, 0, h / 2 - 180 - i * 104);
   });
 }
 

@@ -136,6 +136,7 @@ export function startSpecial(): void {
 export function startLevel(level: number, variant?: number): void {
   const s = App.save.data;
   // 第一次要用到广告之前问年龄（第 1 关不问：先让玩家玩上；docs/06 第 4 节）
+  // 兜底：没在结算前答过（比如过关后强退）就在开下一关前问
   if (level >= 2 && App.platform.needsAge()) {
     agePopup(() => startLevel(level, variant));
     return;
@@ -868,6 +869,12 @@ export interface WinData {
  * 原来动画播完才入账，最后一步之后 2 秒内被强退，下次续回上一步、奖励没发（复查 issue #1）
  */
 export function win(g: GamePage): () => void {
+  const show = settleWin(g);
+  // 年龄题（工作室规则 2026-11-29：第一次可能出广告之前问，放在第一关通关、结算页出现之前；只问一次）：没答过就先问再出结算页
+  return () => (!g.arg.demo && App.platform.needsAge() ? agePopup(show) : show());
+}
+
+function settleWin(g: GamePage): () => void {
   if (g.arg.demo) {
     const msg = g.arg.demo === 'route' ? `电脑按路线过了：${g.demoStep} 步，没用道具` : `机器人过了：${g.demoStep} 步，没用道具`;
     return () => demoDone(g, msg);

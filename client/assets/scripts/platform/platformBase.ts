@@ -27,8 +27,8 @@ export type Capability = 'ads' | 'banner' | 'cloud_save' | 'health_notice' | 'ia
 export type VibrateKind = 'light' | 'medium' | 'heavy';
 
 /** 年龄题的答案（docs/06 第 4 节）：12 岁及以下、13–15、16–17、18 及以上、暂不回答 */
-export type AgeBand = 'u12' | '13_15' | '16_17' | '18' | 'na';
-export const AGE_BANDS: AgeBand[] = ['u12', '13_15', '16_17', '18', 'na'];
+export type AgeBand = 'u12' | '13_17' | '18';
+export const AGE_BANDS: AgeBand[] = ['u12', '13_17', '18'];
 
 /** 屏幕上的一块区域，单位是平台的窗口坐标（微信是逻辑像素），附窗口宽高，界面层自己换算成设计单位 */
 export interface WindowRect {

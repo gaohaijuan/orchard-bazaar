@@ -1,9 +1,10 @@
 // 广告：Google Mobile Ads（AdMob）+ 用户同意（UMP，欧洲等地要先问）。game.json 的 ads.enabled 为 true 时编进包
 // （app/build.gradle 的 GAME_ADS；关掉时用 ads/off 里的空实现，也不依赖广告 SDK）。由 GameBridge 转调，事件表见 platformNative.ts。
 // 启动顺序（docs/06 第 4 节，公司规矩）：App 启动时不跑广告 SDK（清单去掉了 MobileAdsInitProvider）→ 玩家答了年龄题 →
-// GameBridge.audience 按年龄和地区分成 adult / teen / off → off 什么都不做（不问同意、不初始化）→ 否则问同意（UMP）→
-// 同意了、GDPR 地区还要 TCF 第 1 项用途同意 → 设请求配置并读回核对 → MobileAds.initialize → 拉广告。
-// teen（13–17 岁、开放地区）：儿童待遇 + 内容分级 G，只有激励视频（不出插屏、横幅）；adult：分级上限 T。
+// GameBridge.audience 按年龄分成 adult / child / off（工作室规则 2026-11-29：不分地区）→ off（没答）什么都不做 →
+// adult：问同意（UMP，欧洲经济区 / 英国 / 瑞士弹表）→ 同意了、GDPR 地区还要 TCF 第 1 项用途同意 → 分级上限 T；
+// child（未满 18 岁）：UMP 请求标 TFUA（低于同意年龄，不弹表）→ 儿童待遇 + 内容分级 G，没有第 1 项同意也照常请求（有限广告）；
+// 两条路都是 设请求配置并读回核对 → MobileAds.initialize → 拉广告。只有激励视频（果园集市不出插屏、横幅）。
 package com.cocos.game;
 
 import android.app.Activity;
@@ -56,7 +57,7 @@ final class GameAds {
     private static int consentRetry = RETRY_FIRST;
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final String TAG = "GameAds";
-    /** 年龄题答案（没答是空串）和由它定的路线：adult / teen / off（GameBridge.audience） */
+    /** 年龄题答案（没答是空串）和由它定的路线：adult / child / off（GameBridge.audience） */
     private static String age = "";
     private static String mode = "off";
     /** 只看年龄题（和地区）定的路线，不管有没有配广告位：统计跟它走（updateAnalytics） */
@@ -109,7 +110,7 @@ final class GameAds {
         boolean eligible = false;
         boolean gdpr = false;
         boolean storageOk = true;
-        if (activity != null && !"off".equals(route)) {
+        if (activity != null && "adult".equals(route)) {
             ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
             if (info.getConsentStatus() != ConsentInformation.ConsentStatus.UNKNOWN) {
                 eligible = true;
@@ -122,7 +123,7 @@ final class GameAds {
         String key = eligible + "/" + gdpr + "/" + storageOk + "/" + route;
         if (key.equals(analytics)) return;
         analytics = key;
-        GameBridge.setAnalytics(eligible, gdpr, storageOk, "teen".equals(route));
+        GameBridge.setAnalytics(eligible, gdpr, storageOk);
     }
 
     /** 玩家在设置里重新打开统计（GDPR 地区）：再问一次 UMP 的同意状态，让它把玩家原来的选择重新写给 Firebase（不会重复弹表，除非 UMP 认为需要） */
@@ -154,6 +155,8 @@ final class GameAds {
     /** 能请求广告吗：有路线、UMP 说能请求；GDPR 地区还要 TCF 第 1 项用途（在设备上存取信息）同意 */
     private static boolean allowed() {
         if ("off".equals(mode) || activity == null) return false;
+        // 未满 18 岁：儿童待遇 + G，不看同意结果照常请求（没有同意时 Google 只出有限广告）
+        if ("child".equals(mode)) return true;
         if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) return false;
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         int gdpr = prefs.getInt("IABTCF_gdprApplies", 0);
@@ -162,11 +165,11 @@ final class GameAds {
         return purposes != null && purposes.startsWith("1");
     }
 
-    /** 按路线设请求配置，再读回核对：teen 儿童待遇 + 分级 G，adult 不设待遇、分级上限 T。对不上返回 false（不初始化、不拉广告） */
+    /** 按路线设请求配置，再读回核对：child（未满 18 岁）儿童待遇 + 分级 G，adult 不设待遇、分级上限 T。对不上返回 false（不初始化、不拉广告） */
     private static boolean configure() {
-        boolean teen = "teen".equals(mode);
-        String rating = teen ? RequestConfiguration.MAX_AD_CONTENT_RATING_G : RequestConfiguration.MAX_AD_CONTENT_RATING_T;
-        AgeRestrictedTreatment treatment = teen ? AgeRestrictedTreatment.CHILD : AgeRestrictedTreatment.UNSPECIFIED;
+        boolean child = "child".equals(mode);
+        String rating = child ? RequestConfiguration.MAX_AD_CONTENT_RATING_G : RequestConfiguration.MAX_AD_CONTENT_RATING_T;
+        AgeRestrictedTreatment treatment = child ? AgeRestrictedTreatment.CHILD : AgeRestrictedTreatment.UNSPECIFIED;
         try {
             MobileAds.setRequestConfiguration(MobileAds.getRequestConfiguration().toBuilder()
                 .setMaxAdContentRating(rating)
@@ -181,12 +184,12 @@ final class GameAds {
 
     /** 读回 SDK 实际拿着的请求配置，和路线要求的一致才算数（每次拉广告前都查） */
     private static boolean readback() {
-        boolean teen = "teen".equals(mode);
+        boolean child = "child".equals(mode);
         RequestConfiguration now = MobileAds.getRequestConfiguration();
-        String want = teen ? RequestConfiguration.MAX_AD_CONTENT_RATING_G : RequestConfiguration.MAX_AD_CONTENT_RATING_T;
+        String want = child ? RequestConfiguration.MAX_AD_CONTENT_RATING_G : RequestConfiguration.MAX_AD_CONTENT_RATING_T;
         AgeRestrictedTreatment got = now.getAgeRestrictedTreatment();
         boolean ok = want.equals(now.getMaxAdContentRating())
-            && (teen ? got == AgeRestrictedTreatment.CHILD : (got == null || got == AgeRestrictedTreatment.UNSPECIFIED));
+            && (child ? got == AgeRestrictedTreatment.CHILD : (got == null || got == AgeRestrictedTreatment.UNSPECIFIED));
         if (!ok) Log.w(TAG, "ADS readback mismatch mode=" + mode);
         return ok;
     }
@@ -216,7 +219,8 @@ final class GameAds {
     private static void askConsentThenStart() {
         if ("off".equals(route)) return;
         ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
-        ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
+        // 未满 18 岁标 TFUA（低于同意年龄）：UMP 不弹同意表
+        ConsentRequestParameters params = new ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent("child".equals(route)).build();
         info.requestConsentInfoUpdate(activity, params,
             () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, formError -> {
                 consentRetry = RETRY_FIRST;
