@@ -2,7 +2,7 @@
 // 浏览器试玩、截图都用它；真实平台接入前三端都先跑它（docs/04 第 5 节）。
 import { sys } from 'cc';
 import { AdResult, AgeBand, Capability, PlatformBase, Profile, RankEntry, VibrateKind, WindowRect } from './platformBase';
-import { loadPlatformConfig } from './platformConfig';
+import { legalUrl, loadPlatformConfig } from './platformConfig';
 
 const PREFIX = 'starringcharge.'; // 存档键前缀 = game.json 的 codeName + '.'（./run.sh check 会查两边一致）
 
@@ -22,6 +22,8 @@ export class PlatformDebug extends PlatformBase {
   /** 今天每个广告位展示了几次（广告测试页看） */
   shown: Record<string, number> = {};
   private privacyUrl = '';
+  private termsUrl = '';
+  private email = '';
   private storeUrl = '';
   /**
    * 模拟云存档：地址栏 ?cloud=1 才有（./run.sh 后面加 cloud=1 不行，要在地址栏手动加）。「云端」是本地存储里的另一个键，
@@ -38,6 +40,8 @@ export class PlatformDebug extends PlatformBase {
     if (cfg.languages?.app?.length) this.languages = cfg.languages.app;
     this.adsOn = this.hasAds;
     this.privacyUrl = cfg.privacyPolicy ?? '';
+    this.termsUrl = cfg.terms ?? '';
+    this.email = cfg.contactEmail ?? '';
     this.storeUrl = cfg.store?.android || cfg.store?.ios || '';
     const c = this.launchQuery().cloud;
     this.cloud = !this.isDevBuild() ? '' : c === '1' ? 'on' : c === 'fail' ? 'fail' : '';
@@ -57,8 +61,28 @@ export class PlatformDebug extends PlatformBase {
     return true;
   }
 
-  override openPrivacyPolicy(): void {
-    if (this.privacyUrl) sys.openURL(this.privacyUrl);
+  override openPrivacyPolicy(lang = 'en'): void {
+    if (this.privacyUrl) sys.openURL(legalUrl(this.privacyUrl, lang));
+  }
+
+  override openTerms(lang = 'en'): void {
+    if (this.termsUrl) sys.openURL(legalUrl(this.termsUrl, lang));
+  }
+
+  override contactEmail(): string {
+    return this.email;
+  }
+
+  /** 网页没有统计（只打在控制台）：开发版里假装有资格，看「数据统计」开关和统计 ID 的样子；开关存本机 */
+  override analyticsState(): { eligible: boolean; on: boolean; id: string } {
+    if (!this.isDevBuild()) return { eligible: false, on: false, id: '' };
+    const on = this.loadData('analytics_off') !== '1';
+    return { eligible: true, on, id: on ? '0123456789abcdef0123456789abcdef' : '' };
+  }
+
+  override setAnalyticsOptIn(on: boolean): void {
+    this.saveData('analytics_off', on ? '' : '1');
+    console.log(`[analytics] ${on ? '打开' : '关掉'}`);
   }
 
   /** 网页：配了商店页就打开，没配（开发版才会有入口）只记一行日志 */
@@ -150,6 +174,7 @@ export class PlatformDebug extends PlatformBase {
     if (cap === 'ads' || cap === 'banner') return this.hasAds;
     if (cap === 'ad_test') return this.hasAds;
     if (cap === 'privacy_policy') return this.privacyUrl !== '';
+    if (cap === 'terms') return this.termsUrl !== '';
     if (cap === 'cloud_save') return this.cloud !== '';
     // 开发版（./run.sh）一直有入口方便看界面；网页正式包只有配了商店页才有
     if (cap === 'rate') return this.isDevBuild() || this.storeUrl !== '';

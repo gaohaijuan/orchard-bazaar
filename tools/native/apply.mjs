@@ -74,6 +74,8 @@ function releaseProblems(platform) {
   const out = [];
   const isTest = (v) => typeof v === 'string' && v.includes(GOOGLE_TEST_PUB);
   if (!game.privacyPolicy) out.push('privacyPolicy（隐私政策网址）是空的');
+  if (!game.terms) out.push('terms（用户协议网址）是空的');
+  if (!game.contactEmail) out.push('contactEmail（联系邮箱）是空的');
   const p = game[platform] ?? {};
   const id = platform === 'ios' ? p.bundleId : p.packageName;
   if (!id || /^com\.example\./.test(id)) out.push(`${platform}.${platform === 'ios' ? 'bundleId' : 'packageName'} 还是占位值（${id || '空'}）`);
@@ -123,6 +125,9 @@ write(
     adsEnabled: adsOn,
     // 设置里「隐私政策」打开的网页
     privacyPolicy: game.privacyPolicy ?? '',
+    // 设置 → 隐私与条款：用户协议网页、联系邮箱
+    terms: game.terms ?? '',
+    contactEmail: game.contactEmail ?? '',
     // 设置里「给个好评」打开的商店页：Android 按包名（还是 com.example 占位时不给）；iOS 要 game.json 的 ios.appStoreId（上架后 App Store Connect 里的数字 ID）
     store: {
       android: game.android?.packageName && !game.android.packageName.startsWith('com.example.') ? `https://play.google.com/store/apps/details?id=${game.android.packageName}` : '',

@@ -247,6 +247,12 @@ UI_PRAISE_3,太好了！,Awesome!,太好了！,すごい！,대단해요!,Super!
 UI_PRAISE_4,完美！,Perfect!,完美！,完璧！,완벽해요!,Perfekt!,Parfait !,¡Perfecto!,Perfeito!,Perfetto!,Идеально!,Kusursuz!
 UI_PRIVACY_OPTIONS,隐私选项,Privacy Options,隱私選項,プライバシー設定,개인정보 설정,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy,Конфиденциальность,Gizlilik
 UI_PRIVACY_POLICY,隐私政策,Privacy Policy,隱私權政策,プライバシーポリシー,개인정보 처리방침,Datenschutzerklärung,Politique de confidentialité,Política de privacidad,Política de privacidade,Informativa privacy,Политика конфиденциальности,Gizlilik politikası
+UI_PRIVACY_LEGAL,隐私与条款,Privacy & Terms,隱私與條款,プライバシーと規約,개인정보 및 약관,Datenschutz & AGB,Confidentialité et conditions,Privacidad y términos,Privacidade e termos,Privacy e termini,Приватность и условия,Gizlilik ve şartlar
+UI_TERMS,用户协议,Terms of Service,使用條款,利用規約,이용약관,Nutzungsbedingungen,Conditions d'utilisation,Términos de servicio,Termos de serviço,Termini di servizio,Условия использования,Hizmet Şartları
+H_ANALYTICS,数据统计,Statistics,數據統計,利用統計,이용 통계,Statistik,Statistiques,Estadísticas,Estatísticas,Statistiche,Статистика,İstatistikler
+UI_CONTACT,联系我们：%s,Contact us: %s,聯絡我們：%s,お問い合わせ：%s,문의: %s,Kontakt: %s,Contact : %s,Contacto: %s,Contato: %s,Contatti: %s,Связь: %s,İletişim: %s
+UI_ANALYTICS_ID,统计 ID：%s,Statistics ID: %s,統計 ID：%s,統計 ID：%s,통계 ID: %s,Statistik-ID: %s,ID statistiques : %s,ID de estadísticas: %s,ID de estatísticas: %s,ID statistiche: %s,ID статистики: %s,İstatistik kimliği: %s
+UI_DELETE_HINT,要删除统计数据，请把这个 ID 发邮件给我们,"To delete your statistics data, email us this ID",要刪除統計資料，請把這個 ID 寄給我們,統計データの削除は、このIDをメールで送ってね,통계 데이터를 지우려면 이 ID를 메일로 보내 주세요,Zum Löschen deiner Statistikdaten schick uns diese ID per E-Mail,"Pour supprimer tes statistiques, envoie-nous cet ID par e-mail","Para borrar tus estadísticas, envíanos este ID por correo","Para apagar suas estatísticas, envie este ID por e-mail","Per eliminare le statistiche, inviaci questo ID via e-mail","Чтобы удалить статистику, пришлите нам этот ID",İstatistiklerini silmek için bu kimliği bize e-postayla gönder
 UI_RARITY_COMMON,普通,Common,普通,コモン,일반,Normal,Commun,Común,Comum,Comune,Обычная,Sıradan
 UI_RARITY_EPIC,史诗,Epic,史詩,エピック,영웅,Episch,Épique,Épico,Épico,Epico,Эпическая,Destansı
 UI_RARITY_LEGEND,传说,Legend,傳說,レジェンド,전설,Legendär,Légendaire,Legendario,Lendário,Leggendario,Легенда,Efsanevi

@@ -3,7 +3,7 @@
 // 两边实现同一组事件（下面 EV），参数和回复都是 JSON 字符串。
 //
 //   脚本 → 原生                         原生 → 脚本
-//   game.init    {ads: 广告位, age: 年龄题答案（没答是空串）}
+//   game.init    {ads: 广告位, age: 年龄题答案（没答是空串）, analyticsOff: 玩家在设置里关了统计}
 //   game.age     {age: 年龄题答案}（刚答完；原生按年龄和地区决定广告、统计，docs/06 第 4 节）
 //                                          game.ads      {ready: 激励视频能播了没有, started: 广告 SDK 起来了（插屏、横幅能请求）, off: 这一版没有广告（没配广告位、包里没有 SDK）,
 //                                                         consent: false = 用户没同意（或改成不同意），请求不了广告}
@@ -14,6 +14,7 @@
 //   game.vibrate {kind}
 //   game.share   {text}                    game.share    {ok}
 //   game.track   {name, params}（统计，Firebase Analytics；不回复）
+//   game.analytics {off: 玩家在设置里关了统计}  game.analytics {eligible: 有资格统计, on: 真在统计, id: 统计 ID（Firebase 应用实例 ID）}
 //   game.privacy {}（打开隐私选项）          game.privacy  {ok: 表单打开了没有}
 //                                          game.consent  {privacy: 要不要「隐私选项」入口（UMP 说需要才给，欧洲等地）}
 //   game.cloudLoad {}                      game.cloudLoad {ok: 读到了没有, data: 云端那份（还没有是空串）}（iOS iCloud 键值存储、Android Play 游戏存档）
@@ -21,7 +22,7 @@
 //                                          game.cloudChange {}（iCloud 说别的设备改了云端那份）
 import { native, sys } from 'cc';
 import { AdResult, AGE_BANDS, AgeBand, Capability, PlatformBase, VibrateKind } from './platformBase';
-import { adUnits, loadPlatformConfig, PlatformConfig } from './platformConfig';
+import { adUnits, legalUrl, loadPlatformConfig, PlatformConfig } from './platformConfig';
 
 const PREFIX = 'starringcharge.'; // 存档键前缀 = game.json 的 codeName + '.'（./run.sh check 会查两边一致）
 
@@ -38,6 +39,7 @@ const EV = {
   privacy: 'game.privacy',
   consent: 'game.consent',
   track: 'game.track',
+  analytics: 'game.analytics',
   cloudLoad: 'game.cloudLoad',
   cloudSave: 'game.cloudSave',
   cloudChange: 'game.cloudChange',
@@ -75,6 +77,8 @@ export class PlatformNative extends PlatformBase {
   private lastFail = new Map<string, string>();
   /** UMP 说这个用户要有「隐私选项」入口（欧洲等地）；没说之前不出入口 */
   private privacyRequired = false;
+  /** 原生报来的统计状态（game.analytics） */
+  private analytics = { eligible: false, on: false, id: '' };
   private waiting = new Map<string, (arg: string) => void>();
 
   constructor() {
@@ -133,6 +137,10 @@ export class PlatformNative extends PlatformBase {
       this.privacyRequired = parse(arg).privacy === true;
       if (was !== this.privacyRequired) this.onAdsChange();
     });
+    bridge.addNativeEventListener(EV.analytics, (arg: string) => {
+      const r = parse(arg);
+      this.analytics = { eligible: r.eligible === true, on: r.on === true, id: typeof r.id === 'string' ? r.id : '' };
+    });
     bridge.addNativeEventListener(EV.cloudChange, () => this.onCloudChange());
     for (const ev of [EV.rewarded, EV.interstitial, EV.share, EV.privacy, EV.cloudLoad, EV.cloudSave]) {
       bridge.addNativeEventListener(ev, (arg: string) => {
@@ -143,7 +151,7 @@ export class PlatformNative extends PlatformBase {
     }
     const saved = this.loadData('age') as AgeBand;
     this.ageBand = AGE_BANDS.includes(saved) ? saved : '';
-    bridge.dispatchEventToNative(EV.init, JSON.stringify({ ads: adUnits(this.cfg, this.id), age: this.ageBand }));
+    bridge.dispatchEventToNative(EV.init, JSON.stringify({ ads: adUnits(this.cfg, this.id), age: this.ageBand, analyticsOff: this.loadData('analytics_off') === '1' }));
   }
 
   /** 发一个事件，等同名的回复 */
@@ -258,6 +266,7 @@ export class PlatformNative extends PlatformBase {
     if (cap === 'privacy_options') return this.hasAds() && this.privacyRequired;
     // 隐私政策和有没有广告无关，一直要有（苹果 5.1.1、Google Play 用户数据政策）
     if (cap === 'privacy_policy') return !!this.cfg?.privacyPolicy;
+    if (cap === 'terms') return !!this.cfg?.terms;
     if (cap === 'rate') return this.storeUrl() !== '';
     // 广告测试页：入口只在测试模式里出（devtools/testMode.ts），上架包也能看原生广告状态
     if (cap === 'ad_test') return this.hasAds();
@@ -299,8 +308,25 @@ export class PlatformNative extends PlatformBase {
   }
 
   /** 用系统浏览器打开隐私政策网页 */
-  override openPrivacyPolicy(): void {
-    if (this.cfg?.privacyPolicy) sys.openURL(this.cfg.privacyPolicy);
+  override openPrivacyPolicy(lang = 'en'): void {
+    if (this.cfg?.privacyPolicy) sys.openURL(legalUrl(this.cfg.privacyPolicy, lang));
+  }
+
+  override openTerms(lang = 'en'): void {
+    if (this.cfg?.terms) sys.openURL(legalUrl(this.cfg.terms, lang));
+  }
+
+  override contactEmail(): string {
+    return this.cfg?.contactEmail ?? '';
+  }
+
+  override analyticsState(): { eligible: boolean; on: boolean; id: string } {
+    return { ...this.analytics };
+  }
+
+  override setAnalyticsOptIn(on: boolean): void {
+    this.saveData('analytics_off', on ? '' : '1');
+    native.jsbBridgeWrapper.dispatchEventToNative(EV.analytics, JSON.stringify({ off: !on }));
   }
 }
 

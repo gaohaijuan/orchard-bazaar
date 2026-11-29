@@ -544,7 +544,8 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
   const test = mode === 'home' && TestMode.isOn();
   const adTest = test && App.platform.hasCapability('ad_test');
   const labOn = test && lab.enabled;
-  const extra = 112 + (adTest ? 112 : 0) + (App.platform.hasCapability('privacy_options') ? 112 : 0) + (App.platform.hasCapability('privacy_policy') ? 112 : 0) + (labOn ? 112 : 0);
+  const legal = hasLegal();
+  const extra = 112 + (adTest ? 112 : 0) + (legal ? 112 : 0) + (labOn ? 112 : 0);
   const h = mode === 'pause' ? 528 : 512 + extra;
   const p = openPopup({ w: 620, h, title: tr(mode === 'pause' ? 'PAUSE_TITLE' : 'UI_SETTINGS'), onClose: o.onClose });
   // 测试构建支持在设置标题上连点 10 下开关测试模式。
@@ -637,25 +638,9 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
       at(r.node, 143, y - 8);
     }
     y -= 112;
-    // 隐私政策：不管有没有广告都要能打开（苹果 5.1.1、Google Play 用户数据政策，docs/06 第 1 节）
-    if (App.platform.hasCapability('privacy_policy')) {
-      const b = button(p.body, { color: 'green', w: 556, h: 88, label: tr('UI_PRIVACY_POLICY'), fontSize: 32, onTap: () => App.platform.openPrivacyPolicy() });
-      at(b.node, 0, y - 8);
-      y -= 112;
-    }
-    // 广告的隐私选项（欧洲等地要能随时改同意，docs/10 第 5 节）
-    if (App.platform.hasCapability('privacy_options')) {
-      const b = button(p.body, {
-        color: 'green',
-        w: 556,
-        h: 88,
-        label: tr('UI_PRIVACY_OPTIONS'),
-        fontSize: 32,
-        // 表单打不开（没网）：提示一句，不然点了没反应
-        onTap: async () => {
-          if (!(await App.platform.openPrivacyOptions())) ui.toast(tr('BOOT_FAIL'));
-        },
-      });
+    // 隐私与条款：隐私政策、用户协议、广告的隐私选项、数据统计开关、联系方式收在一个弹窗里（privacyPopup；工作室基线第 25、27、33 条）
+    if (legal) {
+      const b = button(p.body, { color: 'green', w: 556, h: 88, label: tr('UI_PRIVACY_LEGAL'), fontSize: 32, onTap: () => privacyPopup() });
       at(b.node, 0, y - 8);
       y -= 112;
     }
@@ -674,6 +659,85 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
     at(home.node, -143, y - 24);
     const retry = button(p.body, { color: 'green', w: 270, h: 112, label: tr('H_RETRY'), fontSize: 40, onTap: () => (p.close(), o.onRetry?.()) });
     at(retry.node, 143, y - 24);
+  }
+}
+
+// ---------------------------------------------------------------- 隐私与条款
+
+/** 设置里要不要「隐私与条款」按钮：有隐私政策、用户协议、隐私选项、统计开关里的任何一样就要 */
+function hasLegal(): boolean {
+  const pf = App.platform;
+  return pf.hasCapability('privacy_policy') || pf.hasCapability('terms') || pf.hasCapability('privacy_options') || pf.analyticsState().eligible;
+}
+
+/**
+ * 设置 → 隐私与条款（docs/ux/privacy.md）：
+ * - 「数据统计」开关：有资格统计的玩家才有（年龄、地区、同意，用户层技能 game-studio-pipeline 08 第 2 节），默认开，关掉立即停（撤回）；
+ * - 隐私政策、用户协议（中文界面打开中文版）；广告的隐私选项（欧洲等地 UMP 说需要才有）；
+ * - 联系邮箱；统计开着时显示统计 ID，玩家要删除统计数据就连同 ID 发邮件（11 第 4.7 节）
+ */
+export function privacyPopup(): void {
+  const pf = App.platform;
+  const st = pf.analyticsState();
+  const email = pf.contactEmail();
+  const btns: [string, () => void | Promise<void>][] = [];
+  if (pf.hasCapability('privacy_policy')) btns.push(['UI_PRIVACY_POLICY', () => pf.openPrivacyPolicy(language())]);
+  if (pf.hasCapability('terms')) btns.push(['UI_TERMS', () => pf.openTerms(language())]);
+  // 广告的隐私选项：表单打不开（没网）提示一句，不然点了没反应
+  if (pf.hasCapability('privacy_options'))
+    btns.push([
+      'UI_PRIVACY_OPTIONS',
+      async () => {
+        if (!(await pf.openPrivacyOptions())) ui.toast(tr('BOOT_FAIL'));
+      },
+    ]);
+  // 一行（开关行 96、按钮 88）占 112；下面联系方式：邮箱一行 40，统计 ID 和删除说明各按两行留 60
+  const ROW = 112;
+  const rowsH = ((st.eligible ? 1 : 0) + btns.length) * ROW - 16;
+  const contactH = 16 + (email ? 40 : 0) + (st.id ? 120 : 0);
+  const h = 32 + rowsH + contactH + 32;
+  const p = openPopup({ w: 620, h, title: tr('UI_PRIVACY_LEGAL') });
+  let y = h / 2 - 32 - 48;
+  if (st.eligible) {
+    let on = st.on;
+    const row = slice(p.body, 'kit/row', 556, 96, 'row');
+    at(row, 0, y);
+    const ic = img(row, 'kit/ic_globe', 48, 48, 'icon');
+    at(ic, -556 / 2 + 48, 0);
+    const l = text(row, tr('H_ANALYTICS'), 32, { align: 'left' });
+    at(l.node, -556 / 2 + 96, 0);
+    const tg = img(row, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 116, 55, 'toggle');
+    at(tg, 196, 0);
+    onTap(
+      row,
+      () => {
+        on = !on;
+        pf.setAnalyticsOptIn(on);
+        setImg(tg, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 116, 55);
+        sfx(on ? 'toggleOn' : 'toggleOff');
+        fx.squash(tg, 0.88);
+      },
+      { sound: null },
+    );
+    y -= ROW;
+  }
+  for (const [key, go] of btns) {
+    const b = button(p.body, { color: 'green', w: 556, h: 88, label: tr(key), fontSize: 32, onTap: () => void go() });
+    at(b.node, 0, y - 8);
+    y -= ROW;
+  }
+  // 联系方式从最后一行下沿再往下 16 开始
+  let cy = h / 2 - 32 - rowsH - 16;
+  if (email) {
+    const c = text(p.body, tr('UI_CONTACT', email), 26, { width: 540 });
+    at(c.node, 0, cy - 20);
+    cy -= 40;
+  }
+  if (st.id) {
+    const id = text(p.body, tr('UI_ANALYTICS_ID', st.id), 22, { width: 540 });
+    at(id.node, 0, cy - 30);
+    const hint = text(p.body, tr('UI_DELETE_HINT'), 22, { width: 540 });
+    at(hint.node, 0, cy - 90);
   }
 }
 

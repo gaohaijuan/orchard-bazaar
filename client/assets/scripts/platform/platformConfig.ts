@@ -17,6 +17,10 @@ export interface PlatformConfig {
   adsEnabled: boolean;
   /** 隐私政策网页（game.json 的 privacyPolicy），设置里的「隐私政策」打开它 */
   privacyPolicy?: string;
+  /** 用户协议网页（game.json 的 terms），设置 → 隐私与条款里打开 */
+  terms?: string;
+  /** 联系邮箱（game.json 的 contactEmail），设置 → 隐私与条款里显示 */
+  contactEmail?: string;
   /** 设置里「给个好评」打开的商店页（apply.mjs 按 game.json 生成），空 = 这一端没有入口 */
   store?: { android?: string; ios?: string };
   /** App Store IPA 或 Google Play AAB，关闭测试模式和难度调试 */
@@ -51,6 +55,11 @@ export function loadPlatformConfig(): Promise<PlatformConfig> {
     loading.catch(() => (loading = null));
   }
   return loading;
+}
+
+/** 法律页按界面语言选版本：网址以 /en/ 结尾时，中文（简繁）换成 /zh/，其它语言用英文版 */
+export function legalUrl(url: string, lang: string): string {
+  return lang.startsWith('zh') ? url.replace(/\/en\/$/, '/zh/') : url;
 }
 
 /** 这个平台的广告位；广告总开关关着时全空（等于没有广告） */

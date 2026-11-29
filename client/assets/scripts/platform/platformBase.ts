@@ -22,7 +22,7 @@ export interface RankEntry {
 /** privacy_policy：设置里有「隐私政策」，点了打开 game.json 的 privacyPolicy 网页（只有 App；微信小游戏打不开网页，不放这个入口） */
 /** banner：这一版配了横幅广告位（和有没有填充无关，界面按它决定留不留横幅的位置） */
 /** cloud_save：这一版有云存档（iOS 的 iCloud、Android 的 Play 游戏存档、微信的云开发数据库，game.json 里配好了才有，docs/01 4.13） */
-export type Capability = 'ads' | 'banner' | 'cloud_save' | 'health_notice' | 'iap' | 'sidebar' | 'add_to_desktop' | 'friend_rank' | 'share' | 'vibrate' | 'ad_test' | 'privacy_options' | 'privacy_policy' | 'rate';
+export type Capability = 'ads' | 'banner' | 'cloud_save' | 'health_notice' | 'iap' | 'sidebar' | 'add_to_desktop' | 'friend_rank' | 'share' | 'vibrate' | 'ad_test' | 'privacy_options' | 'privacy_policy' | 'terms' | 'rate';
 
 export type VibrateKind = 'light' | 'medium' | 'heavy';
 
@@ -141,8 +141,27 @@ export abstract class PlatformBase {
     return false;
   }
 
-  /** 打开隐私政策；hasCapability('privacy_policy') 时设置里才有入口 */
-  openPrivacyPolicy(): void {}
+  /** 打开隐私政策（lang = 界面语言，中文打开中文版）；hasCapability('privacy_policy') 时设置里才有入口 */
+  openPrivacyPolicy(_lang = 'en'): void {}
+
+  /** 打开用户协议；hasCapability('terms') 时才有入口 */
+  openTerms(_lang = 'en'): void {}
+
+  /** 联系邮箱（设置 → 隐私与条款里显示），没有是空串 */
+  contactEmail(): string {
+    return '';
+  }
+
+  /**
+   * 统计的状态（工作室基线第 33 条，用户层技能 game-studio-pipeline 08 第 2 节）：eligible = 按年龄、地区、同意有资格统计（这时设置里才出「数据统计」开关），
+   * on = 现在真在统计（有资格且玩家没关），id = 统计 ID（Firebase 应用实例 ID，玩家要删除数据时报给我们；拿不到是空串）
+   */
+  analyticsState(): { eligible: boolean; on: boolean; id: string } {
+    return { eligible: false, on: false, id: '' };
+  }
+
+  /** 玩家在设置里开关统计（存在本机）；关掉立即停（原生 setAnalyticsCollectionEnabled(false) + 同意全拒） */
+  setAnalyticsOptIn(_on: boolean): void {}
 
   /** 打开商店的评分页；hasCapability('rate') 时设置里才有「给个好评」 */
   openRating(): void {}

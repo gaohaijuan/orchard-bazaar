@@ -36,11 +36,11 @@
       "en"
     ]
   },
-  "version": "0.2.4",
-  "build": 15,
+  "version": "0.2.5",
+  "build": 16,
   "ios": {
     "bundleId": "com.example.starringcharge",
-    "build": 15,
+    "build": 16,
     "team": "",
     "minVersion": "15.0",
     "appStoreId": "",
@@ -82,6 +82,10 @@
     "remoteUrl": ""
   },
   "privacyPolicy": "https://tengda-games-studio.pages.dev/games/orchard-bazaar/privacy/en/",
+  "terms": "https://tengda-games-studio.pages.dev/games/orchard-bazaar/terms/en/",
+  "_termsComment": "用户协议网页（设置 → 隐私与条款里打开；中文界面自动换成 /zh/）。工作室基线第 25 条：隐私政策、用户协议、联系方式都放设置里",
+  "contactEmail": "tengdagames@gmail.com",
+  "_contactEmailComment": "设置 → 隐私与条款里显示的联系邮箱（玩家要删除统计数据时连同统计 ID 发到这里，用户层技能 game-studio-pipeline 11 第 4.7 节）",
   "_privacyPolicyComment": "隐私政策网页地址（工作室法律站，2026-11-29 上线；中文版把 /en/ 换成 /zh/）：商店后台填的也是这个，App 设置里的「隐私政策」打开它（苹果、Google Play 都要求 App 内能打开）",
   "levelLab": true,
   "_levelLabComment": "难度调试页：IPA 和 AAB 自动关闭。写 false 也会关闭开发和测试包的难度调试页",

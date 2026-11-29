@@ -31,6 +31,10 @@ public final class GameBridge {
     private static FirebaseAnalytics analytics;
     /** 统计开着没有：默认关（清单里 firebase_analytics_collection_enabled=false），按年龄和地区有资格才开 */
     private static volatile boolean analyticsOn = false;
+    /** 按年龄、地区、同意有资格统计（GameAds 判定后经 setAnalytics 给过来） */
+    private static volatile boolean analyticsEligible = false;
+    /** 玩家在设置 → 隐私与条款里关了统计（脚本存在本机，game.init / game.analytics 带过来）：关了就算有资格也不统计 */
+    private static volatile boolean analyticsOff = false;
     /** 13–17 岁放广告、开统计的地区（ISO 国家码，小写）。公司规矩只开英国（数字同意年龄 13 岁），其余关闭 */
     private static final String[] TEEN_REGIONS = {"gb"};
     private static final String TAG = "GameBridge";
@@ -44,6 +48,7 @@ public final class GameBridge {
         JsbBridgeWrapper bridge = JsbBridgeWrapper.getInstance();
         bridge.addScriptEventListener("game.init", arg -> {
             JSONObject init = parse(arg);
+            analyticsOff = init.optBoolean("analyticsOff", false);
             ui(() -> GameAds.start(activity, init.optJSONObject("ads"), init.optString("age", "")));
         });
         bridge.addScriptEventListener("game.age", arg -> {
@@ -57,6 +62,13 @@ public final class GameBridge {
         bridge.addScriptEventListener("game.vibrate", arg -> ui(() -> vibrate(parse(arg).optString("kind", "medium"))));
         bridge.addScriptEventListener("game.share", arg -> ui(() -> share(parse(arg).optString("text", ""))));
         bridge.addScriptEventListener("game.track", arg -> track(parse(arg)));
+        bridge.addScriptEventListener("game.analytics", arg -> {
+            boolean off = parse(arg).optBoolean("off", false);
+            ui(() -> {
+                analyticsOff = off;
+                applyAnalytics();
+            });
+        });
         GameCloud.start(act);
         bridge.addScriptEventListener("game.cloudLoad", arg -> ui(GameCloud::load));
         bridge.addScriptEventListener("game.cloudSave", arg -> {
@@ -94,8 +106,15 @@ public final class GameBridge {
         }
     }
 
-    /** 统计开关：有资格才开；只做游戏内统计，广告相关的同意一律拒绝（不用于广告） */
-    static void setAnalytics(boolean on) {
+    /** GameAds 判定的统计资格（年龄、地区、同意）；真开不开还要看玩家在设置里关没关 */
+    static void setAnalytics(boolean eligible) {
+        analyticsEligible = eligible;
+        applyAnalytics();
+    }
+
+    /** 统计开关：有资格、玩家没关才开；只做游戏内统计，广告相关的同意一律拒绝（不用于广告）。关掉立即停（撤回） */
+    private static void applyAnalytics() {
+        boolean on = analyticsEligible && !analyticsOff;
         analyticsOn = on;
         Map<FirebaseAnalytics.ConsentType, FirebaseAnalytics.ConsentStatus> consent = new EnumMap<>(FirebaseAnalytics.ConsentType.class);
         consent.put(FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE, on ? FirebaseAnalytics.ConsentStatus.GRANTED : FirebaseAnalytics.ConsentStatus.DENIED);
@@ -104,7 +123,21 @@ public final class GameBridge {
         consent.put(FirebaseAnalytics.ConsentType.AD_PERSONALIZATION, FirebaseAnalytics.ConsentStatus.DENIED);
         analytics.setConsent(consent);
         analytics.setAnalyticsCollectionEnabled(on);
-        Log.i(TAG, "AGE analytics=" + (on ? "on" : "off"));
+        Log.i(TAG, "AGE analytics=" + (on ? "on" : "off") + " eligible=" + analyticsEligible + " optOut=" + analyticsOff);
+        reportAnalytics(on);
+    }
+
+    /** 告诉脚本统计的状态（设置里的开关、统计 ID）。统计 ID = Firebase 应用实例 ID，玩家要删除数据时报给我们；关着时不取 */
+    private static void reportAnalytics(boolean on) {
+        String head = "{\"eligible\":" + analyticsEligible + ",\"on\":" + on + ",\"id\":";
+        if (!on) {
+            send("game.analytics", head + "\"\"}");
+            return;
+        }
+        analytics.getAppInstanceId().addOnCompleteListener(t -> {
+            String id = t.isSuccessful() && t.getResult() != null ? t.getResult() : "";
+            send("game.analytics", head + JSONObject.quote(id) + "}");
+        });
     }
 
     /** {name, params}：参数只留字符串和数字（Analytics 只认这两种），true / false 记成 1 / 0 */
