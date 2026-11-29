@@ -3,7 +3,7 @@
 import { Node, Sprite } from 'cc';
 import type { GameUiConfig } from '../core/config';
 import { at, box, hex, img, opacity, slice, text } from '../ui/kit';
-import { artIndex, currentTheme, drawFlower, isCoin } from './draw';
+import { artIndex, currentTheme, drawFlower, isCoin, POT_ASPECT } from './draw';
 
 type FlowerCfg = GameUiConfig['flowers'];
 
@@ -29,7 +29,7 @@ export function drawFullPot(parent: Node | null, color: number, potW: number, na
 /** 主题满盆：和满盆图一样大（s × s），盆沿宽 potW、盆底在图高的 FULL_BOTTOM，盆口上面堆三个主题造型 */
 function themedFullPot(parent: Node | null, color: number, s: number, potW: number, name: string): Node {
   const n = box(name, parent, s, s);
-  const potH = potW * (175 / 200);
+  const potH = potW * POT_ASPECT;
   const bottom = s / 2 - s * FULL_BOTTOM;
   const rim = bottom + potH;
   const k = potW * 0.62;

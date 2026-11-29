@@ -143,7 +143,7 @@ function pen(parent: Node | null, name: string, w = 0, h = 0): Graphics {
 
 const FLOWER_FILL = 0.94;
 /** 花盆图的高宽比 */
-export const POT_ASPECT = 176 / 200;
+export const POT_ASPECT = 162 / 200;
 
 /** 第 color 种花的颜色（绳子、粒子用；和花盆图的颜色一致） */
 function kindOf(fc: FlowerCfg, color: number): { petal: string } {
