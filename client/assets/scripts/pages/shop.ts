@@ -14,7 +14,7 @@ import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { Btn, COLOR, Capsule, at, hex, button, fitPair, fmt, fmtCoins, img, lazyImg, opacity, plate, slice, text } from '../ui/kit';
-import { coinsFly, skillName, spend, watchAd } from '../ui/popups';
+import { coinsFly, skillName, rewardGranted, spend, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { PAGE_BOTTOM, Page, enterStagger, headBottom, pageHead, ui } from '../ui/shell';
 
@@ -329,6 +329,7 @@ export class ShopPage extends Page {
     if (!this.adBtn || !(await watchAd('rv_free_coin'))) return;
     if (!Meta.takeFreeCoin(s, eco, today())) return;
     App.save.write();
+    rewardGranted('rv_free_coin');
     const tf = ui.fx.getComponent(UITransform) as UITransform;
     const from = tf.convertToNodeSpaceAR(this.adBtn.node.worldPosition.clone());
     const to = tf.convertToNodeSpaceAR((this.coins.icon as Node).worldPosition.clone());

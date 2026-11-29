@@ -14,7 +14,7 @@ import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { at, box, button, COLOR, fmt, img, lazyImg, opacity, setImg, slice, text, twoLines } from '../ui/kit';
-import { PrizeItem, cardItem, needCoins, offerAd, revealCards, rewardPopup, skillIcon, skillName, watchAd } from '../ui/popups';
+import { PrizeItem, cardItem, needCoins, offerAd, revealCards, rewardGranted, rewardPopup, skillIcon, skillName, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, headBottom, pageHead, ui } from '../ui/shell';
 
@@ -158,6 +158,7 @@ export class WheelPage extends Page {
           if (!(await watchAd('rv_wheel'))) return;
           Wheel.claimAd(App.save.data, eco, today());
           App.save.write();
+          rewardGranted('rv_wheel');
           sfx('coin');
           ui.refresh();
         },

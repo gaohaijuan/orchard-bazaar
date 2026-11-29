@@ -10,7 +10,7 @@ import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { at, button, fmt, img, slice, text } from '../ui/kit';
 import { openPopup } from '../ui/popup';
-import { PrizeItem, cardItem, offerAd, rewardPopup, watchAd } from '../ui/popups';
+import { PrizeItem, cardItem, offerAd, rewardGranted, rewardPopup, watchAd } from '../ui/popups';
 
 const rng = new Rng(Date.now() >>> 0);
 
@@ -100,6 +100,7 @@ export function signInPopup(changed: () => void): void {
               // 日期用领取那一刻的：广告跨零点播完，翻倍还是记在这条签到上（重新读日期会被当成「次日可领」拒掉，看了广告没奖励；fishsort #216）
               const d = SignIn.doubleToday(s, eco, App.config.cards, rng, day, now(), r);
               App.save.write();
+              if (d) rewardGranted('rv_signin_double');
               changed();
               if (d) rewardPopup(items(d), { onClose: changed });
             },
@@ -121,7 +122,9 @@ export function signInPopup(changed: () => void): void {
       icon: 'kit/ic_video',
       label: tr('UI_CLAIM_DOUBLE'),
       onTap: async () => {
-        if (await watchAd('rv_signin_double')) claim(true);
+        if (!(await watchAd('rv_signin_double'))) return;
+        claim(true);
+        rewardGranted('rv_signin_double');
       },
     });
     at(d.node, 160, -215);

@@ -40,6 +40,14 @@ export function offerAd(placement: string): boolean {
   return on;
 }
 
+/**
+ * 激励视频的奖励真的发到存档里了（统计 ad_reward_granted，docs/05 第 7 节）：调用方发完奖励、存了档再调。
+ * 「看完」记在 watchAd 的 ad_rewarded_result（result=done），两条分开：看完了但奖励没发（比如生命已经自然回满）就只有前一条
+ */
+export function rewardGranted(placement: string): void {
+  App.platform.track('ad_reward_granted', { placement });
+}
+
 /** 看激励视频。看完返回 true；没看完、不可用返回 false（不可用时提示，docs/01） */
 export async function watchAd(placement: string): Promise<boolean> {
   if (!App.platform.adsAvailable()) {
@@ -61,7 +69,6 @@ export async function watchAd(placement: string): Promise<boolean> {
   if (r === 'done') {
     Meta.markRewarded(App.save.data, adNow());
     Tasks.add(App.save.data, App.config.eco, today(), 'ad');
-    App.platform.track('ad_rewarded', { placement });
     return true;
   }
   if (r === 'unavailable') ui.toast(tr('UI_AD_UNAVAILABLE'));
@@ -238,7 +245,7 @@ export function needCoins(short: number, after?: () => void): void {
       fontSize: 36,
       onTap: async () => {
         if (!(await watchAd('rv_free_coin'))) return;
-        Meta.takeFreeCoin(App.save.data, eco, today());
+        if (Meta.takeFreeCoin(App.save.data, eco, today())) rewardGranted('rv_free_coin');
         App.save.write();
         p.close();
         sfx('coins');
@@ -394,6 +401,7 @@ export function livesPopup(onChange?: () => void): void {
           refresh();
           return ui.toast(tr('H_LIVES_FULL'));
         }
+        rewardGranted('rv_life');
         changed();
       },
     });

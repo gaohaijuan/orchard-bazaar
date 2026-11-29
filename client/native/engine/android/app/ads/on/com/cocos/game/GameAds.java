@@ -59,6 +59,10 @@ final class GameAds {
     /** 年龄题答案（没答是空串）和由它定的路线：adult / teen / off（GameBridge.audience） */
     private static String age = "";
     private static String mode = "off";
+    /** 只看年龄题（和地区）定的路线，不管有没有配广告位：统计跟它走（updateAnalytics） */
+    private static String route = "off";
+    /** 上次给 GameBridge 的统计开关（null = 还没给过），没变就不重复设 */
+    private static Boolean analytics;
     private static boolean sdkStarted;
 
     private GameAds() {}
@@ -82,26 +86,45 @@ final class GameAds {
     static void setAge(String ageBand) {
         age = ageBand == null ? "" : ageBand;
         if (activity == null || age.isEmpty()) return;
-        String next = GameBridge.audience(age);
-        GameBridge.setAnalytics(!"off".equals(next));
+        route = GameBridge.audience(age);
+        String next = route;
+        updateAnalytics();
         // 没配激励视频广告位就当这一版没有广告：不问同意，看广告的入口隐藏
         if (rewardedUnit.isEmpty()) next = "off";
         boolean changed = !next.equals(mode);
         mode = next;
         Log.i(TAG, "AGE eligibility mode=" + mode);
         if (changed) dropAds();
-        if ("off".equals(mode)) {
-            send("game.ads", "{\"ready\":false,\"off\":true}");
-            return;
-        }
+        if ("off".equals(mode)) send("game.ads", "{\"ready\":false,\"off\":true}");
+        // 广告关着但年龄够统计（没配广告位的版本）也要问 UMP：GDPR 地区统计要看同意结果
         askConsentThenStart();
+    }
+
+    /**
+     * 统计开不开（公司规矩：用户层技能 game-studio-pipeline 08 第 2 节，docs/05 第 7 节）：年龄路线不是 off、问过 UMP（同意状态不是「未知」），
+     * GDPR 地区还要 TCF 第 1 项（在设备上存取信息）同意。答年龄、问完同意、改隐私选项、回到前台都重判；撤回立即关
+     */
+    private static void updateAnalytics() {
+        boolean on = false;
+        if (activity != null && !"off".equals(route)) {
+            ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
+            if (info.getConsentStatus() != ConsentInformation.ConsentStatus.UNKNOWN) {
+                SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+                String purposes = prefs.getString("IABTCF_PurposeConsents", "");
+                on = prefs.getInt("IABTCF_gdprApplies", 0) != 1 || (purposes != null && purposes.startsWith("1"));
+            }
+        }
+        if (analytics != null && analytics == on) return;
+        analytics = on;
+        GameBridge.setAnalytics(on);
     }
 
     /** 回到前台：地区可能变了（换卡、漫游），按原来的年龄题答案再判一次；路线没变什么都不做 */
     static void recheck() {
         if (activity == null || age.isEmpty()) return;
         String next = rewardedUnit.isEmpty() ? "off" : GameBridge.audience(age);
-        if (!next.equals(mode)) setAge(age);
+        if (!next.equals(mode) || !GameBridge.audience(age).equals(route)) setAge(age);
+        else updateAnalytics();
     }
 
     /** 失去资格或换路线：已经拉到的广告不能再用，横幅收掉 */
@@ -166,6 +189,7 @@ final class GameAds {
             send("game.privacy", error == null ? "{\"ok\":true}" : "{\"ok\":false}");
             ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
             sendConsent(info);
+            updateAnalytics();
             startSdk(info);
         });
     }
@@ -177,7 +201,7 @@ final class GameAds {
     }
 
     private static void askConsentThenStart() {
-        if ("off".equals(mode)) return;
+        if ("off".equals(route)) return;
         ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
         ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
         info.requestConsentInfoUpdate(activity, params,
@@ -185,15 +209,17 @@ final class GameAds {
                 consentRetry = RETRY_FIRST;
                 if (formError != null) reportFail("consent_form", formError.getErrorCode(), formError.getMessage());
                 sendConsent(info);
+                updateAnalytics();
                 startSdk(info);
             }),
             requestError -> {
                 reportFail("consent", requestError.getErrorCode(), requestError.getMessage());
                 sendConsent(info);
+                updateAnalytics();
                 startSdk(info);
                 // 问同意本身失败了（第一次打开时连不上 Google 等）：同意状态停在「未知」、请求不了广告。
                 // 不再问的话这一局广告入口一直是灰的，要杀掉重开；隔一会儿再问，间隔和拉广告失败的重试一样
-                if (!info.canRequestAds() && !"off".equals(mode)) {
+                if (!info.canRequestAds() && !"off".equals(route)) {
                     int wait = consentRetry;
                     consentRetry = Math.min(RETRY_MAX, consentRetry * 2);
                     main.postDelayed(GameAds::askConsentThenStart, wait * 1000L);

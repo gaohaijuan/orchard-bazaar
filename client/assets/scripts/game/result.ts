@@ -13,7 +13,7 @@ import { buzz, sfx } from '../services/audio';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { at, box, Btn, button, COLOR, fit, hex, img, lazyImg, onTap, opacity, size, slice, text, textWidth, tint } from '../ui/kit';
-import { cardItem, offerAd, prizeCell, skillName, watchAd } from '../ui/popups';
+import { cardItem, offerAd, prizeCell, rewardGranted, skillName, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, ui } from '../ui/shell';
 import { drawFlower } from './draw';
@@ -286,6 +286,7 @@ export class ResultPage extends Page {
             if (!(await watchAd('rv_finish'))) return;
             Settle.grantFinishAd(s, prize);
             App.save.write();
+            rewardGranted('rv_finish');
             adBtn.setEnabled(false);
             if (prize.kind === 'coins') fx.countUp(coinLabel, r.coins, r.coins + prize.amount, 0.5, (v) => `+${v}`);
             else ui.toast(tr('FINISH_AD_GOT', skillName(prize.id ?? ''), prize.amount));
@@ -295,6 +296,7 @@ export class ResultPage extends Page {
           if (!(await watchAd('rv_double_coin'))) return;
           const extra = Settle.doubleCoins(s, eco, r);
           App.save.write();
+          rewardGranted('rv_double_coin');
           adBtn.setEnabled(false);
           fx.countUp(coinLabel, r.coins, r.coins + extra, 0.5, (v) => `+${v}`);
           sfx('coins');

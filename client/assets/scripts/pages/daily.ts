@@ -12,7 +12,7 @@ import * as Flow from '../game/flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { COLOR, at, box, button, fmt, hex, img, lazyImg, opacity, setImg, slice, text, tint } from '../ui/kit';
-import { needCoins, offerAd, prizeCell, prizeItems, revealCards, rewardPopup, watchAd } from '../ui/popups';
+import { needCoins, offerAd, prizeCell, prizeItems, revealCards, rewardGranted, rewardPopup, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, pageHead, ui } from '../ui/shell';
 
@@ -157,6 +157,7 @@ export class DailyPage extends Page {
               if (!(await watchAd('rv_daily_retry'))) return;
               DailyChallenge.markAd(App.save.data, day);
               App.save.write();
+              rewardGranted('rv_daily_retry');
             }
             if (DailyChallenge.wonToday(App.save.data, day)) return;
             Flow.startDaily('ad');

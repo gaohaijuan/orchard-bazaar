@@ -30,7 +30,7 @@ import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { COLOR, at, button, img, text } from '../ui/kit';
 import { closeAllPopups, openPopup, popupCount } from '../ui/popup';
-import { agePopup, confirmLeave, giftPopup, livesPopup, offerAd, prizeItems, revealCards, rewardPopup, settingsPopup, skillName, spend, watchAd } from '../ui/popups';
+import { agePopup, confirmLeave, giftPopup, livesPopup, offerAd, prizeItems, revealCards, rewardGranted, rewardPopup, settingsPopup, skillName, spend, watchAd } from '../ui/popups';
 import { ui } from '../ui/shell';
 import * as TestMode from '../devtools/testMode';
 import type { GamePage } from './gameView';
@@ -106,6 +106,7 @@ function endlessEnd(g: GamePage): void {
         Settle.grantFinishAd(s, prize);
         Endless.noteAd(s, today());
         App.save.write();
+        rewardGranted('rv_finish');
         ad.setEnabled(false);
         if (prize.kind === 'coins') fx.countUp(got, r.coins, r.coins + prize.amount, 0.5, (v) => `+${v}`);
         else ui.toast(tr('FINISH_AD_GOT', skillName(prize.id ?? ''), prize.amount));
@@ -474,6 +475,7 @@ function buySkill(g: GamePage, id: string): void {
       if (!(await watchAd('rv_tool'))) return;
       Skills.add(App.save.data, id, Skills.adGrant(eco, id));
       App.save.write();
+      rewardGranted('rv_tool');
       p.close();
       g.refreshSkills();
     },
@@ -763,6 +765,7 @@ function revivePopup(g: GamePage): void {
       g.paused = false;
       g.extras++;
       const ev = Rules.revive(g.s);
+      rewardGranted('rv_revive');
       g.resync();
       if (ev.length > 0) g.refreshSkills();
     },
@@ -912,6 +915,7 @@ function specialPrize(r: NonNullable<ReturnType<typeof Special.win>>): void {
               }
               Special.grant(s, r);
               App.save.write();
+              rewardGranted('rv_special');
               rewardPopup(items, { onClose: () => ui.refresh() });
             },
           }

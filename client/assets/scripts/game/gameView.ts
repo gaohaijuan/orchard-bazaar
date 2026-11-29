@@ -413,6 +413,8 @@ export class GamePage extends Page {
       this.deadPending = !stuck;
     }
     this.guide = this.guideSteps();
+    // 统计推荐事件（docs/05 第 7 节）：第 1 关的手把手教学开始、教完各一条
+    if (this.guide.length > 0) App.platform.track('tutorial_begin', { tutorial: 'guide_1' });
     this.total = this.arg.endless ? ENDLESS_ROW : this.lv.target;
     this.layout(true);
     Flow.onLevelStart(this);
@@ -692,6 +694,7 @@ export class GamePage extends Page {
       if (this.guide.length === 0) {
         PlayerData.markTip(App.save.data, 'guide_1');
         App.save.write();
+        App.platform.track('tutorial_complete', { tutorial: 'guide_1' });
       }
     }
     this.clearHint();
