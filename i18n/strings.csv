@@ -16,54 +16,54 @@ BOOT_TIP_5,不知挪哪个水果？点提示,Not sure? Use a Hint,不知挪哪�
 BOOT_TIP_6,连击越高金币越多,"Bigger combos, more coins",連擊越高金幣越多,コンボが長いほどコインが増える,콤보가 길수록 코인이 늘어나요,"Größere Combos, mehr Münzen","Plus de combo, plus de pièces","Más combo, más monedas","Mais combo, mais moedas","Più combo, più monete",Больше комбо — больше монет,Kombo büyüdükçe altın artar
 BOOT_TIP_7,每天来签到领奖励,Sign in daily for rewards,每天來簽到領獎勵,毎日ログインでボーナス,매일 출석하고 보상 받기,Hol dir jeden Tag deinen Bonus,Reviens chaque jour pour ton cadeau,Entra cada día por tu regalo,Volte todo dia para ganhar presentes,Torna ogni giorno per il regalo,Заходи каждый день за подарком,"Her gün gel, hediyeni al"
 BOOT_TIP_8,收集卡片能集齐整本收藏册,Collect cards to finish an album,收集卡片能集齊整本收藏冊,カードを集めて図鑑をコンプ,카드를 모아 도감을 완성해요,Sammle Karten für volle Alben,Collectionne les cartes pour finir un album,Colecciona cartas para completar álbumes,Junte cartas para completar álbuns,Raccogli carte per completare gli album,"Собирай карты, чтобы заполнить альбом","Kart topla, albümü tamamla"
-CARD_C01,粉郁金香,Pink Tulip,粉鬱金香,ピンクのチューリップ,분홍 튤립,Rosa Tulpe,Tulipe rose,Tulipán rosa,Tulipa rosa,Tulipano rosa,Розовый тюльпан,Pembe Lale
-CARD_C02,黄水仙,Daffodil,黃水仙,スイセン,수선화,Osterglocke,Jonquille,Narciso,Narciso,Narciso,Нарцисс,Nergis
-CARD_C03,红玫瑰,Red Rose,紅玫瑰,赤いバラ,빨간 장미,Rote Rose,Rose rouge,Rosa roja,Rosa vermelha,Rosa rossa,Красная роза,Kırmızı Gül
-CARD_C04,小雏菊,Daisy,小雛菊,デイジー,데이지,Gänseblümchen,Pâquerette,Margarita,Margarida,Margherita,Ромашка,Papatya
-CARD_C05,薰衣草,Lavender,薰衣草,ラベンダー,라벤더,Lavendel,Lavande,Lavanda,Lavanda,Lavanda,Лаванда,Lavanta
-CARD_C06,百日菊,Zinnia,百日菊,ヒャクニチソウ,백일홍,Zinnie,Zinnia,Zinnia,Zínia,Zinnia,Цинния,Zinya
-CARD_C07,绣球花,Hydrangea,繡球花,アジサイ,수국,Hortensie,Hortensia,Hortensia,Hortênsia,Ortensia,Гортензия,Ortanca
-CARD_C08,粉牡丹,Peony,粉牡丹,シャクヤク,작약,Pfingstrose,Pivoine,Peonía,Peônia,Peonia,Пион,Şakayık
-CARD_C09,向日葵,Sunflower,向日葵,ヒマワリ,해바라기,Sonnenblume,Tournesol,Girasol,Girassol,Girasole,Подсолнух,Ayçiçeği
-CARD_C10,铃兰,Lily of the Valley,鈴蘭,スズラン,은방울꽃,Maiglöckchen,Muguet,Lirio de los valles,Lírio-do-vale,Mughetto,Ландыш,İnci Çiçeği
-CARD_C11,虞美人,Poppy,虞美人,ヒナゲシ,양귀비꽃,Mohn,Coquelicot,Amapola,Papoula,Papavero,Мак,Gelincik
-CARD_C12,鸢尾,Iris,鳶尾,アイリス,붓꽃,Iris,Iris,Lirio,Íris,Iris,Ирис,Süsen
-CARD_C13,康乃馨,Carnation,康乃馨,カーネーション,카네이션,Nelke,Œillet,Clavel,Cravo,Garofano,Гвоздика,Karanfil
-CARD_C14,大丽花,Dahlia,大麗花,ダリア,달리아,Dahlie,Dahlia,Dalia,Dália,Dalia,Георгин,Yıldız Çiçeği
-CARD_C15,矢车菊,Cornflower,矢車菊,ヤグルマギク,수레국화,Kornblume,Bleuet,Aciano,Centáurea,Fiordaliso,Василёк,Peygamber Çiçeği
-CARD_C16,毛地黄,Foxglove,毛地黃,ジギタリス,디기탈리스,Fingerhut,Digitale,Dedalera,Dedaleira,Digitale,Наперстянка,Yüksükotu
-CARD_C17,鸡蛋花,Plumeria,雞蛋花,プルメリア,플루메리아,Frangipani,Frangipanier,Plumeria,Jasmim-manga,Frangipane,Плюмерия,Plumeria
-CARD_C18,扶桑花,Hibiscus,扶桑花,ハイビスカス,히비스커스,Hibiskus,Hibiscus,Hibisco,Hibisco,Ibisco,Гибискус,Hibiskus
-CARD_C19,莲花,Lotus,蓮花,ハス,연꽃,Lotus,Lotus,Loto,Lótus,Fior di loto,Лотос,Lotus
-CARD_C20,昙花,Night Bloom,曇花,月下美人,월하미인,Nachtkönigin,Fleur de nuit,Dama de noche,Dama-da-noite,Fior di notte,Царица ночи,Gece Kraliçesi
-CARD_C21,小苍兰,Freesia,小蒼蘭,フリージア,프리지아,Freesie,Freesia,Fresia,Frésia,Fresia,Фрезия,Frezya
-CARD_C22,百合,Lily,百合,ユリ,백합,Lilie,Lys,Azucena,Lírio,Giglio,Лилия,Zambak
-CARD_C23,金鱼草,Snapdragon,金魚草,キンギョソウ,금어초,Löwenmäulchen,Muflier,Boca de dragón,Boca-de-leão,Bocca di leone,Львиный зев,Aslanağzı
-CARD_C24,茉莉花,Jasmine,茉莉花,ジャスミン,재스민,Jasmin,Jasmin,Jazmín,Jasmim,Gelsomino,Жасмин,Yasemin
-CARD_C25,桔梗,Balloon Flower,桔梗,キキョウ,도라지꽃,Ballonblume,Platycodon,Campanilla china,Flor-balão,Campanula cinese,Платикодон,Balon Çiçeği
-CARD_C26,非洲菊,Gerbera,非洲菊,ガーベラ,거베라,Gerbera,Gerbera,Gerbera,Gérbera,Gerbera,Гербера,Gerbera
-CARD_C27,紫丁香,Lilac,紫丁香,ライラック,라일락,Flieder,Lilas,Lila,Lilás,Lillà,Сирень,Leylak
-CARD_C28,樱花枝,Cherry Blossom,櫻花枝,桜の枝,벚꽃 가지,Kirschblüte,Branche de cerisier,Rama de cerezo,Galho de cerejeira,Ramo di ciliegio,Ветка сакуры,Kiraz Çiçeği
-CARD_C29,帝王花,Protea,帝王花,プロテア,프로테아,Protea,Protéa,Protea,Protea,Protea,Протея,Protea
-CARD_C30,金色郁金香,Golden Tulip,金色鬱金香,金のチューリップ,황금 튤립,Goldtulpe,Tulipe dorée,Tulipán dorado,Tulipa dourada,Tulipano d'oro,Золотой тюльпан,Altın Lale
-CARD_C31,三色堇,Pansy,三色堇,パンジー,팬지,Stiefmütterchen,Pensée,Pensamiento,Amor-perfeito,Viola del pensiero,Анютины глазки,Hercai Menekşe
-CARD_C32,牵牛花,Morning Glory,牽牛花,アサガオ,나팔꽃,Prunkwinde,Belle-de-jour,Campanilla,Ipomeia,Ipomea,Ипомея,Gündüzsefası
-CARD_C33,蝴蝶兰,Orchid,蝴蝶蘭,コチョウラン,호접란,Orchidee,Orchidée,Orquídea,Orquídea,Orchidea,Орхидея,Orkide
-CARD_C34,波斯菊,Cosmos,波斯菊,コスモス,코스모스,Schmuckkörbchen,Cosmos,Cosmos,Cosmos,Cosmea,Космея,Kozmos
-CARD_C35,睡莲,Water Lily,睡蓮,スイレン,수련,Seerose,Nénuphar,Nenúfar,Ninfeia,Ninfea,Кувшинка,Nilüfer
-CARD_C36,月光花,Moonflower,月光花,ヨルガオ,달맞이꽃,Mondblume,Fleur de lune,Flor de luna,Flor-da-lua,Fiore di luna,Лунный цвет,Ay Çiçeği
-CARD_C37,雪花莲,Snowdrop,雪花蓮,スノードロップ,설강화,Schneeglöckchen,Perce-neige,Galanto,Galanto,Bucaneve,Подснежник,Kardelen
-CARD_C38,番红花,Crocus,番紅花,クロッカス,크로커스,Krokus,Crocus,Azafrán,Açafrão,Croco,Крокус,Çiğdem
-CARD_C39,山茶花,Camellia,山茶花,ツバキ,동백꽃,Kamelie,Camélia,Camelia,Camélia,Camelia,Камелия,Kamelya
-CARD_C40,圣诞玫瑰,Christmas Rose,聖誕玫瑰,クリスマスローズ,크리스마스로즈,Christrose,Rose de Noël,Rosa de Navidad,Rosa-de-natal,Rosa di Natale,Морозник,Noel Gülü
-CARD_C41,一品红,Poinsettia,聖誕紅,ポインセチア,포인세티아,Weihnachtsstern,Poinsettia,Flor de Pascua,Bico-de-papagaio,Stella di Natale,Пуансеттия,Noel Yıldızı
-CARD_C42,雪绒花,Edelweiss,雪絨花,エーデルワイス,에델바이스,Edelweiß,Edelweiss,Edelweiss,Edelvais,Stella alpina,Эдельвейс,Aslanpençesi
-CARD_C43,勿忘我,Forget-me-not,勿忘我,ワスレナグサ,물망초,Vergissmeinnicht,Myosotis,Nomeolvides,Não-me-esqueças,Nontiscordardimé,Незабудка,Unutmabeni
-CARD_C44,风信子,Hyacinth,風信子,ヒヤシンス,히아신스,Hyazinthe,Jacinthe,Jacinto,Jacinto,Giacinto,Гиацинт,Sümbül
-CARD_C45,紫藤,Wisteria,紫藤,フジ,등나무꽃,Blauregen,Glycine,Glicina,Glicínia,Glicine,Глициния,Mor Salkım
-CARD_C46,风铃草,Bluebell,風鈴草,ブルーベル,블루벨,Glockenblume,Campanule,Campánula,Campânula,Campanula,Колокольчик,Çan Çiçeği
-CARD_C47,天堂鸟,Bird of Paradise,天堂鳥,ゴクラクチョウカ,극락조화,Strelitzie,Strelitzia,Estrelicia,Ave-do-paraíso,Sterlizia,Стрелиция,Cennet Kuşu
-CARD_C48,彩虹玫瑰,Rainbow Rose,彩虹玫瑰,レインボーローズ,무지개 장미,Regenbogenrose,Rose arc-en-ciel,Rosa arcoíris,Rosa arco-íris,Rosa arcobaleno,Радужная роза,Gökkuşağı Gülü
+CARD_C01,青提,Green Grapes,青提,マスカット,청포도,Weiße Trauben,Raisin blanc,Uvas verdes,Uva verde,Uva bianca,Зелёный виноград,Yeşil Üzüm
+CARD_C02,杏子,Apricots,杏桃,アンズ,살구,Aprikosen,Abricots,Albaricoques,Damascos,Albicocche,Абрикосы,Kayısı
+CARD_C03,树莓,Raspberries,覆盆子,ラズベリー,라즈베리,Himbeeren,Framboises,Frambuesas,Framboesas,Lamponi,Малина,Ahududu
+CARD_C04,草莓,Strawberries,草莓,イチゴ,딸기,Erdbeeren,Fraises,Fresas,Morangos,Fragole,Клубника,Çilek
+CARD_C05,苹果派,Apple Pie,蘋果派,アップルパイ,애플파이,Apfelkuchen,Tarte aux pommes,Tarta de manzana,Torta de maçã,Torta di mele,Яблочный пирог,Elmalı Turta
+CARD_C06,葡萄干,Raisins,葡萄乾,レーズン,건포도,Rosinen,Raisins secs,Pasas,Uvas-passas,Uvetta,Изюм,Kuru Üzüm
+CARD_C07,百香果,Passion Fruit,百香果,パッションフルーツ,패션프루트,Maracuja,Fruit de la passion,Maracuyá,Maracujá,Maracuja,Маракуйя,Çarkıfelek
+CARD_C08,太妃苹果,Toffee Apple,太妃蘋果,りんご飴,사과 사탕,Liebesapfel,Pomme d'amour,Manzana de caramelo,Maçã do amor,Mela caramellata,Яблоко в карамели,Elma Şekeri
+CARD_C09,方形西瓜,Square Watermelon,方形西瓜,四角いスイカ,네모 수박,Würfelmelone,Pastèque carrée,Sandía cuadrada,Melancia quadrada,Anguria quadrata,Квадратный арбуз,Kare Karpuz
+CARD_C10,仙桃,Fairy Peach,仙桃,仙人の桃,신선 복숭아,Feenpfirsich,Pêche féerique,Durazno mágico,Pêssego mágico,Pesca magica,Волшебный персик,Sihirli Şeftali
+CARD_C11,西瓜片,Watermelon Slice,西瓜片,カットスイカ,수박 조각,Melonenstück,Tranche de pastèque,Rebanada de sandía,Fatia de melancia,Fetta d'anguria,Долька арбуза,Karpuz Dilimi
+CARD_C12,黑莓,Blackberries,黑莓,ブラックベリー,블랙베리,Brombeeren,Mûres,Moras,Amoras,More,Ежевика,Böğürtlen
+CARD_C13,哈密瓜,Cantaloupe,哈密瓜,メロン,멜론,Honigmelone,Melon,Melón,Melão,Melone,Дыня,Kavun
+CARD_C14,樱桃挞,Cherry Tart,櫻桃塔,チェリータルト,체리 타르트,Kirschtörtchen,Tarte aux cerises,Tarta de cerezas,Torta de cereja,Crostata di ciliegie,Вишнёвый тарт,Kirazlı Tart
+CARD_C15,蟠桃,Flat Peach,蟠桃,ドーナツピーチ,납작복숭아,Plattpfirsich,Pêche plate,Durazno plano,Pêssego chato,Pesca tabacchiera,Инжирный персик,Basık Şeftali
+CARD_C16,油桃,Nectarine,油桃,ネクタリン,천도복숭아,Nektarine,Nectarine,Nectarina,Nectarina,Pesca noce,Нектарин,Nektarin
+CARD_C17,西瓜冰棒,Watermelon Pop,西瓜冰棒,スイカアイス,수박 아이스,Melonen-Eis,Glace pastèque,Paleta de sandía,Picolé de melancia,Ghiacciolo anguria,Арбузное эскимо,Karpuz Dondurma
+CARD_C18,樱桃汽水,Cherry Soda,櫻桃汽水,チェリーソーダ,체리 소다,Kirschlimo,Soda cerise,Soda de cereza,Refri de cereja,Soda alla ciliegia,Вишнёвая газировка,Kiraz Gazozu
+CARD_C19,金苹果,Golden Apple,金蘋果,金のりんご,황금 사과,Goldapfel,Pomme d'or,Manzana dorada,Maçã dourada,Mela d'oro,Золотое яблоко,Altın Elma
+CARD_C20,佛手柑,Buddha's Hand,佛手柑,ブッシュカン,불수감,Buddhas Hand,Main de Bouddha,Mano de Buda,Mão-de-buda,Mano di Buddha,Пальцы Будды,Buda Eli
+CARD_C21,青柠,Lime,萊姆,ライム,라임,Limette,Citron vert,Lima,Limão,Lime,Лайм,Misket Limonu
+CARD_C22,青苹果,Green Apple,青蘋果,青りんご,풋사과,Grüner Apfel,Pomme verte,Manzana verde,Maçã verde,Mela verde,Зелёное яблоко,Yeşil Elma
+CARD_C23,苹果片,Apple Slices,蘋果片,カットりんご,사과 조각,Apfelspalten,Quartiers de pomme,Gajos de manzana,Fatias de maçã,Spicchi di mela,Дольки яблока,Elma Dilimleri
+CARD_C24,柚子,Pomelo,柚子,ザボン,포멜로,Pomelo,Pomélo,Pomelo,Pomelo,Pomelo,Помело,Pomelo
+CARD_C25,红醋栗,Redcurrants,紅醋栗,赤スグリ,레드커런트,Johannisbeeren,Groseilles,Grosellas,Groselhas,Ribes rosso,Красная смородина,Frenk Üzümü
+CARD_C26,柠檬水,Lemonade,檸檬水,レモネード,레모네이드,Limonade,Limonade,Limonada,Limonada,Limonata,Лимонад,Limonata
+CARD_C27,金桔,Kumquats,金桔,キンカン,금귤,Kumquats,Kumquats,Kumquats,Kinkan,Kumquat,Кумкват,Kamkat
+CARD_C28,黄桃罐头,Peaches in Syrup,黃桃罐頭,桃のシロップ漬け,복숭아 통조림,Pfirsiche im Glas,Pêches au sirop,Duraznos en almíbar,Pêssego em calda,Pesche sciroppate,Персики в сиропе,Şeftali Konservesi
+CARD_C29,水晶葡萄,Crystal Grapes,水晶葡萄,水晶ぶどう,수정 포도,Kristalltrauben,Raisin de cristal,Uvas de cristal,Uvas de cristal,Uva di cristallo,Хрустальная гроздь,Kristal Üzüm
+CARD_C30,宝石樱桃,Ruby Cherries,寶石櫻桃,ルビーチェリー,루비 체리,Rubinkirschen,Cerises rubis,Cerezas rubí,Cerejas rubi,Ciliegie rubino,Рубиновая черешня,Yakut Kiraz
+CARD_C31,苹果汁,Apple Juice,蘋果汁,りんごジュース,사과 주스,Apfelsaft,Jus de pomme,Jugo de manzana,Suco de maçã,Succo di mela,Яблочный сок,Elma Suyu
+CARD_C32,小橘子,Mandarin,小橘子,みかん,귤,Mandarine,Mandarine,Mandarina,Tangerina,Mandarino,Мандарин,Mandalina
+CARD_C33,葡萄果酱,Grape Jam,葡萄果醬,ぶどうジャム,포도잼,Traubengelee,Confiture de raisin,Mermelada de uva,Geleia de uva,Marmellata d'uva,Виноградный джем,Üzüm Reçeli
+CARD_C34,芒果,Mango,芒果,マンゴー,망고,Mango,Mangue,Mango,Manga,Mango,Манго,Mango
+CARD_C35,李子,Plums,李子,プラム,자두,Pflaumen,Prunes,Ciruelas,Ameixas,Prugne,Сливы,Erik
+CARD_C36,黄樱桃,Rainier Cherries,黃櫻桃,黄色いさくらんぼ,노란 체리,Gelbe Kirschen,Cerises jaunes,Cerezas amarillas,Cerejas amarelas,Ciliegie gialle,Жёлтая черешня,Sarı Kiraz
+CARD_C37,柿子,Persimmon,柿子,柿,감,Kaki,Kaki,Caqui,Caqui,Cachi,Хурма,Trabzon Hurması
+CARD_C38,栗子,Chestnuts,栗子,栗,밤,Maronen,Châtaignes,Castañas,Castanhas,Castagne,Каштаны,Kestane
+CARD_C39,石榴,Pomegranate,石榴,ザクロ,석류,Granatapfel,Grenade,Granada,Romã,Melagrana,Гранат,Nar
+CARD_C40,无花果,Fig,無花果,イチジク,무화과,Feige,Figue,Higo,Figo,Fico,Инжир,İncir
+CARD_C41,冰糖葫芦,Tanghulu,糖葫蘆,タンフル,탕후루,Tanghulu,Tanghulu,Tanghulu,Tanghulu,Tanghulu,Танхулу,Tanghulu
+CARD_C42,丰收果篮,Harvest Basket,豐收果籃,収穫かご,수확 바구니,Erntekorb,Panier de récolte,Canasta de cosecha,Cesta da colheita,Cesto del raccolto,Корзина урожая,Hasat Sepeti
+CARD_C43,猕猴桃,Kiwi,奇異果,キウイ,키위,Kiwi,Kiwi,Kiwi,Kiwi,Kiwi,Киви,Kivi
+CARD_C44,香蕉,Bananas,香蕉,バナナ,바나나,Bananen,Bananes,Plátanos,Bananas,Banane,Бананы,Muz
+CARD_C45,火龙果,Dragon Fruit,火龍果,ドラゴンフルーツ,용과,Drachenfrucht,Fruit du dragon,Pitahaya,Pitaia,Pitaya,Питахайя,Ejder Meyvesi
+CARD_C46,菠萝,Pineapple,鳳梨,パイナップル,파인애플,Ananas,Ananas,Piña,Abacaxi,Ananas,Ананас,Ananas
+CARD_C47,杨桃,Star Fruit,楊桃,スターフルーツ,스타프루트,Sternfrucht,Carambole,Carambola,Carambola,Carambola,Карамбола,Yıldız Meyvesi
+CARD_C48,彩虹水果塔,Rainbow Tart,彩虹水果塔,レインボータルト,무지개 타르트,Regenbogentarte,Tarte arc-en-ciel,Tarta arcoíris,Torta arco-íris,Crostata arcobaleno,Радужный тарт,Gökkuşağı Tart
 CARD_RARITY_NEW,新卡片！,New card!,新卡片！,NEW！,새 카드!,Neue Karte!,Nouvelle carte !,¡Carta nueva!,Carta nova!,Carta nuova!,Новая карта!,Yeni kart!
 CHAPTER_1,清晨苹果园,Applewood Dawn,清晨蘋果園,朝のりんご園,아침 사과밭,Apfelmorgen,Verger à l’aube,Alba del huerto,Sol no pomar,Alba tra i meli,Утро в яблонях,Elma Bahçesi
 CHAPTER_2,柑橘小坡,Citrus Hill,柑橘小坡,みかんの丘,감귤 언덕,Orangenhügel,Mont Citron,Cerro Limón,Morro da Lima,Colle d’agrumi,Лимонный холм,Limon Tepesi

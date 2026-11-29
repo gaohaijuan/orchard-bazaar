@@ -2,242 +2,242 @@
  "cards": [
   {
    "id": "c01",
-   "name": "粉郁金香",
+   "name": "青提",
    "rarity": "common"
   },
   {
    "id": "c02",
-   "name": "黄水仙",
+   "name": "杏子",
    "rarity": "common"
   },
   {
    "id": "c03",
-   "name": "红玫瑰",
+   "name": "树莓",
    "rarity": "common"
   },
   {
    "id": "c04",
-   "name": "小雏菊",
+   "name": "草莓",
    "rarity": "uncommon"
   },
   {
    "id": "c05",
-   "name": "薰衣草",
+   "name": "苹果派",
    "rarity": "uncommon"
   },
   {
    "id": "c06",
-   "name": "百日菊",
+   "name": "葡萄干",
    "rarity": "uncommon"
   },
   {
    "id": "c07",
-   "name": "绣球花",
+   "name": "百香果",
    "rarity": "rare"
   },
   {
    "id": "c08",
-   "name": "粉牡丹",
+   "name": "太妃苹果",
    "rarity": "rare"
   },
   {
    "id": "c09",
-   "name": "向日葵",
+   "name": "方形西瓜",
    "rarity": "epic"
   },
   {
    "id": "c10",
-   "name": "铃兰",
+   "name": "仙桃",
    "rarity": "legend"
   },
   {
    "id": "c11",
-   "name": "虞美人",
+   "name": "西瓜片",
    "rarity": "common"
   },
   {
    "id": "c12",
-   "name": "鸢尾",
+   "name": "黑莓",
    "rarity": "common"
   },
   {
    "id": "c13",
-   "name": "康乃馨",
+   "name": "哈密瓜",
    "rarity": "common"
   },
   {
    "id": "c14",
-   "name": "大丽花",
+   "name": "樱桃挞",
    "rarity": "uncommon"
   },
   {
    "id": "c15",
-   "name": "矢车菊",
+   "name": "蟠桃",
    "rarity": "uncommon"
   },
   {
    "id": "c16",
-   "name": "毛地黄",
+   "name": "油桃",
    "rarity": "uncommon"
   },
   {
    "id": "c17",
-   "name": "鸡蛋花",
+   "name": "西瓜冰棒",
    "rarity": "rare"
   },
   {
    "id": "c18",
-   "name": "扶桑花",
+   "name": "樱桃汽水",
    "rarity": "rare"
   },
   {
    "id": "c19",
-   "name": "莲花",
+   "name": "金苹果",
    "rarity": "epic"
   },
   {
    "id": "c20",
-   "name": "昙花",
+   "name": "佛手柑",
    "rarity": "legend"
   },
   {
    "id": "c21",
-   "name": "小苍兰",
+   "name": "青柠",
    "rarity": "common"
   },
   {
    "id": "c22",
-   "name": "百合",
+   "name": "青苹果",
    "rarity": "common"
   },
   {
    "id": "c23",
-   "name": "金鱼草",
+   "name": "苹果片",
    "rarity": "common"
   },
   {
    "id": "c24",
-   "name": "茉莉花",
+   "name": "柚子",
    "rarity": "uncommon"
   },
   {
    "id": "c25",
-   "name": "桔梗",
+   "name": "红醋栗",
    "rarity": "uncommon"
   },
   {
    "id": "c26",
-   "name": "非洲菊",
+   "name": "柠檬水",
    "rarity": "uncommon"
   },
   {
    "id": "c27",
-   "name": "紫丁香",
+   "name": "金桔",
    "rarity": "rare"
   },
   {
    "id": "c28",
-   "name": "樱花枝",
+   "name": "黄桃罐头",
    "rarity": "rare"
   },
   {
    "id": "c29",
-   "name": "帝王花",
+   "name": "水晶葡萄",
    "rarity": "epic"
   },
   {
    "id": "c30",
-   "name": "金色郁金香",
+   "name": "宝石樱桃",
    "rarity": "legend"
   },
   {
    "id": "c31",
-   "name": "三色堇",
+   "name": "苹果汁",
    "rarity": "uncommon"
   },
   {
    "id": "c32",
-   "name": "牵牛花",
+   "name": "小橘子",
    "rarity": "common"
   },
   {
    "id": "c33",
-   "name": "蝴蝶兰",
+   "name": "葡萄果酱",
    "rarity": "uncommon"
   },
   {
    "id": "c34",
-   "name": "波斯菊",
+   "name": "芒果",
    "rarity": "uncommon"
   },
   {
    "id": "c35",
-   "name": "睡莲",
+   "name": "李子",
    "rarity": "common"
   },
   {
    "id": "c36",
-   "name": "月光花",
+   "name": "黄樱桃",
    "rarity": "common"
   },
   {
    "id": "c37",
-   "name": "雪花莲",
+   "name": "柿子",
    "rarity": "common"
   },
   {
    "id": "c38",
-   "name": "番红花",
+   "name": "栗子",
    "rarity": "common"
   },
   {
    "id": "c39",
-   "name": "山茶花",
+   "name": "石榴",
    "rarity": "uncommon"
   },
   {
    "id": "c40",
-   "name": "圣诞玫瑰",
+   "name": "无花果",
    "rarity": "uncommon"
   },
   {
    "id": "c41",
-   "name": "一品红",
+   "name": "冰糖葫芦",
    "rarity": "rare"
   },
   {
    "id": "c42",
-   "name": "雪绒花",
+   "name": "丰收果篮",
    "rarity": "epic"
   },
   {
    "id": "c43",
-   "name": "勿忘我",
+   "name": "猕猴桃",
    "rarity": "common"
   },
   {
    "id": "c44",
-   "name": "风信子",
+   "name": "香蕉",
    "rarity": "common"
   },
   {
    "id": "c45",
-   "name": "紫藤",
+   "name": "火龙果",
    "rarity": "uncommon"
   },
   {
    "id": "c46",
-   "name": "风铃草",
+   "name": "菠萝",
    "rarity": "uncommon"
   },
   {
    "id": "c47",
-   "name": "天堂鸟",
+   "name": "杨桃",
    "rarity": "rare"
   },
   {
    "id": "c48",
-   "name": "彩虹玫瑰",
+   "name": "彩虹水果塔",
    "rarity": "legend"
   }
  ]
