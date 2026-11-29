@@ -214,6 +214,18 @@ export function drawPot(parent: Node | null, w: number, color: number, fc: Flowe
   return n;
 }
 
+/** 横板图显示的高 = beamH × RAIL_K（上沿对齐 beamH 的上沿，多出来的往下长） */
+export const RAIL_K = 1.35;
+/**
+ * 篮子站在横板上表面的哪儿：从图的上沿往下 RAIL_SEAT × 图高（横板图上面 47% 是看得见的上表面、下面是前沿厚边）。
+ * 篮子画在横板前面、篮底落在上表面中间偏后（用户 2026-11-30：「篮子没放在木板上，而是叠到后边去了」）
+ */
+export const RAIL_SEAT = 0.28;
+/** 横板图的下沿比 beamH 的下沿低多少（绳从这里垂下来） */
+export function railDrop(h: number): number {
+  return h * (RAIL_K - 1);
+}
+
 /**
  * 竹竿横梁（中心在节点原点，长 w 粗 h）：竹子是图，每根绳挂的地方（xs）代码画一圈麻绳
  */
@@ -221,8 +233,8 @@ export function drawBeam(parent: Node | null, w: number, h: number, _fc: FlowerC
   // 横梁是 Codex 出的蜂蜜色木头横架（ui/board/rail，art/briefs/rail-rope.md）：九宫格横向拉，两头圆润的收口不变形；
   // 绳子直接从横梁底下垂下来，不画扎带（用户 2026-11-23：「那个连接也没用」）
   const n = box(name, parent, w, h);
-  // 图比 beamH 粗一些、多出来的往下长（上沿不动，盆照样坐在上面）：横架要压得住一排盆（beamH 只管花的位置）
-  const rh = h * 1.35;
+  // 图比 beamH 粗一些、多出来的往下长（上沿不动）：横架要压得住一排盆（beamH 只管花的位置）
+  const rh = h * RAIL_K;
   at(slice(n, 'board/rail', w, rh, 'rail'), 0, -(rh - h) / 2);
   return n;
 }

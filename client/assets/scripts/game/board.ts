@@ -8,7 +8,7 @@ import type { GameEvent, GameState } from '../core/flower/rules';
 import { Move, NO_LOCK, PARK, Rope } from '../core/flower/types';
 import * as fx from '../ui/fx';
 import { at, box, hex, img, opacity, slice, TAP_SLOP } from '../ui/kit';
-import { drawBeam, drawFlower, drawFrost, drawIce, drawOutline, drawPot, drawRope, drawSpot, drawSunGlow, COIN_ROPE, isCoin, lighten, POT_ASPECT } from './draw';
+import { drawBeam, drawFlower, drawFrost, drawIce, drawOutline, drawPot, drawRope, drawSpot, drawSunGlow, COIN_ROPE, isCoin, lighten, POT_ASPECT, RAIL_K, RAIL_SEAT, railDrop } from './draw';
 import { drawFullPot, fullPotLift, propVine } from './props';
 
 type BoardCfg = GameUiConfig['board'];
@@ -246,7 +246,9 @@ export class Board {
 
   /** 盆的 y，rope 同 cellY */
   potY(rope = -1): number {
-    return this.beamY + this.cfg.beamH / 2 + this.potH / 2 - 6 + (rope >= 0 ? this.ropeY(rope) : 0);
+    // 篮底落在横板上表面（draw.ts 的 RAIL_SEAT），篮子画在横板前面
+    const h = this.cfg.beamH;
+    return this.beamY + h / 2 - h * RAIL_K * RAIL_SEAT + this.potH / 2 + (rope >= 0 ? this.ropeY(rope) : 0);
   }
 
   private colorOf(c: number): Color {
@@ -308,6 +310,8 @@ export class Board {
       s.ropes.forEach((r, i) => r && this.rowOf(i) === row && xs.push(this.ropeX(i)));
       const beam = drawBeam(this.layer, this.beamW(row), this.cfg.beamH, this.fc, xs, []);
       at(beam, 0, this.beamY - row * this.bandH);
+      // 横板压在最后面：篮子坐在它上面（画在前面），绳从横板下沿垂下来
+      beam.setSiblingIndex(0);
       this.beams[row] = beam;
       if (row === 0) first = beam;
     }
@@ -321,8 +325,10 @@ export class Board {
     const glow = slice(root, 'kit/round_white', this.colW - 8, len + 14, 'glow');
     at(glow, 0, this.beamY - this.cfg.beamH / 2 - len / 2 - 4);
     opacity(glow).opacity = 0;
-    const line = drawRope(root, len + this.cfg.beamH / 2 + this.tail, r.pot, this.fc);
-    at(line, 0, this.beamY);
+    // 绳头藏在横板下沿后面 3 像素（横板在最后面，绳从下沿垂下来，不压在板子正面上）
+    const ropeTop = this.beamY - this.cfg.beamH / 2 - railDrop(this.cfg.beamH) + 3;
+    const line = drawRope(root, ropeTop - (this.beamY - this.cfg.beamH / 2 - len - this.tail), r.pot, this.fc);
+    at(line, 0, ropeTop);
     // 阳光盆（收了它全场解冻，docs/01 1.6）：这一关有冰时，盆后面一圈光
     if (this.s.sun >= 0 && r.pot === this.s.sun && this.hasIce()) {
       const sun = drawSunGlow(root, this.potW * 1.5);
@@ -359,7 +365,7 @@ export class Board {
   private buildLock(parent: Node, r: Rope, _len: number): Node {
     // 藤蔓锁：叶丛叠满整根绳，中间挂一块木牌——指定颜色的锁画那种花，不限颜色的锁（累计收够几盆）写盆数
     const ys = Array.from({ length: r.cap }, (_, k) => this.cellY(k));
-    const top = this.beamY - this.cfg.beamH / 2;
+    const top = this.beamY - this.cfg.beamH / 2 - railDrop(this.cfg.beamH);
     const plaqueY = this.cellY(Math.floor((r.cap - 1) / 2));
     return propVine(parent, ys, top, this.colW, this.flower, plaqueY, r.lock, r.need, this.fc);
   }
