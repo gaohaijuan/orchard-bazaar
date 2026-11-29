@@ -381,7 +381,7 @@ function payFor(g: GamePage, id: string, tutorial: boolean): () => boolean {
     App.save.write();
     g.refreshSkills();
     sfx(id);
-    trackRun(g, 'skill_use', { skill: id, tutorial });
+    trackRun(g, 'skill_use', { skill: id, tutorial: tutorial ? '1' : '0' });
     return true;
   };
 }
@@ -571,7 +571,7 @@ async function tryInterstitial(placement: string, level: number, replay: boolean
     ui.busy(false);
   }
   // 到了该弹的时候弹没弹出来（没拉到广告时 shown 为 0），docs/05 第 7 节
-  if (!TestMode.isOn()) App.platform.track('ad_interstitial', { level_name: String(level), shown: shown ? 1 : 0 });
+  if (!TestMode.isOn()) App.platform.track('ad_interstitial', { level_name: String(level), shown: shown ? '1' : '0' });
   if (shown) {
     Meta.markInterstitial(s, level, adNow());
     App.save.write();
@@ -591,9 +591,11 @@ function endRun(g: GamePage, won = false): void {
   // 每日任务：输了、中途离开也算；一局只记一次
   if (g.tallied) return;
   g.tallied = true;
-  // 统计：一局一条（输了、中途离开都是 success = false）；pots 是收了几盆，moves 是走了几步，
+  // 统计：一局一条。success 按 Firebase 标准参数发整数 1 / 0；分组看 result（字符串维度：win 过关、fail 输了、quit 中途离开，
+  // 用户层技能 game-studio-pipeline 08 第 5b 节）；pots 是收了几盆，moves 是走了几步，
   // seconds 是这局玩了几秒（局内时钟，续局接着算），coins 是这时手里的金币（过关奖励还没发）
-  trackRun(g, 'level_end', { success: won, pots: g.s.done, moves: g.steps, seconds: Math.round(g.clock), coins: s.coins });
+  const result = won ? 'win' : g.s.status === Status.LOST ? 'fail' : 'quit';
+  trackRun(g, 'level_end', { success: won ? 1 : 0, result, pots: g.s.done, moves: g.steps, seconds: Math.round(g.clock), coins: s.coins });
   const eco = App.config.eco;
   // 玩法：每日任务的计数（任务 id 在 economy.json 的 tasks.pool）
   Tasks.add(s, eco, today(), 'clear', g.cleared);

@@ -36,22 +36,22 @@ import * as TestMode from '../devtools/testMode';
 export function offerAd(placement: string): boolean {
   if (!App.platform.hasCapability('ads')) return false;
   const on = App.platform.adsAvailable();
-  App.platform.track('ad_offer', { placement, available: on ? 1 : 0 });
+  // 要做 GA 维度的参数发字符串（08 第 5b 节）
+  App.platform.track('ad_offer', { placement, available: on ? '1' : '0' });
   return on;
 }
 
 /**
- * 激励视频的奖励真的发到存档里了（统计 ad_reward_granted，docs/05 第 7 节）：调用方发完奖励、存了档再调。
- * 「看完」记在 watchAd 的 ad_rewarded_result（result=done），两条分开：看完了但奖励没发（比如生命已经自然回满）就只有前一条
+ * 激励视频的奖励真的发到存档里了（统计 reward_granted，source=ad，docs/05 第 7 节）：调用方发完奖励、存了档再调。
+ * 「看完」记在 watchAd 的 rewarded_ad_complete，两条分开：看完了但奖励没发（比如生命已经自然回满）就只有前一条
  */
 export function rewardGranted(placement: string): void {
-  App.platform.track('ad_reward_granted', { placement });
+  App.platform.track('reward_granted', { placement, source: 'ad' });
 }
 
 /** 看激励视频。看完返回 true；没看完、不可用返回 false（不可用时提示，docs/01） */
 export async function watchAd(placement: string): Promise<boolean> {
   if (!App.platform.adsAvailable()) {
-    App.platform.track('ad_rewarded_result', { placement, result: 'unavailable' });
     ui.toast(tr('UI_AD_UNAVAILABLE'));
     return false;
   }
@@ -65,7 +65,9 @@ export async function watchAd(placement: string): Promise<boolean> {
   } finally {
     ui.busy(false);
   }
-  App.platform.track('ad_rewarded_result', { placement, result: r });
+  // 激励广告本身的结果（工作室统一事件名，08 第 5 节）：看完 rewarded_ad_complete、中途关掉 rewarded_ad_skipped；没拉到不记（ad_offer 的 available 看得出）
+  if (r === 'done') App.platform.track('rewarded_ad_complete', { placement });
+  else if (r === 'skipped') App.platform.track('rewarded_ad_skipped', { placement });
   if (r === 'done') {
     Meta.markRewarded(App.save.data, adNow());
     Tasks.add(App.save.data, App.config.eco, today(), 'ad');

@@ -130,7 +130,7 @@ export class PlatformNative extends PlatformBase {
       if (this.failsLogged.has(key)) return;
       this.failsLogged.add(key);
       console.warn(`[ads] ${format} 拉取失败 ${code} ${String(r.msg ?? '')}`);
-      this.track('ad_load_fail', { format, code });
+      this.track('ad_load_fail', { format, code: String(code) });
     });
     bridge.addNativeEventListener(EV.consent, (arg: string) => {
       const was = this.privacyRequired;
