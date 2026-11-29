@@ -1,6 +1,6 @@
 # Orchard Bazaar: Fruit Sort Privacy Policy
 
-Android 0.1.6 (7) and later · Effective 29 November 2026
+Android 0.2.9 (20) and later · Effective 29 November 2026
 
 This policy covers Orchard Bazaar: Fruit Sort on Google Play, package `com.tengdagames.orchardbazaar`. The operator is 郑州腾达游戏科技有限公司, listed on Google Play as Tengda Games. Our privacy contact is tengdagames@gmail.com.
 
@@ -22,15 +22,19 @@ The game uses only these two pieces of information to decide whether ads may be 
 
 ## Ads and privacy choices
 
-The game uses Google AdMob. You can choose to watch a rewarded video to get a reward (for example extra coins or an item). Adults may also see an interstitial ad when moving to the next level from the result screen, and a banner on the result screen.
+The game uses Google AdMob. You can choose to watch a rewarded video to get a reward (for example extra coins or an item). The game shows no other ads: no interstitials and no banners.
 
 When the ad service runs, Google's ads SDK collects and shares IP addresses (which Google can use to estimate a general location), interactions with ads, performance diagnostics, and device identifiers such as the Android advertising ID (adults only) and app set ID. Google uses these data to serve and measure ads, analyse its ad services and prevent fraud. Personalisation depends on your choices and Google's settings. Google uses encryption (TLS) for data its SDK transmits. See [Google's privacy policy](https://policies.google.com/privacy) and [how Google uses information from apps that use its services](https://policies.google.com/technologies/partner-sites).
 
-The game uses Google's User Messaging Platform (UMP). In regions where it applies (such as the EEA, the UK, Switzerland and some US states) Google shows a privacy form before ads load. When **Privacy options** appears in the game's Settings, you can review or change your choices there. If you do not consent, ads are not loaded.
+The game uses Google's User Messaging Platform (UMP). In regions where it applies (such as the EEA, the UK, Switzerland and some US states) Google shows a privacy form before ads load. In the EEA, the UK and Switzerland, the same form also decides whether usage statistics may store data on your device: Google passes your choice to Firebase (Google consent mode), and if you refuse storing and accessing information on your device, statistics stay off. When **Privacy options** appears in **Settings → Privacy & Terms**, you can review or change your choices there. If you do not consent, ads are not loaded.
 
-## Usage statistics
+## Usage statistics and crash reports
 
 For players eligible as described above, the game uses Google Analytics for Firebase to understand how the game is played and to improve it. It records in-game events (such as levels started, won or lost, items used, ads watched and screens opened), a per-installation app instance ID, and device and app information (such as device model, OS version, app version, language and approximate country derived from IP). The game does not collect the advertising ID for statistics, does not set a user ID, and does not use these data for advertising; Google signals and data sharing are turned off. Statistics are retained for 2 months and then deleted automatically. For players who are not eligible, collection stays turned off.
+
+For the same eligible players, the game uses Firebase Crashlytics to find and fix crashes and script errors. A report contains the error and where it happened in the game's code, the device model, OS version, app version, the time, and a per-installation Crashlytics ID. It contains no game save and nothing you typed. Crash reports are kept for 90 days.
+
+Outside the EEA, the UK and Switzerland, statistics and crash reports start automatically for eligible players; in those three regions they follow your choices in Google's privacy form (see above). Either way you can turn them off at any time in **Settings → Privacy & Terms → Statistics**: collection stops immediately and consent is withdrawn. Turning it off changes nothing in the game, and the game never offers coins, items or any other reward for turning statistics on.
 
 ## Data we do not collect
 
@@ -42,7 +46,7 @@ The game is not directed at children under 13. Players who answer 12 or under, o
 
 ## Your rights and deleting data
 
-Data on your device is removed when you clear the app's storage or uninstall the game. Statistics are deleted automatically after 2 months. Depending on where you live (for example under the GDPR in the EEA and UK, or US state laws such as the CCPA), you may have rights to access, delete or object to the processing of your data and to withdraw consent. To make a request, email tengdagames@gmail.com. We do not sell personal information.
+Data on your device is removed when you clear the app's storage or uninstall the game. Statistics are deleted automatically after 2 months. Depending on where you live (for example under the GDPR in the EEA and UK, or US state laws such as the CCPA), you may have rights to access, delete or object to the processing of your data and to withdraw consent. To make a request, email tengdagames@gmail.com. To delete statistics already collected, include the **Statistics ID** shown in **Settings → Privacy & Terms** (it appears while statistics are on); we will delete the data linked to it within 30 days. We do not sell personal information.
 
 Data sent to Google is transmitted with encryption. Google acts under its own privacy policy for ads and analytics data.
 
