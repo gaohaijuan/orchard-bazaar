@@ -227,7 +227,7 @@ export class ShopPage extends Page {
     pile.setScale(0.84, 0.84, 1);
     this.adBtn = button(n, {
       color: 'yellow',
-      w: 176,
+      w: 192, // 日、韩文字体的数字宽一些，「+200」在 176 宽里放不下
       h: 78,
       icon: 'kit/ic_video',
       iconSize: 42,
@@ -235,7 +235,7 @@ export class ShopPage extends Page {
       fontSize: 36,
       onTap: () => void this.freeCoins(),
     });
-    at(this.adBtn.node, w / 2 - 24 - 88, -32);
+    at(this.adBtn.node, w / 2 - 24 - 96, -32);
     this.adPanel = n;
     return n;
   }

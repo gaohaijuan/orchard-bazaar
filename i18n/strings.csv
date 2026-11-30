@@ -70,14 +70,14 @@ CARD_C46,菠萝,Pineapple,鳳梨,パイナップル,파인애플,Ananas,Ananas,P
 CARD_C47,杨桃,Star Fruit,楊桃,スターフルーツ,스타프루트,Sternfrucht,Carambole,Carambola,Carambola,Carambola,Карамбола,Yıldız Meyvesi
 CARD_C48,彩虹水果塔,Rainbow Tart,彩虹水果塔,レインボータルト,무지개 타르트,Regenbogentarte,Tarte arc-en-ciel,Tarta arcoíris,Torta arco-íris,Crostata arcobaleno,Радужный тарт,Gökkuşağı Tart
 CARD_RARITY_NEW,新卡片！,New card!,新卡片！,NEW！,새 카드!,Neue Karte!,Nouvelle carte !,¡Carta nueva!,Carta nova!,Carta nuova!,Новая карта!,Yeni kart!
-CHAPTER_1,清晨苹果园,Applewood Dawn,清晨蘋果園,朝のりんご園,아침 사과밭,Apfelmorgen,Verger à l’aube,Alba del huerto,Sol no pomar,Alba tra i meli,Утро в яблонях,Elma Bahçesi
-CHAPTER_2,柑橘小坡,Citrus Hill,柑橘小坡,みかんの丘,감귤 언덕,Orangenhügel,Mont Citron,Cerro Limón,Morro da Lima,Colle d’agrumi,Лимонный холм,Limon Tepesi
+CHAPTER_1,清晨苹果园,Apple Dawn,清晨蘋果園,朝のりんご園,아침 사과밭,Apfelmorgen,Verger d’aube,Alba del huerto,Sol no pomar,Alba tra i meli,Утро в яблонях,Elma Bahçesi
+CHAPTER_2,柑橘小坡,Citrus Hill,柑橘小坡,みかんの丘,감귤 언덕,Orangenhügel,Mont Citron,Cerro Limón,Morro da Lima,Agrumeto,Холм лимонов,Limon Tepesi
 CHAPTER_3,葡萄藤架,Grape Arbor,葡萄藤架,ぶどう棚,포도 그늘,Weinlaube,Vigne,Parral,Uvas,Vigna,Виноград,Bağ
-CHAPTER_4,夏日西瓜田,Melon Patch,夏日西瓜田,夏のすいか畑,수박밭,Melonenfeld,Pastèque d’été,Sandías al sol,Sol e melancias,Angurie al sole,Бахча в июле,Karpuz Tarlası
+CHAPTER_4,夏日西瓜田,Melon Patch,夏日西瓜田,夏のすいか畑,수박밭,Melonenfeld,Melons d’été,Sandías al sol,Sol e melancias,Angurie al sole,Бахча в июле,Karpuz Tarlası
 CHAPTER_5,黄昏桃林,Peach Grove,黃昏桃林,夕暮れの桃畑,복숭아밭,Pfirsichhain,Pêchers du soir,Duraznal al sol,Pêssego ao sol,Pesche di sera,Сад персиков,Şeftalilik
 CHAPTER_6,樱桃小径,Cherry Lane,櫻桃小徑,さくらんぼ道,체리 샛길,Kirschpfad,Rue des cerises,Vía del cerezo,Rota da cereja,Via dei ciliegi,Тропа вишен,Kiraz Yolu
-CHAPTER_7,秋日丰收,Autumn Harvest,秋日豐收,実りの秋,가을 수확,Herbsternte,Belle récolte,Gran cosecha,Farta colheita,Il raccolto,Осенний сбор,Güz Hasadı
-CHAPTER_8,冬日暖棚,Cozy Hothouse,冬日暖棚,冬の温室,한겨울 온실,Wintergarten,Serre d’hiver,Refugio cálido,Estufa morna,Serra d’inverno,Зимняя теплица,Kış Serası
+CHAPTER_7,秋日丰收,Fall Harvest,秋日豐收,実りの秋,가을 수확,Herbsternte,Belle récolte,Gran cosecha,Farta colheita,Il raccolto,Осенний сбор,Güz Hasadı
+CHAPTER_8,冬日暖棚,Cozy Hothouse,冬日暖棚,冬の温室,한겨울 온실,Wintergarten,Serre d’hiver,Refugio cálido,Estufa morna,Serra fredda,Теплица,Kış Serası
 DAILY_BIG_CHEST,七日大奖,Streak Prize,七日大獎,7日間ボーナス,7일 보상,Serienpreis,Prix de série,Premio de racha,Prêmio da sequência,Premio serie,Приз за серию,Seri ödülü
 DAILY_CHEST,通关奖励,Rewards,通關獎勵,クリア報酬,클리어 보상,Belohnung,Récompenses,Premios,Prêmios,Premi,Награды,Ödüller
 DAILY_DONE,已完成,Completed,已完成,クリア済み,완료,Geschafft,Terminé,Completado,Concluído,Completata,Пройдено,Tamamlandı
@@ -97,8 +97,8 @@ HOME_NEXT_SCENE,下一个场景：%s,Next scene: %s,下一個場景：%s,次の�
 H_ENTRY_LOCKED,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d
 H_FEAT_COLLECTION,收藏,Album,收藏,図鑑,도감,Album,Album,Álbum,Álbum,Album,Альбом,Albüm
 H_FEAT_DAILY,每日挑战,Daily,每日挑戰,デイリー,데일리,Täglich,Défi,Diario,Diário,Sfida,Задача,Günlük
-H_FEAT_CHALLENGE,挑战,Challenge,挑戰,チャレンジ,챌린지,Challenge,Épreuve,Reto,Desafio,Evento,Испытание,Etkinlik
-H_FEAT_ENDLESS,无尽,Endless,無盡,エンドレス,무한,Endlos,Sans fin,Infinito,Infinito,Infinito,Бесконечно,Sonsuz
+H_FEAT_CHALLENGE,挑战,Challenge,挑戰,挑戦,챌린지,Challenge,Épreuve,Reto,Desafio,Evento,Вызов,Etkinlik
+H_FEAT_ENDLESS,无尽,Endless,無盡,無限,무한,Endlos,Sans fin,Infinito,Infinito,Infinito,Марафон,Sonsuz
 H_FEAT_LEVELS,选关,Levels,選關,ステージ,레벨,Level,Niveaux,Niveles,Fases,Livelli,Уровни,Seviyeler
 H_FEAT_SIGNIN,签到,Check-in,簽到,ログボ,출석,Bonus,Cadeau,Regalo,Presente,Regalo,Подарок,Hediye
 H_FEAT_WHEEL,抽奖,Treasure,抽獎,宝箱,보물상자,Schatz,Trésor,Tesoro,Tesouro,Tesoro,Клад,Hazine
@@ -138,7 +138,7 @@ H_VIBRATION,震动,Vibration,震動,バイブ,진동,Vibration,Vibrations,Vibrac
 H_WATCH_COINS,+%d 金币,+%d coins,+%d 金幣,+%d コイン,+%d 코인,+%d Münzen,+%d pièces,+%d monedas,+%d moedas,+%d monete,+%d монет,+%d altın
 LIFE_MINUS,生命 −1,Life −1,生命 −1,ライフ −1,하트 −1,Leben −1,Vie −1,Vida −1,Vida −1,Vita −1,Жизнь −1,Can −1
 LOCK_PREVIEW,解锁奖励,Unlock rewards,解鎖獎勵,解放ボーナス,열림 보상,Belohnungen,Récompenses,Premios,Prêmios,Premi,Награды,Ödüller
-LV_CURRENT,当前,Now,目前,いまここ,현재,Jetzt,Ici,Aquí,Aqui,Qui,Сейчас,Şimdi
+LV_CURRENT,当前,Now,目前,いま,현재,Jetzt,Ici,Aquí,Aqui,Qui,Сейчас,Şimdi
 LV_LOCKED,先过前面的关,Beat earlier levels first,先過前面的關,前のステージをクリアしよう,앞 레벨을 먼저 깨요,Erst frühere Level schaffen,Termine d’abord les niveaux d’avant,Supera antes los niveles anteriores,Passe as fases anteriores primeiro,Prima supera i livelli precedenti,Сначала пройди прошлые уровни,Önce önceki seviyeleri geç
 LV_REPLAY_LEFT,重玩奖励 %d/%d,Replay bonus %d/%d,重玩獎勵 %d/%d,再挑戦ボーナス %d/%d,재도전 보너스 %d/%d,Wiederholbonus %d/%d,Bonus rejeu %d/%d,Bonus de repetir %d/%d,Bônus de repetir %d/%d,Bonus rigioco %d/%d,Бонус за повтор %d/%d,Tekrar bonusu %d/%d
 MAP_RANGE,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d
@@ -148,7 +148,7 @@ PAUSE_TITLE,暂停,Paused,暫停,ポーズ,일시 정지,Pause,Pause,Pausa,Pausa
 PRIZE_COINS,金币,Coins,金幣,コイン,코인,Münzen,Pièces,Monedas,Moedas,Monete,Монеты,Altın
 PRIZE_HOURS,%d 小时,%dh,%d 小時,%d時間,%d시간,%d Std.,%d h,%d h,%d h,%d h,%d ч,%d sa
 PROFILE_BEST_COMBO,最佳连击,Best combo,最佳連擊,最高コンボ,최고 콤보,Beste Combo,Meilleur combo,Mejor combo,Melhor combo,Miglior combo,Лучшее комбо,En iyi kombo
-PROFILE_STARS,三星关卡,3-star levels,三星關卡,星3ステージ,별 3개 레벨,3-Sterne-Level,Niveaux 3 étoiles,Niveles 3 estrellas,Fases 3 estrelas,Livelli 3 stelle,Уровни на 3 звезды,3 yıldızlı seviye
+PROFILE_STARS,三星关卡,3-star levels,三星關卡,星3ステージ,별 3개 레벨,3-Sterne-Level,Niveaux 3 étoiles,Niveles 3 estrellas,Fases 3 estrelas,Livelli 3 stelle,На 3 звезды,3 yıldızlı seviye
 PROFILE_STREAK,连胜,Win streak,連勝,連勝,연승,Siegesserie,Série,Racha,Sequência,Serie,Серия побед,Galibiyet serisi
 PROFILE_BEST_STREAK,最高连胜,Best streak,最高連勝,最高連勝,최고 연승,Beste Serie,Meilleure série,Mejor racha,Melhor sequência,Serie migliore,Лучшая серия,En iyi seri
 PROFILE_BEST_IQ,最高 IQ,Best IQ,最高 IQ,最高IQ,최고 IQ,Bester IQ,Meilleur QI,Mejor CI,Melhor QI,QI migliore,Лучший IQ,En iyi IQ
@@ -174,7 +174,7 @@ REVIVE_TITLE,继续闯关？,Continue?,繼續闖關？,つづける？,계속할
 SAVE_FAIL,进度没存上，等下会自动重试,Save failed. Retrying soon,進度沒存上，等下會自動重試,セーブできませんでした。また試すね,저장하지 못했어요. 잠시 후 다시 시도할게요,Speichern fehlgeschlagen. Gleich nochmal,Sauvegarde échouée. On réessaie bientôt,No se pudo guardar. Reintentando pronto,Não deu para salvar. Tentando de novo,Salvataggio non riuscito. Riprovo a breve,Не удалось сохранить. Скоро повторим,Kaydedilemedi. Birazdan tekrar denenecek
 SHOP_AD_DONE,今日已领完,Come back tomorrow,今日已領完,また明日,내일 또 와요,Morgen wieder,Reviens demain,Vuelve mañana,Volte amanhã,Torna domani,Приходи завтра,Yarın gel
 SHOP_AD_LEFT,今日 %d/%d,Today %d/%d,今日 %d/%d,今日 %d/%d,오늘 %d/%d,Heute %d/%d,Auj. %d/%d,Hoy %d/%d,Hoje %d/%d,Oggi %d/%d,Сегодня %d/%d,Bugün %d/%d
-SHOP_FREE_COINS,免费金币,Free Coins,免費金幣,無料コイン,무료 코인,Gratis-Münzen,Pièces gratuites,Monedas gratis,Moedas grátis,Monete gratis,Монеты даром,Bedava altın
+SHOP_FREE_COINS,免费金币,Free Coins,免費金幣,無料コイン,무료 코인,Münzen,Pièces,Monedas,Moedas,Monete,Монеты,Altın
 SIGNIN_BIG_CHEST,大宝箱,Big chest,大寶箱,大きな宝箱,큰 상자,Große Truhe,Gros coffre,Cofre grande,Baú grande,Forziere grande,Большой сундук,Büyük sandık
 SIGNIN_CHEST,宝箱,Chest,寶箱,宝箱,상자,Truhe,Coffre,Cofre,Baú,Forziere,Сундук,Sandık
 SKILL_AD,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d
@@ -190,11 +190,11 @@ TASK_NAME_CLEAR,收满 %d 篮,Fill %d baskets,收滿 %d 籃,%dかご収穫,%d바
 TASK_NAME_COMBO,达成 %d 连击,Get a %d combo,達成 %d 連擊,%dコンボ達成,%d 콤보 달성,Combo ×%d schaffen,Faire un combo de %d,Haz un combo de %d,Faça um combo de %d,Fai una combo da %d,Комбо ×%d,%d kombo yap
 TASK_NAME_DAILY,每日挑战 ×%d,Play Daily ×%d,每日挑戰 ×%d,デイリー ×%d,데일리 ×%d,Tagesrätsel ×%d,Défi du jour ×%d,Reto diario ×%d,Desafio diário ×%d,Sfida del giorno ×%d,Задача дня ×%d,Günün bulmacası ×%d
 TASK_NAME_PLAY,玩 %d 局,Play %d games,玩 %d 局,%d回プレイ,%d판 플레이,%d Runden spielen,Jouer %d parties,Juega %d partidas,Jogue %d partidas,Gioca %d partite,Сыграй раз: %d,%d oyun oyna
-TASK_NAME_SKILL,用道具 ×%d,Use boosters ×%d,用道具 ×%d,アイテム ×%d,아이템 사용 ×%d,Extras ×%d,Utiliser %d bonus,Usa potenciadores ×%d,Use reforços ×%d,Usa aiuti ×%d,Бонусы ×%d,Güçlendirici ×%d
+TASK_NAME_SKILL,用道具 ×%d,Use boosters ×%d,用道具 ×%d,アイテム ×%d,아이템 사용 ×%d,Extras ×%d,Utiliser %d bonus,Usa ayudas ×%d,Use reforços ×%d,Usa aiuti ×%d,Бонусы ×%d,Güçlendirici ×%d
 TASK_NAME_WHEEL,抽奖 ×%d,Open chests ×%d,抽獎 ×%d,宝箱 ×%d,보물상자 ×%d,Truhen ×%d,Ouvrir %d coffres,Abre cofres ×%d,Abra baús ×%d,Apri forzieri ×%d,Сундуки ×%d,Sandık aç ×%d
 TASK_NAME_WIN,过 %d 关,Win %d levels,過 %d 關,%dステージクリア,레벨 %d개 클리어,%d Level schaffen,Réussir %d niveaux,Supera %d niveles,Passe %d fases,Supera %d livelli,Пройди уровни: %d,%d seviye geç
 TASK_TAB_DAY,每日,Daily,每日,毎日,일일,Tag,Jour,Día,Dia,Oggi,День,Günlük
-TASK_TAB_WEEK,每周,Weekly,每週,毎週,주간,Woche,Semaine,Semana,Semana,7 giorni,Неделя,Haftalık
+TASK_TAB_WEEK,每周,Weekly,每週,毎週,주간,Woche,Hebdo,Semana,Semana,7 giorni,Неделя,Haftalık
 TASK_TITLE,任务,Tasks,任務,クエスト,미션,Aufgaben,Missions,Misiones,Missões,Missioni,Задания,Görevler
 TEN_REWARD,十连奖励,×10 Rewards,十連獎勵,10回分の報酬,10회 보상,×10 Belohnung,Récompenses ×10,Premios ×10,Prêmios ×10,Premi ×10,Награды ×10,×10 ödül
 TIP_DRAG,把水果拖到同色水果下方，挂满绳就收一篮,Drag fruit under one of the same color. Fill a rope to harvest!,把水果拖到同色水果下方，掛滿繩就收一籃,同じ色の果物の下にドラッグ。ロープが埋まると収穫！,같은 색 과일 밑으로 끌어요. 줄이 꽉 차면 수확!,Zieh Obst unter die gleiche Farbe. Volles Seil? Korb voll!,"Glisse chaque fruit sous sa couleur. Corde pleine, panier rempli !",Arrastra la fruta bajo otra de su color. ¡Llena la cuerda y recoge!,Arraste a fruta sob outra da mesma cor. Encha a corda e colha!,Trascina la frutta sotto il suo colore. A corda piena raccogli il cesto!,Тяни фрукт под другой в тон. Заполни верёвку — и собирай!,Meyveyi aynı rengin altına çek. İp dolunca sepet senin!
@@ -262,6 +262,7 @@ ODDS_COMBO,连击送卡,Combo card,連擊送卡,コンボでカード,콤보 카
 ODDS_COMBO_ROW,连击 %d,Combo %d,連擊 %d,コンボ %d,콤보 %d,Kombo %d,Combo %d,Combo %d,Combo %d,Combo %d,Комбо %d,Kombo %d
 ODDS_SPECIAL,特殊挑战奖励,Special challenge reward,特殊挑戰獎勵,スペシャル報酬,스페셜 도전 보상,Spezial-Belohnung,Récompense spéciale,Premio especial,Prêmio especial,Premio speciale,Награда испытания,Özel ödül
 UI_PRIVACY_LEGAL,隐私与条款,Privacy & Terms,隱私與條款,プライバシーと規約,개인정보 및 약관,Datenschutz & AGB,Confidentialité et conditions,Privacidad y términos,Privacidade e termos,Privacy e termini,Приватность и условия,Gizlilik ve şartlar
+UI_PRIVACY_TITLE,隐私与条款,Privacy & Terms,隱私與條款,プライバシー,개인정보 및 약관,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy e termini,Приватность,Gizlilik ve şartlar
 UI_TERMS,用户协议,Terms of Service,使用條款,利用規約,이용약관,Nutzungsbedingungen,Conditions d'utilisation,Términos de servicio,Termos de serviço,Termini di servizio,Условия использования,Hizmet Şartları
 H_ANALYTICS,数据统计,Statistics,數據統計,利用統計,이용 통계,Statistik,Statistiques,Estadísticas,Estatísticas,Statistiche,Статистика,İstatistikler
 UI_CONTACT,联系我们：%s,Contact us: %s,聯絡我們：%s,お問い合わせ：%s,문의: %s,Kontakt: %s,Contact : %s,Contacto: %s,Contato: %s,Contatti: %s,Связь: %s,İletişim: %s
@@ -299,7 +300,7 @@ TIP_SWAP,抓起整串水果，放到接不上的绳上，两串就会对调,Drag
 TIP_ICE,冻住的水果和篮子都收不了。装满发光的阳光篮就能融掉所有冰,Frozen fruit and baskets can’t be collected. Fill the glowing sun basket to melt all the ice!,凍住的水果和籃子都收不了。裝滿發光的陽光籃就能融掉所有冰,凍った果物やかごは収穫できないよ。光る太陽のかごを満たすと氷が全部とけるよ！,얼어붙은 과일과 바구니는 수확할 수 없어요. 빛나는 햇살 바구니를 채우면 얼음이 다 녹아요!,"Gefrorenes Obst und gefrorene Körbe kannst du nicht ernten. Füll den leuchtenden Sonnenkorb, um alles aufzutauen!",Impossible de récolter fruits et paniers gelés. Remplis le panier soleil qui brille pour tout dégeler !,La fruta y las cestas heladas no se pueden recoger. ¡Llena la cesta de sol que brilla para descongelarlo todo!,Frutas e cestas congeladas não podem ser colhidas. Encha a cesta de sol que brilha para derreter todo o gelo!,Frutti e ceste gelati non si raccolgono. Riempi il cesto del sole che brilla per sciogliere tutto il ghiaccio!,"Фрукты и корзины во льду не собрать. Наполни сияющую солнечную корзину, и весь лёд растает!","Donmuş meyveleri ve sepetleri toplayamazsın. Parlayan güneş sepetini doldur, tüm buzlar erisin!"
 TIP_CAP,绳子有长有短，每根挂到头就能收一篮,Ropes come in different lengths. Fill a rope to the end to collect its basket!,繩子有長有短，每條掛到尾就能收一籃,ロープの長さはいろいろ。先まで果物をそろえるとひとかご収穫！,줄마다 길이가 달라요. 끝까지 채우면 한 바구니 수확해요!,Die Seile sind verschieden lang. Füll ein Seil bis zum Ende und ernte den Korb!,Les cordes sont de longueurs variées. Remplis-en une à fond pour avoir un panier !,Las cuerdas son de distinto largo. Llena una hasta el final y recoge su cesta.,Cada corda tem um tamanho. Encha uma até a ponta para colher a cesta!,Le corde hanno lunghezze diverse. Riempine una fino in fondo per un cesto!,Верёвки разной длины. Заполни одну до конца — корзина твоя!,İpler farklı uzunlukta. Bir ipi sonuna kadar doldurup sepeti topla!
 TIP_ROWS,上下两排绳，任意两根都能互挪水果,"Two rows of ropes! Move fruit between any two, even across rows.",上下兩排繩，任兩條都能互挪水果,ロープが2段！どのロープ同士でも果物を移せるよ,줄이 두 줄이에요! 어느 줄 사이든 과일을 옮길 수 있어요.,Zwei Reihen Seile! Verschiebe Obst zwischen zwei beliebigen Seilen.,Deux rangées de cordes ! Déplace les fruits entre deux cordes de ton choix.,¡Dos filas de cuerdas! Mueve fruta entre dos cuerdas cualesquiera.,Duas fileiras de cordas! Passe frutas entre duas cordas quaisquer.,Due file di corde! Sposta i frutti tra due corde a scelta.,Верёвки в два ряда! Переноси фрукты между любыми двумя верёвками.,İpler iki sıra! Meyveleri istediğin iki ip arasında taşı.
-UI_HELP,玩法说明,How to Play,玩法說明,遊び方,게임 방법,Spielanleitung,Comment jouer,Cómo jugar,Como jogar,Come si gioca,Как играть,Nasıl oynanır
+UI_HELP,玩法说明,How to Play,玩法說明,遊び方,게임 방법,Spielanleitung,Règles,Cómo jugar,Como jogar,Come si gioca,Как играть,Nasıl oynanır
 UI_RATE,给个好评,Rate Us,給個好評,評価する,평가하기,Bewerten,Noter le jeu,Califícanos,Avalie-nos,Valutaci,Оценить,Puan ver
 TIP_FILL,点收篮会选最快能满的绳，补齐水果，立刻收一篮,"Fill adds fruit to the rope with the fewest gaps, then collects the basket!",點收籃會選最快能滿的繩，補齊水果，立刻收一籃,「収穫」はあと少しで埋まるロープを選び、果物を足してすぐにひとかご収穫するよ,수확을 누르면 가장 빨리 채울 줄에 과일을 보태 바로 한 바구니 거둬요,"Ernten wählt das Seil mit den wenigsten Lücken, ergänzt Obst und sammelt den Korb.",« Cueille » garnit de fruits la corde la plus proche d’être pleine et récolte le panier !,"Recoge elige la cuerda que tiene menos huecos, añade la fruta y recoge la cesta.","Colher escolhe a corda com menos espaços, põe as frutas e recolhe a cesta!",«Cogli» riempie di frutti la corda con meno spazi vuoti e raccoglie il cesto!,"«Собрать» добавит фрукты туда, где меньше всего пустых мест, и заберёт корзину!","Topla, dolmaya en yakın ipe eksik meyveleri ekleyip sepeti toplar!"
 RESUME_TITLE,接着打？,Resume?,接著打？,続きから？,이어서 할까요?,Weiterspielen?,Reprendre ?,¿Continuar?,Continuar?,Riprendere?,Продолжить?,Devam mı?

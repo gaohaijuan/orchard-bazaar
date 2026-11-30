@@ -30,7 +30,7 @@ import { kindTag, levelKind } from '../game/levelKind';
  */
 const ENTRY_TILE = 112;
 const ENTRY_ICON = 90;
-const LABEL_W = 124;
+const LABEL_W = 132; // 0.4.0 换粗体字后英、德文「Challenge」差 3 像素放不下，放宽 8
 const LABEL_H = 40;
 const LABEL_FONT = 24;
 /** 一个入口占的高（格子 + 压出去的半块标签牌），两个入口之间再空 ENTRY_GAP */

@@ -704,7 +704,7 @@ export function privacyPopup(): void {
   const ID_H = 120;
   const contactH = 16 + (email ? 40 : 0) + (st.id ? ID_H : 0);
   const h = 32 + rowsH + contactH + 32;
-  const p = openPopup({ w: 620, h, title: tr('UI_PRIVACY_LEGAL') });
+  const p = openPopup({ w: 620, h, title: tr('UI_PRIVACY_TITLE') }); // 标题用短一点的 UI_PRIVACY_TITLE（德法西葡俄日的「隐私与条款」在标题牌上放不下）
   let y = h / 2 - 32 - 48;
   // 统计 ID 和删除说明：关掉统计时马上藏起来（重新打开后原生报来新状态，下次打开弹窗再显示）
   const idNodes: Node[] = [];

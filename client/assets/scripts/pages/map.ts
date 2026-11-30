@@ -90,9 +90,10 @@ export class MapPage extends Page {
       }
     }
     // 上：章节名
-    const name = slice(n, 'kit/title_plate', 270, 62, 'name');
+    // 章节名牌 300 宽、字能放 270（0.4.0 换粗体字后英文「Applewood Dawn」等要 262，原来 240 放不下）
+    const name = slice(n, 'kit/title_plate', 300, 62, 'name');
     at(name, 0, ph / 2 - 30);
-    fit(text(name, tr(`CHAPTER_${i + 1}`), 32), 240, 32, 22);
+    fit(text(name, tr(`CHAPTER_${i + 1}`), 32), 270, 32, 22);
     // 下：半透明深色底，第一行关卡范围，第二行进度条或「第 N 关解锁」
     const lowH = 100;
     const low = box('low', n, pw, lowH);
