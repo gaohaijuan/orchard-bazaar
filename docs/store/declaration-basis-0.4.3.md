@@ -1,0 +1,67 @@
+# 果园集市 Android 申报依据表 · 0.4.3（versionCode 34）
+
+> 用途：Play「应用内容」各项（隐私政策、应用访问权限、广告、内容分级、目标受众、数据安全、广告 ID、政府 / 金融 / 健康、交易者状态）和商店设置的依据。只写这个包里**实际启用**的内容。
+> 标记：✅ = 已在包、代码或模拟器日志里核实；📄 = 依据官方文档；首版，没有「与上一版差异」。编写 2026-11-30。
+
+## 0. 包
+- 签名 AAB：`E:\work\orchard-android\0.4.3\orchardbazaar-v0.4.3-release-signed.aab`，68709719 字节，SHA-256 `A59703DA0D76675C3CA65533AD62A800E080C616CD6FE18DC09FA26FD9DE875C` ✅；提交 `0bfa7ff`。
+- 包名 `com.tengdagames.orchardbazaar`，versionCode 34，versionName 0.4.3，minSdk 24，targetSdk 36 ✅（Play 后台读出）。
+- 上传证书 SHA-256 `29:EF:C1:8E:CA:6C:E0:FC:17:4A:19:B1:85:20:B2:E6:3B:E6:88:E0:11:76:73:CA:EA:C1:22:B9:40:4F:45:1A` ✅（Play 应用签名开着）。
+- 2026-11-30 已发布到内部测试轨道 ✅。
+
+## 1. 清单与权限 ✅（0.3.1 包内 aapt2 逐项核对；0.3.1 → 0.4.3 原生代码、gradle、清单只改了版本号）
+- 权限：INTERNET、ACCESS_NETWORK_STATE、ACCESS_WIFI_STATE、VIBRATE、`com.google.android.gms.permission.AD_ID`、WAKE_LOCK、`com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE`、FOREGROUND_SERVICE、`<包名>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`。
+- 没有：电话、位置、相机、麦克风、通讯录、存储、ACCESS_ADSERVICES_*、BILLING；没有 MobileAdsInitProvider（同意前不自动启动广告 SDK）。
+- 默认值：`firebase_analytics_collection_enabled=false`、`firebase_crashlytics_collection_enabled=false`、`google_analytics_default_allow_*=false`（统计、崩溃上报在年龄题和同意判断之后才由代码打开）。
+
+## 2. SDK
+| SDK | 版本 | 作用 |
+|---|---|---|
+| Google Mobile Ads（`play-services-ads`） | 25.5.0 | 只有激励视频（插屏、横幅关掉，`ads.json`、`game.json` 广告位为空）✅ |
+| UMP（`user-messaging-platform`） | 3.2.0 | 欧洲经济区、英国、瑞士的同意表单；AdMob 同意模式 ✅ |
+| Firebase Analytics（BoM 35.2.0） | — | 游戏事件统计（`docs/05` 第 7 节事件表）✅ |
+| Firebase Crashlytics（BoM 35.2.0） | — | 崩溃报告 ✅ |
+没有内购 SDK、没有登录、没有云存档、没有 Play 游戏服务。
+
+## 3. 年龄与各分支（`docs/06`、隐私政策第 2 节；0.3.1 模拟器三档验收 ✅）
+- 第 1 关结算前问一次年龄：12 岁及以下 / 13–17 / 18 岁及以上，三个按钮一样、不预选、不给奖励；答案只存本机。
+- **未满 18 岁**：广告请求 CHILD（tag for child-directed treatment）+ 分级 G + UMP 未满同意年龄（TFUA），不出同意表单；**不开统计、不开 Crashlytics**；只提供玩家自己点的激励视频。
+- **18 岁及以上**：欧洲三地先出 UMP 表单，统计、崩溃跟随 UMP 同意模式；其他地区统计、崩溃默认开，设置 › 隐私与条款里可关；广告分级最高 T。
+- **还没回答**：不启动广告 SDK，什么都不收集。
+- 不读 SIM、网络国家、语言、时区、IP 来分流。
+
+## 4. Play「数据安全」
+- 收集或分享数据：**是**。传输加密：**是**（全部 SDK 走 TLS 📄）。用户可要求删除：**是**（设置里显示统计 ID，邮件 tengdagames@gmail.com 附 ID，30 天内删；本机数据清除存储即删）。
+- 广告 SDK 的项按 Google 官方披露页填 📄 https://developers.google.com/admob/android/privacy/play-data-disclosure ；Firebase 按 📄 https://firebase.google.com/docs/android/play-data-disclosure 。
+
+| Play 数据类型 | 来源 | 收集 | 分享 | 用途 | 必需 / 可选 |
+|---|---|---|---|---|---|
+| 位置 › 大致位置 | AdMob 用 IP 推算 | 是 | 是（广告） | 广告或营销、分析、防欺诈和安全 | 必需（广告 SDK 一启动就有） |
+| 应用活动 › 应用互动 | AdMob（广告互动）、Firebase Analytics（关卡、道具、广告结果等事件） | 是 | 是（AdMob 广告部分） | 分析、广告或营销、防欺诈 | 必需（AdMob 部分不能单独拒绝） |
+| 应用信息和性能 › 崩溃日志 | Crashlytics | 是 | 否 | 分析（修复崩溃） | 可选（设置里可关；未满 18 岁不收集） |
+| 应用信息和性能 › 诊断信息 | AdMob 性能诊断、Crashlytics | 是 | 是（AdMob 部分） | 分析、防欺诈 | 必需 |
+| 设备或其他 ID | AdMob：广告 ID（仅成年）、应用集 ID；Firebase：应用实例 ID；Crashlytics 安装 ID | 是 | 是（AdMob 部分） | 广告或营销、分析、防欺诈 | 必需 |
+- 不收集：个人信息（姓名、邮箱、用户 ID）、财务、健康、消息、照片视频、音频、文件、日历、通讯录、精确位置、网页浏览记录、已安装应用。
+- 存档、设置、年龄答案只存本机，不算收集。
+
+## 5. 广告 ID 声明
+- 使用广告 ID：**是**（`play-services-ads` 合并进 AD_ID 权限 ✅）。用途：**广告或营销**、**分析**（AdMob 衡量）、**防欺诈和安全**。未满 18 岁走 CHILD 不使用广告 ID。
+
+## 6. 广告
+- 含广告：**是**（AdMob 激励视频，玩家自己选择观看；没有插屏、横幅）。
+
+## 7. 目标受众与内容
+- 目标年龄段：**9–12、13–15、16–17、18 岁及以上**（不选 8 岁及以下）；吸引儿童：**是**（卡通水果、水豚）→ 适用家庭政策：AdMob 是家庭自认证广告 SDK 📄、未满 18 岁走儿童待遇、隐私政策有儿童一节 ✅；不申请「教师认可」。
+- 内容分级（IARC）：益智游戏；没有暴力、恐怖、性、粗话、毒品、赌博（宝箱抽奖用游戏金币，不能用真钱买，不能换现金——如问卷问到「模拟赌博 / 抽奖」照实答：有随机奖励，用游戏内金币和看广告获得的机会，没有真钱）；用户之间不能互动、不能分享位置、没有数字购买。
+- 应用访问权限：**所有功能都无需特殊访问权限即可使用**（没有登录）；说明里写：首次过第 1 关时会问一次年龄，选任意一档即可继续。
+- 政府应用：否；金融产品：否；健康：否；新闻：否。
+
+## 8. 商店设置
+- 应用类别：游戏 › 益智（Puzzle）；标签按后台推荐选 2–5 个（休闲、单人、离线可玩等照实）。
+- 联系邮箱 tengdagames@gmail.com；网站 https://tengda-games-studio.pages.dev/ ；隐私政策 https://tengda-games-studio.pages.dev/games/orchard-bazaar/privacy/en/ （2026-11-30 部署 0.3.0+ 版 ✅）。
+- 交易者状态：交易者（公司主体郑州腾达游戏科技有限公司，按开发者账号已验证的资料）。
+
+## 9. 验收
+- 0.3.1：模拟器三档年龄、广告模式、统计开关、清单 ✅（`.incoming-star-ring/android-0.3.1/evidence/report.txt`）。
+- 0.4.3：模拟器冷启动、字体、设置页、无崩溃 ✅；12 种语言缩字 0 ✅；上架包 `storeRelease=true`（没有测试模式、机器人代打）✅。
+- 未测：真机从 Play 安装后看激励广告（共享红米空闲时补测）。
