@@ -220,6 +220,18 @@ def normalize(path: Path, sample: str = SAMPLE) -> None:
     f.save(str(path))
 
 
+def verify(path: Path) -> None:
+    """每张表都完整读一遍：表坏了浏览器会拒绝整个字体（不报错，只是界面变成系统字体）"""
+    from fontTools.ttLib import TTFont
+
+    f = TTFont(str(path))
+    for tag in f.keys():
+        f[tag]
+    n = f["maxp"].numGlyphs
+    if n != len(f.getGlyphOrder()) or len(f["hmtx"].metrics) != n:
+        raise SystemExit(f"{path.name}：字形数对不上（maxp {n}，hmtx {len(f['hmtx'].metrics)}）")
+
+
 def rename(path: Path, family: str = FAMILY) -> None:
     from fontTools.ttLib import TTFont
 
@@ -246,6 +258,8 @@ def subset(src: str, out: str, text: str) -> None:
                 f"--text-file={tmp}", f"--output-file={out}",
                 "--layout-features=*", "--no-hinting", "--desubroutinize",
                 "--notdef-outline", "--name-IDs=*", "--glyph-names",
+                # 竖排度量表游戏用不到；留着的话后面补字形（add_composites、borrow）时字形数对不上，浏览器判字体损坏、退回系统字体（0.4.0 踩过）
+                "--drop-tables+=vhea,vmtx,VORG",
             ],
             check=True,
         )
@@ -268,6 +282,7 @@ def main() -> int:
     add_composites(Path(args.out))
     normalize(Path(args.out))
     rename(Path(args.out))
+    verify(Path(args.out))
     print(f"游戏用字 {len(text)}，输出 {Path(args.out).stat().st_size} 字节")
     # 韩文：只给 App 用，放 resources（ui/res.ts 的 LANG_FONT）
     ko = csv_columns().get("ko", "")
@@ -280,6 +295,7 @@ def main() -> int:
         borrow(KO_FONT, Path(args.src), PUNCT + ko_text)
         normalize(KO_FONT, KO_SAMPLE)
         rename(KO_FONT, KO_FAMILY)
+        verify(KO_FONT)
         print(f"韩文用字 {len(ko_text)}，输出 {KO_FONT.stat().st_size} 字节")
     # 日文：同样只给 App 用（日文汉字要日本字形）
     ja = csv_columns().get("ja", "")
@@ -292,6 +308,7 @@ def main() -> int:
         borrow(JA_FONT, Path(args.src), PUNCT + ja_text)
         normalize(JA_FONT, JA_SAMPLE)
         rename(JA_FONT, JA_FAMILY)
+        verify(JA_FONT)
         print(f"日文用字 {len(ja_text)}，输出 {JA_FONT.stat().st_size} 字节")
     return 0
 
