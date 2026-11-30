@@ -10,11 +10,13 @@ client/assets/scripts 里字符串字面量中的汉字（core/ 除外；少数�
 引擎适配层对下载来的 TTF 调 wx.loadFont 失败时会静默退回 Arial，界面就全成了系统字体。
 
 用法: ./run.sh font-subset [--src 原字体.ttf] [--out 输出.ttf]
-字体是荆南麦圆体（ 从五款里选的：原来的资源圆体太像系统字体，没有游戏感；
-先选了荆南波波黑，看着像加粗的普通字，改成这款）。不带 --src 时用 art/raw/fonts/KNMaiyuan-Regular.ttf（不进仓库；
-没有就从 https://github.com/maoken-fonts/KNMaiyuan/releases 下载 KNMaiyuan-Regular.ttf 放过去，OFL 许可）。
-这款字的字形偏小、偏低：裁完按比例放大到汉字高 0.93 个字号（和原来的资源圆体一样大），
-再整体上移到汉字中心对准 Cocos 的节点中心（见 normalize()）。
+字体按工作室基线（「一款圆润的粗体显示字体 + 同款数字，全游戏只用这一套」，质感标杆 Candy House 同款；2026-11-30 用户要求换）：
+- 游戏字体 = 霞鹜 975 圆体 SC 700W（LXGW 975 Yuan，OFL，https://github.com/lxgw/975Yuan）：拉丁、西里尔、土耳其文、简繁中文、数字全有；
+- 日文 = M PLUS Rounded 1c Bold（OFL）：日文汉字用日本字形（ui/res.ts 的 LANG_FONT）；
+- 韩文 = Jua（OFL）：圆润的显示字体；它缺的几个符号（· × – → −）从游戏字体借字形补上。
+原字体放 art/raw/fonts/（不进仓库，Candy House 仓库 assets/fonts/ 有同样的文件）。原来是荆南麦圆体（只有常规粗细、英文偏手写）。
+裁完按比例缩放到汉字（日文取汉字和假名、韩文取谚文）高 0.93 个字号，再整体上下挪到字形中心对准 Cocos 的节点中心（见 normalize()）。
+字体内部名字换成 GameFont 等（rename()），不沿用原字体的保留名。
 需要 fonttools 与 brotli：pip install fonttools brotli（Linux 上建议装进虚拟环境）。
 """
 import argparse
@@ -26,18 +28,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CLIENT = ROOT / "client"
 FONT = CLIENT / "assets/boot/game.ttf"
-# 未裁剪的完整原字体（8 MB，不进仓库）
-FULL_FONT = ROOT / "art/raw/fonts/KNMaiyuan-Regular.ttf"
-FULL_FONT_URL = "https://github.com/maoken-fonts/KNMaiyuan/releases"
-# 游戏字体要的字：ASCII 以外的全部字符（中日文、拉丁字母的附加符号、西里尔字母），韩文除外——荆南麦圆体没有韩文，
-# 韩文另裁一份资源圆体韩文版（见 KO_*）。语言清单见 docs/10 第 8 节
+# 未裁剪的完整原字体（15 MB，不进仓库）
+FULL_FONT = ROOT / "art/raw/fonts/LXGW975YuanSC-700W.ttf"
+FULL_FONT_URL = "https://github.com/lxgw/975Yuan/releases"
+# 游戏字体要的字：ASCII 以外的全部字符（中文、拉丁字母的附加符号、西里尔字母），韩文、日文那两列除外（各有字体，见 KO_*、JA_*）。
+# 语言清单见 docs/10 第 8 节
 NON_ASCII = re.compile(r"[^\x00-\x7e]")
 HANGUL = re.compile(r"[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]")
 # 字符串字面量；行尾 // 注释（前面不是 : 免得切掉 https://）和整行 * 注释先去掉
 LITERAL = re.compile(r"'[^']*'|\"[^\"]*\"|`[^`]*`")
 COMMENT = re.compile(r"(?<!:)//.*$|^\s*/?\*.*$")
 PUNCT = "，。！？、；：“”‘’《》〈〉【】「」『』—…·～￥％＋－＝×÷℃°•★☆♥♡→←↑↓✓✕−∞«»„‚–’¡¿"
-# 土耳其语的 ğ ş İ Ş Ğ 荆南麦圆体没有：用字体里有的字母和附加符号拼成组合字形（add_composites）。拼用的符号也要留下
+# 字体缺土耳其语的 ğ ş İ Ş Ğ 时用字体里有的字母和附加符号拼成组合字形（add_composites；霞鹜 975 圆体自带，不会触发）。拼用的符号也要留下
 COMPOSITES = {
     "ğ": ("g", "\u0306", "above"),
     "Ğ": ("G", "\u0306", "above"),
@@ -46,9 +48,13 @@ COMPOSITES = {
     "İ": ("I", "\u0307", "above"),
 }
 KO_FONT = CLIENT / "assets/resources/font/game_ko.ttf"
-KO_FULL_FONT = ROOT / "art/raw/fonts/ResourceHanRoundedKR-Bold.ttf"
+KO_FULL_FONT = ROOT / "art/raw/fonts/Jua-Regular.ttf"
 KO_FAMILY = "GameFontKO"
 KO_SAMPLE = "레벨코인설정상점도감출석시작"
+JA_FONT = CLIENT / "assets/resources/font/game_ja.ttf"
+JA_FULL_FONT = ROOT / "art/raw/fonts/MPLUSRounded1c-Bold.ttf"
+JA_FAMILY = "GameFontJA"
+JA_SAMPLE = "設定開始収集商店図鑑生命"
 
 
 def csv_columns() -> dict[str, str]:
@@ -65,10 +71,10 @@ def csv_columns() -> dict[str, str]:
 
 
 def used_chars() -> str:
-    """游戏字体：除韩文那一列以外的文案、配置、代码字面量里的非 ASCII 字符（韩文字母不要）"""
+    """游戏字体：除韩文、日文那两列以外的文案、配置、代码字面量里的非 ASCII 字符（韩文字母不要）"""
     chars: set[str] = set()
     for lang, text in csv_columns().items():
-        if lang != "ko":
+        if lang not in ("ko", "ja"):
             chars.update(NON_ASCII.findall(text))
     for f in sorted((CLIENT / "assets/resources/config").glob("*.json")):
         chars.update(NON_ASCII.findall(f.read_text(encoding="utf-8")))
@@ -132,6 +138,38 @@ def add_composites(path: Path) -> None:
             glyf[gname].recalcBounds(glyf)
         print(f"拼出组合字形：{''.join(added)}")
         f.save(str(path))
+
+
+def borrow(path: Path, donor: Path, text: str) -> None:
+    """path 缺的字从 donor 借字形（只借简单轮廓，两款字的 unitsPerEm 要一样）：韩文 Jua 缺 · × – → − 这几个符号"""
+    from fontTools.ttLib import TTFont
+
+    f, d = TTFont(str(path)), TTFont(str(donor))
+    if f["head"].unitsPerEm != d["head"].unitsPerEm:
+        raise SystemExit(f"借字形要两款字 unitsPerEm 一样：{path.name} / {donor.name}")
+    cmap, dcmap = f.getBestCmap(), d.getBestCmap()
+    order = f.getGlyphOrder()
+    got = []
+    for ch in sorted(set(text)):
+        cp = ord(ch)
+        if cp in cmap or cp not in dcmap or not ch.strip():
+            continue
+        g = d["glyf"][dcmap[cp]]
+        if g.isComposite():
+            continue
+        name = f"uni{cp:04X}"
+        f["glyf"].glyphs[name] = g
+        order.append(name)
+        f["hmtx"][name] = d["hmtx"][dcmap[cp]]
+        for t in f["cmap"].tables:
+            if t.isUnicode():
+                t.cmap[cp] = name
+        got.append(ch)
+    if got:
+        f.setGlyphOrder(order)
+        f["glyf"].glyphOrder = order
+        f.save(str(path))
+        print(f"{path.name} 借字形：{''.join(got)}")
 
 
 # 字体内部的名字换成不带空格的：原名（「Resource Han Rounded CN」「KN Maiyuan」）带空格，微信的 wx.loadFont 读出的 family
@@ -235,13 +273,26 @@ def main() -> int:
     ko = csv_columns().get("ko", "")
     if ko:
         if not KO_FULL_FONT.exists():
-            print(f"缺韩文原字体 {KO_FULL_FONT}（资源圆体韩文版 Resource Han Rounded KR Bold，OFL）", file=sys.stderr)
+            print(f"缺韩文原字体 {KO_FULL_FONT}（Jua，OFL）", file=sys.stderr)
             return 1
         ko_text = "".join(sorted(set(NON_ASCII.findall(ko))))
         subset(str(KO_FULL_FONT), str(KO_FONT), ko_text)
+        borrow(KO_FONT, Path(args.src), PUNCT + ko_text)
         normalize(KO_FONT, KO_SAMPLE)
         rename(KO_FONT, KO_FAMILY)
         print(f"韩文用字 {len(ko_text)}，输出 {KO_FONT.stat().st_size} 字节")
+    # 日文：同样只给 App 用（日文汉字要日本字形）
+    ja = csv_columns().get("ja", "")
+    if ja:
+        if not JA_FULL_FONT.exists():
+            print(f"缺日文原字体 {JA_FULL_FONT}（M PLUS Rounded 1c Bold，OFL）", file=sys.stderr)
+            return 1
+        ja_text = "".join(sorted(set(NON_ASCII.findall(ja))))
+        subset(str(JA_FULL_FONT), str(JA_FONT), ja_text)
+        borrow(JA_FONT, Path(args.src), PUNCT + ja_text)
+        normalize(JA_FONT, JA_SAMPLE)
+        rename(JA_FONT, JA_FAMILY)
+        print(f"日文用字 {len(ja_text)}，输出 {JA_FONT.stat().st_size} 字节")
     return 0
 
 

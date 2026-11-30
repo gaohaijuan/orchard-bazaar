@@ -154,9 +154,9 @@ export function rewardFrames(): string[] {
 
 let fontLoading: Promise<Font> | null = null;
 let baseFont: Font | null = null;
-/** 另用一套字体的语言：游戏字体（荆南麦圆体）没有韩文，韩文用资源圆体的韩文版（client/tools/font_subset.py 裁出来）。
+/** 另用一套字体的语言（client/tools/font_subset.py 裁出来）：游戏字体（霞鹜 975 圆体 700）没有韩文，韩文用 Jua；日文汉字要日本字形，日文用 M PLUS Rounded 1c Bold。
  * 放在 resources 而不是 boot 包：微信版不带韩文，不占微信的主包 */
-const LANG_FONT: Record<string, string> = { ko: 'font/game_ko' };
+const LANG_FONT: Record<string, string> = { ko: 'font/game_ko', ja: 'font/game_ja' };
 const langFonts = new Map<string, Font>();
 
 /** 读游戏字体（boot 包的 game.ttf）；加载页和启动步骤都会调，只读一次 */
