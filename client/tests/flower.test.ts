@@ -750,3 +750,43 @@ describe('收尾自动走（1.9）', () => {
     assert.equal(Rules.finishingMove(one, 2), null, '已经过关');
   });
 });
+
+describe('随手玩机器人（core/flower/bot.ts，难度体检用）', () => {
+  // 延迟加载，免得这段测试改动影响上面的 import 顺序
+  const load = async () => (await import('../assets/scripts/core/flower/bot')) as typeof import('../assets/scripts/core/flower/bot');
+  const level = (id: number) => readJson<FlowerLevel>(join(CONFIG, 'levels', levelFileName(id) + '.json'));
+
+  it('同一关、同一种子，每次结果一样', async () => {
+    const { playCasual } = await load();
+    const a = playCasual(level(9), 1234);
+    const b = playCasual(level(9), 1234);
+    assert.deepEqual(a, b);
+  });
+
+  it('教学第 1 关几乎都能过；进度在 0..1，步数不超过上限', async () => {
+    const { playCasual, CASUAL } = await load();
+    const lv1 = level(1);
+    let wins = 0;
+    for (let g = 0; g < 20; g++) {
+      const r = playCasual(lv1, 1_000_000 + g);
+      if (r.won) wins++;
+      assert.ok(r.progress >= 0 && r.progress <= 1);
+      assert.ok(r.moves <= Math.max(CASUAL.minSteps, lv1.ref.length * CASUAL.stepsOfRef));
+    }
+    assert.ok(wins >= 18, `第 1 关只过了 ${wins}/20`);
+  });
+
+  it('看不到纸袋里的颜色：规划时纸袋换成谁都接不上的颜色，不改真实局面', async () => {
+    const { playCasual } = await load();
+    const lv6 = level(6);
+    const before = JSON.stringify(lv6);
+    playCasual(lv6, 7);
+    assert.equal(JSON.stringify(lv6), before);
+  });
+
+  it('关掉「想几步」（planDepth 0）也能打完一局、不死循环', async () => {
+    const { playCasual, CASUAL } = await load();
+    const r = playCasual(level(12), 42, { ...CASUAL, planDepth: 0 });
+    assert.ok(r.moves > 0);
+  });
+});

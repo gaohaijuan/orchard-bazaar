@@ -1,0 +1,235 @@
+[
+ {
+  "out": "shot1_tr.png",
+  "shot": "tr/s1.png",
+  "crop": [
+   0,
+   128,
+   1080,
+   1700
+  ],
+  "title": [
+   "Meyveleri renge",
+   "göre ayır!"
+  ],
+  "deco": [
+   {
+    "img": "kit/fx_spark.png",
+    "x": 70,
+    "y": 120,
+    "size": 70,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1010,
+    "y": 230,
+    "size": 54,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1030,
+    "y": 330,
+    "size": 80,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "skin/j_finger.png",
+    "x": 668,
+    "y": 1350,
+    "size": 175
+   }
+  ],
+  "font": "MPLUSRounded1c-Bold.ttf"
+ },
+ {
+  "out": "shot2_tr.png",
+  "shot": "tr/s2.jpg",
+  "crop": [
+   0,
+   148,
+   1080,
+   1719
+  ],
+  "title": [
+   "Sepetleri doldur,",
+   "kombo yap!"
+  ],
+  "deco": [
+   {
+    "img": "icon/coin.png",
+    "x": 70,
+    "y": 300,
+    "size": 110,
+    "angle": 18
+   },
+   {
+    "img": "icon/coin.png",
+    "x": 1010,
+    "y": 120,
+    "size": 90,
+    "angle": -14
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1000,
+    "y": 330,
+    "size": 76,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 120,
+    "y": 70,
+    "size": 50,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   }
+  ],
+  "font": "MPLUSRounded1c-Bold.ttf"
+ },
+ {
+  "out": "shot3_tr.png",
+  "shot": "tr/s3.png",
+  "crop": [
+   0,
+   128,
+   1080,
+   1700
+  ],
+  "title": [
+   "Sürpriz keseler ve",
+   "buzlu engeller!"
+  ],
+  "deco": [
+   {
+    "img": "kit/fx_spark.png",
+    "x": 60,
+    "y": 330,
+    "size": 76,
+    "tint": [
+     200,
+     236,
+     255
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1020,
+    "y": 110,
+    "size": 60,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   }
+  ],
+  "font": "MPLUSRounded1c-Bold.ttf"
+ },
+ {
+  "out": "shot4_tr.png",
+  "shot": "tr/s4.png",
+  "crop": [
+   0,
+   0,
+   1080,
+   1572
+  ],
+  "title": [
+   "48 bahçe kartı",
+   "topla!"
+  ],
+  "deco": [
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1020,
+    "y": 320,
+    "size": 80,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 70,
+    "y": 110,
+    "size": 56,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   },
+   {
+    "img": "icon/star.png",
+    "x": 1000,
+    "y": 120,
+    "size": 90,
+    "angle": 12
+   }
+  ],
+  "font": "MPLUSRounded1c-Bold.ttf"
+ },
+ {
+  "out": "shot5_tr.png",
+  "shot": "tr/s5.png",
+  "crop": [
+   0,
+   20,
+   1080,
+   1592
+  ],
+  "title": [
+   "160 sulu",
+   "bölüm!"
+  ],
+  "deco": [
+   {
+    "img": "kit/fx_spark.png",
+    "x": 70,
+    "y": 320,
+    "size": 80,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1010,
+    "y": 110,
+    "size": 56,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   }
+  ],
+  "font": "MPLUSRounded1c-Bold.ttf"
+ }
+]

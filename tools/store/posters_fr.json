@@ -1,0 +1,230 @@
+[
+ {
+  "out": "shot1_fr.png",
+  "shot": "fr/s1.png",
+  "crop": [
+   0,
+   128,
+   1080,
+   1700
+  ],
+  "title": [
+   "Trie les fruits",
+   "par couleur !"
+  ],
+  "deco": [
+   {
+    "img": "kit/fx_spark.png",
+    "x": 70,
+    "y": 120,
+    "size": 70,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1010,
+    "y": 230,
+    "size": 54,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1030,
+    "y": 330,
+    "size": 80,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "skin/j_finger.png",
+    "x": 668,
+    "y": 1350,
+    "size": 175
+   }
+  ]
+ },
+ {
+  "out": "shot2_fr.png",
+  "shot": "fr/s2.jpg",
+  "crop": [
+   0,
+   148,
+   1080,
+   1719
+  ],
+  "title": [
+   "Remplis les paniers,",
+   "enchaîne les combos !"
+  ],
+  "deco": [
+   {
+    "img": "icon/coin.png",
+    "x": 70,
+    "y": 300,
+    "size": 110,
+    "angle": 18
+   },
+   {
+    "img": "icon/coin.png",
+    "x": 1010,
+    "y": 120,
+    "size": 90,
+    "angle": -14
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1000,
+    "y": 330,
+    "size": 76,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 120,
+    "y": 70,
+    "size": 50,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   }
+  ]
+ },
+ {
+  "out": "shot3_fr.png",
+  "shot": "fr/s3.png",
+  "crop": [
+   0,
+   128,
+   1080,
+   1700
+  ],
+  "title": [
+   "Sacs mystère et",
+   "pièges glacés !"
+  ],
+  "deco": [
+   {
+    "img": "kit/fx_spark.png",
+    "x": 60,
+    "y": 330,
+    "size": 76,
+    "tint": [
+     200,
+     236,
+     255
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1020,
+    "y": 110,
+    "size": 60,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   }
+  ]
+ },
+ {
+  "out": "shot4_fr.png",
+  "shot": "fr/s4.png",
+  "crop": [
+   0,
+   0,
+   1080,
+   1572
+  ],
+  "title": [
+   "Collectionne 48",
+   "cartes du verger !"
+  ],
+  "deco": [
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1020,
+    "y": 320,
+    "size": 80,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 70,
+    "y": 110,
+    "size": 56,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   },
+   {
+    "img": "icon/star.png",
+    "x": 1000,
+    "y": 120,
+    "size": 90,
+    "angle": 12
+   }
+  ]
+ },
+ {
+  "out": "shot5_fr.png",
+  "shot": "fr/s5.png",
+  "crop": [
+   0,
+   20,
+   1080,
+   1592
+  ],
+  "title": [
+   "160 niveaux",
+   "juteux !"
+  ],
+  "deco": [
+   {
+    "img": "kit/fx_spark.png",
+    "x": 70,
+    "y": 320,
+    "size": 80,
+    "tint": [
+     255,
+     236,
+     150
+    ]
+   },
+   {
+    "img": "kit/fx_spark.png",
+    "x": 1010,
+    "y": 110,
+    "size": 56,
+    "tint": [
+     255,
+     255,
+     255
+    ]
+   }
+  ]
+ }
+]

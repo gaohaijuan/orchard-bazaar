@@ -74,7 +74,24 @@ def fit_font(lines, path, max_w, size):
     return ImageFont.truetype(path, size)
 
 
+_CMAPS = {}
+
+
+def check_glyphs(lines, font_path):
+    """标题里每个字都要在字体里（缺字会画成方框）；不换行空格按普通空格画"""
+    from fontTools.ttLib import TTFont
+    if font_path not in _CMAPS:
+        _CMAPS[font_path] = TTFont(font_path).getBestCmap()
+    cmap = _CMAPS[font_path]
+    lines = [l.replace('\u00a0', ' ') for l in lines]
+    miss = sorted({ch for l in lines for ch in l if ord(ch) not in cmap and ch != ' '})
+    if miss:
+        raise SystemExit(f'{os.path.basename(font_path)} 缺字: {"".join(miss)}')
+    return lines
+
+
 def headline(canvas, lines, font_path, size):
+    lines = check_glyphs(lines, font_path)
     f = fit_font(lines, font_path, 830, size)
     asc, desc = f.getmetrics()
     lh = int((asc + desc) * 0.98)
@@ -109,7 +126,7 @@ def headline(canvas, lines, font_path, size):
     face_col = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     face_col.paste(grad, (0, 0), face.getchannel('A'))
     canvas.alpha_composite(face_col)
-    return top, top + total
+    return top, top + total, f.size
 
 
 def sprite(canvas, name, cx, cy, size, angle=0, alpha=1.0, tint=None):
@@ -133,20 +150,20 @@ def build(cfg, out_dir):
     # 标题后面一团暖光
     sprite(c, 'kit/fx_glow.png', W / 2, 165, 900, alpha=0.55)
     box = card(c, os.path.join(HERE, 'src', cfg['shot']), cfg['crop'])
-    headline(c, cfg['title'], font, cfg.get("size", 112))
+    _, _, fsize = headline(c, cfg['title'], font, cfg.get("size", 112))
     for d in cfg.get('deco', []):
         sprite(c, d['img'], d['x'], d['y'], d['size'], d.get('angle', 0), d.get('alpha', 1.0), tuple(d['tint']) if 'tint' in d else None)
     c = c.convert('RGB')
     assert c.size == (W, H)
     path = os.path.join(out_dir, cfg['out'])
     c.save(path, optimize=True)
-    return path, box
+    return path, box, fsize
 
 
 if __name__ == '__main__':
     cfgs = json.load(open(sys.argv[1]))
     os.makedirs(sys.argv[2], exist_ok=True)
     for cfg in cfgs:
-        p, box = build(cfg, sys.argv[2])
+        p, box, fsize = build(cfg, sys.argv[2])
         area = (box[2] - box[0]) * (box[3] - box[1]) / (W * H)
-        print(p, 'card', box, f'area {area:.0%}')
+        print(p, 'card', box, f'area {area:.0%}', 'title', cfg['title'], 'font', fsize)
