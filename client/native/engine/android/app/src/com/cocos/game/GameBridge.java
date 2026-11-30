@@ -15,6 +15,9 @@ import android.util.Log;
 
 import com.cocos.lib.CocosHelper;
 import com.cocos.lib.JsbBridgeWrapper;
+import com.google.android.play.core.review.ReviewInfo;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
@@ -66,6 +69,7 @@ public final class GameBridge {
         bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));
         bridge.addScriptEventListener("game.vibrate", arg -> ui(() -> vibrate(parse(arg).optString("kind", "medium"))));
         bridge.addScriptEventListener("game.share", arg -> ui(() -> share(parse(arg).optString("text", ""))));
+        bridge.addScriptEventListener("game.review", arg -> ui(GameBridge::requestReview));
         bridge.addScriptEventListener("game.track", arg -> track(parse(arg)));
         bridge.addScriptEventListener("game.analytics", arg -> {
             boolean off = parse(arg).optBoolean("off", false);
@@ -225,6 +229,25 @@ public final class GameBridge {
         activity.startActivity(Intent.createChooser(send, null));
         // 打开系统选择器不代表用户完成分享。
         send("game.share", "{\"ok\":false}");
+    }
+
+    // ---------------------------------------------------------------- 应用内评价（docs/01 4.20）
+
+    /** Play In-App Review：先要 ReviewInfo 再拉起；弹不弹、弹几次由 Google 定，成功失败都不告诉脚本（脚本也不需要） */
+    private static void requestReview() {
+        try {
+            ReviewManager manager = ReviewManagerFactory.create(activity);
+            manager.requestReviewFlow().addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    Log.w(TAG, "review flow unavailable: " + task.getException());
+                    return;
+                }
+                ReviewInfo info = task.getResult();
+                manager.launchReviewFlow(activity, info).addOnCompleteListener(done -> Log.i(TAG, "review flow finished"));
+            });
+        } catch (Exception e) {
+            Log.w(TAG, "review skipped: " + e);
+        }
     }
 
     // ---------------------------------------------------------------- 工具

@@ -93,6 +93,8 @@ export interface SaveData {
   special: { done: number };
   /** 计时无尽最好收过几盆（docs/01 4.17） */
   endlessBest: number;
+  /** 上次请求应用内评价的 unix 秒（docs/01 4.20）；0 = 没请求过 */
+  reviewAt: number;
   settings: { sound: boolean; music: boolean; vibrate: boolean; lang?: string };
   /** 头像换成的收藏生物 id；没有 = 用平台头像（docs/01） */
   avatar?: string;

@@ -514,6 +514,8 @@ export interface GameUiConfig {
   unlockGuide: { delay: number; lockSeconds: number; sparks: number };
   /** 结算页的演出时间点（秒）：celebrate、starAt、starGap、coinsAt、coinsRoll、chestAt、chestShake、buttonsAt */
   win: Record<string, number | string>;
+  /** 应用内评价（docs/01 4.20）：主线第 minLevel 关起、没复活的过关请求一次，距上次请求不满 cooldownDays 天不再请求 */
+  review: { minLevel: number; cooldownDays: number };
   /** 场地布局和手感（game/board.ts） */
   board: {
     maxColW: number;

@@ -21,8 +21,9 @@ export interface RankEntry {
 /** health_notice：加载页显示健康游戏忠告（中国大陆上线的版本，即微信版） */
 /** privacy_policy：设置里有「隐私政策」，点了打开 game.json 的 privacyPolicy 网页（只有 App；微信小游戏打不开网页，不放这个入口） */
 /** banner：这一版配了横幅广告位（和有没有填充无关，界面按它决定留不留横幅的位置） */
+/** review：能在游戏里请求商店的应用内评价（Android 的 Play In-App Review，docs/01 4.20） */
 /** cloud_save：这一版有云存档（iOS 的 iCloud、Android 的 Play 游戏存档、微信的云开发数据库，game.json 里配好了才有，docs/01 4.13） */
-export type Capability = 'ads' | 'banner' | 'cloud_save' | 'health_notice' | 'iap' | 'sidebar' | 'add_to_desktop' | 'friend_rank' | 'share' | 'vibrate' | 'ad_test' | 'privacy_options' | 'privacy_policy' | 'terms' | 'rate';
+export type Capability = 'ads' | 'banner' | 'cloud_save' | 'health_notice' | 'iap' | 'sidebar' | 'add_to_desktop' | 'friend_rank' | 'share' | 'vibrate' | 'ad_test' | 'privacy_options' | 'privacy_policy' | 'terms' | 'rate' | 'review';
 
 export type VibrateKind = 'light' | 'medium' | 'heavy';
 
@@ -165,6 +166,9 @@ export abstract class PlatformBase {
 
   /** 打开商店的评分页；hasCapability('rate') 时设置里才有「给个好评」 */
   openRating(): void {}
+
+  /** 请求一次应用内评价（docs/01 4.20）；弹不弹由商店决定，没有回复。hasCapability('review') 时才调 */
+  requestReview(): void {}
 
   hasCapability(_cap: Capability): boolean {
     return false;

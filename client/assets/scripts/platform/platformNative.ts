@@ -13,6 +13,7 @@
 //   game.banner  {show: true | false}
 //   game.vibrate {kind}
 //   game.share   {text}                    game.share    {ok}
+//   game.review  {}（请求一次应用内评价，Android 的 Play In-App Review；弹不弹由 Google 定，不回复。iOS 还没接）
 //   game.track   {name, params}（统计，Firebase Analytics；不回复）
 //   game.error   {msg, stack}（脚本错误，Crashlytics 非致命问题；不回复）
 //   game.analytics {off: 玩家在设置里关了统计}  game.analytics {eligible: 有资格统计, on: 真在统计, id: 统计 ID（Firebase 应用实例 ID）}
@@ -37,6 +38,7 @@ const EV = {
   banner: 'game.banner',
   vibrate: 'game.vibrate',
   share: 'game.share',
+  review: 'game.review',
   privacy: 'game.privacy',
   consent: 'game.consent',
   track: 'game.track',
@@ -277,6 +279,8 @@ export class PlatformNative extends PlatformBase {
     if (cap === 'privacy_policy') return !!this.cfg?.privacyPolicy;
     if (cap === 'terms') return !!this.cfg?.terms;
     if (cap === 'rate') return this.storeUrl() !== '';
+    // 应用内评价：只有 Android 的原生桥接了 game.review（GameBridge.java）；iOS 的 GameBridge.mm 还没接
+    if (cap === 'review') return this.id === 'android';
     // 广告测试页：入口只在测试模式里出（devtools/testMode.ts），上架包也能看原生广告状态
     if (cap === 'ad_test') return this.hasAds();
     if (cap === 'cloud_save') return (this.id === 'ios' ? this.cfg?.cloud?.ios : this.cfg?.cloud?.android) === true;
@@ -314,6 +318,10 @@ export class PlatformNative extends PlatformBase {
   override openRating(): void {
     const url = this.storeUrl();
     if (url) sys.openURL(url);
+  }
+
+  override requestReview(): void {
+    native.jsbBridgeWrapper.dispatchEventToNative(EV.review, '{}');
   }
 
   /** 用系统浏览器打开隐私政策网页 */

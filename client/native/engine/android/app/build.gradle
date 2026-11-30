@@ -178,6 +178,8 @@ dependencies {
     // 要求 minSdk ≥ 23、compileSdk ≥ 36、AGP ≥ 8.9.1（game.json 的 android.minSdk 24、targetSdk 36，AGP 8.10.1）
     implementation 'androidx.fragment:fragment:1.9.1'
     implementation 'androidx.activity:activity:1.13.0'
+    // 应用内评价（docs/01 4.20，GameBridge.requestReview）：Play In-App Review，新版拆分库（不是已停用的整包 play:core）
+    implementation 'com.google.android.play:review:2.0.2'
     // 广告：AdMob + 用户同意（UMP），ads/on/.../GameAds.java 用
     if (GAME_ADS) {
         // 25.5.0：有 setAgeRestrictedTreatment（25.3.0 起），13–17 岁走儿童待遇要用。

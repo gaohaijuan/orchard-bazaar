@@ -170,5 +170,10 @@
   "bootWait": 3,
   "uploadDelay": 30,
   "resumeGap": 60
+ },
+ "review": {
+  "_comment": "应用内评价（docs/01 4.20）：主线第 minLevel 关起、没复活的过关，结算页翻完卡后请求一次；距上次请求不满 cooldownDays 天不再请求",
+  "minLevel": 9,
+  "cooldownDays": 30
  }
 }

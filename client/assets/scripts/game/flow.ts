@@ -862,6 +862,8 @@ export interface WinData {
   iq?: { score: number; best: boolean };
   /** 过关那一刻的场地：结算页把它压暗垫在后面（像是盖在场地上面，docs/ux/result.md） */
   state?: GameState;
+  /** 这一局复活过（复活过的不请求应用内评价，docs/01 4.20） */
+  revived?: boolean;
 }
 
 /**
@@ -986,6 +988,7 @@ function mainWin(g: GamePage): () => void {
     harvest: g.s.collected.slice(),
     iq,
     state: g.s,
+    revived: g.s.revived,
   };
   return () => {
     closeAllPopups();
@@ -1045,6 +1048,21 @@ export async function afterResult(d: WinData, next: boolean): Promise<void> {
 
 export function revealPending(cards: CardResult[], done: () => void): void {
   revealCards(cards, done);
+}
+
+/**
+ * 应用内评价（docs/01 4.20）：结算页的卡翻完后调。主线第 review.minLevel 关起、没复活的过关，距上次请求满 cooldownDays 天才请求一次；
+ * 先记下请求时间再请求（弹不弹由商店定，游戏拿不到结果）。机器人代打不请求
+ */
+export function askReview(d: WinData): void {
+  if (App.flags.autoplay || !App.platform.hasCapability('review')) return;
+  const s = App.save.data;
+  const t = now();
+  if (!Meta.shouldAskReview(s, App.config.ui.review, d.level, d.revived === true, t)) return;
+  Meta.markReview(s, t);
+  App.save.write();
+  App.platform.track('review_request', { level: d.level });
+  App.platform.requestReview();
 }
 
 // ---------------------------------------------------------------- 机器人代打（调试，./run.sh auto）

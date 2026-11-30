@@ -1,6 +1,6 @@
 // 局外规则里零散的几项：关卡循环、连败降难度、免费金币、广告频控。
 // 全部是对存档的纯计算；日期、时间、随机数由调用方传入。
-import type { AdsConfig, EconomyConfig } from '../config';
+import type { AdsConfig, EconomyConfig, GameUiConfig } from '../config';
 import * as Daily from './daily';
 import * as Ladder from './ladder';
 import * as Lives from './lives';
@@ -103,6 +103,20 @@ export function countGame(save: SaveData, day: number): void {
 export function markInterstitial(save: SaveData, levelId: number, now: number): void {
   save.ads.interstitialAt = now;
   save.ads.interstitialLevel = levelId;
+}
+
+/**
+ * 应用内评价（docs/01 4.20）：主线过关后该不该请求一次。now 是 unix 秒；revived = 这一局复活过。
+ * 系统时间往回调过（上次请求比现在还晚）时按刚请求过算，不连着请求
+ */
+export function shouldAskReview(save: SaveData, rule: GameUiConfig['review'], levelId: number, revived: boolean, now: number): boolean {
+  if (revived || levelId < rule.minLevel) return false;
+  const last = save.reviewAt ?? 0;
+  return last <= 0 || now - last >= rule.cooldownDays * 86400;
+}
+
+export function markReview(save: SaveData, now: number): void {
+  save.reviewAt = now;
 }
 
 export function markRewarded(save: SaveData, now: number): void {

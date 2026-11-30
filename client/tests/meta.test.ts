@@ -24,7 +24,7 @@ import * as Tasks from '../assets/scripts/core/meta/tasks';
 import * as Themes from '../assets/scripts/core/meta/themes';
 import * as Wheel from '../assets/scripts/core/meta/wheel';
 import { Rng } from '../assets/scripts/core/rng/rng';
-import { ads, adsWithInterstitial, cards, eco as loadEco, fresh } from './helpers';
+import { ads, adsWithInterstitial, cards, eco as loadEco, fresh, ui } from './helpers';
 
 const ECO = loadEco();
 const CARDS = cards();
@@ -673,5 +673,39 @@ describe('概率公示（工作室基线第 30 条，core/meta/odds.ts）', () =
   it('百分比显示最多两位小数', () => {
     assert.equal(Odds.pct(53), '53%');
     assert.equal(Odds.pct(0.30927835), '0.31%');
+  });
+});
+
+describe('应用内评价（docs/01 4.20）', () => {
+  const rule = ui().review;
+  const T = 1_800_000_000;
+
+  it('game_ui.json 按定的：第 9 关起、30 天一次', () => {
+    assert.equal(rule.minLevel, 9);
+    assert.equal(rule.cooldownDays, 30);
+  });
+
+  it('新档在第 minLevel 关起、没复活过关才请求', () => {
+    const s = fresh(ECO);
+    assert.equal(s.reviewAt, 0);
+    assert.equal(Meta.shouldAskReview(s, rule, rule.minLevel - 1, false, T), false);
+    assert.equal(Meta.shouldAskReview(s, rule, rule.minLevel, true, T), false);
+    assert.equal(Meta.shouldAskReview(s, rule, rule.minLevel, false, T), true);
+  });
+
+  it('请求过以后 30 天内不再请求，满 30 天再请求', () => {
+    const s = fresh(ECO);
+    Meta.markReview(s, T);
+    assert.equal(Meta.shouldAskReview(s, rule, 20, false, T + 29 * 86400), false);
+    assert.equal(Meta.shouldAskReview(s, rule, 20, false, T + 30 * 86400), true);
+  });
+
+  it('系统时间往回调过：不连着请求；旧存档没有 reviewAt 按没请求过', () => {
+    const s = fresh(ECO);
+    Meta.markReview(s, T);
+    assert.equal(Meta.shouldAskReview(s, rule, 20, false, T - 86400), false);
+    const old = fresh(ECO) as Partial<ReturnType<typeof PlayerData.create>>;
+    delete old.reviewAt;
+    assert.equal(Meta.shouldAskReview(old as ReturnType<typeof PlayerData.create>, rule, 20, false, T), true);
   });
 });

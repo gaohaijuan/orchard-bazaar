@@ -43,7 +43,10 @@ export class ResultPage extends Page {
   /** 演出播完：连击送的卡、宝箱开出的卡依次翻面；机器人代打时翻完自己进下一关 */
   private reveal(): void {
     const d = this.d;
-    Flow.revealPending(d.cards.splice(0), () => Flow.autoNext(d));
+    Flow.revealPending(d.cards.splice(0), () => {
+      Flow.askReview(d);
+      Flow.autoNext(d);
+    });
   }
 
   build(root: Node): void {

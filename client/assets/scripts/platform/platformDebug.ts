@@ -158,6 +158,10 @@ export class PlatformDebug extends PlatformBase {
     console.log('[track]', event, params);
   }
 
+  override requestReview(): void {
+    console.log('[review] 请求应用内评价');
+  }
+
   /** 网页试玩不问年龄（没有广告 SDK）；地址栏 ?age=ask 时问一次，看弹窗用（答案不存） */
   private ageAsked = false;
 
@@ -178,6 +182,8 @@ export class PlatformDebug extends PlatformBase {
     if (cap === 'cloud_save') return this.cloud !== '';
     // 开发版（./run.sh）一直有入口方便看界面；网页正式包只有配了商店页才有
     if (cap === 'rate') return this.isDevBuild() || this.storeUrl !== '';
+    // 应用内评价：开发版只在控制台打一行（看时机对不对），网页正式包没有
+    if (cap === 'review') return this.isDevBuild();
     return cap === 'friend_rank' || cap === 'share' || cap === 'vibrate';
   }
 

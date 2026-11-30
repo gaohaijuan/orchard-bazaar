@@ -43,6 +43,7 @@ export function create(eco: EconomyConfig): SaveData {
     bestIq: 0,
     special: { done: 0 },
     endlessBest: 0,
+    reviewAt: 0,
     streak: { now: 0, best: 0 },
     settings: { sound: true, music: true, vibrate: true },
     stars: {},
