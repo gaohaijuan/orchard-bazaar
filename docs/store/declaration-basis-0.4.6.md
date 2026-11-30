@@ -68,4 +68,5 @@
 - 0.4.3：模拟器冷启动、字体、设置页、无崩溃 ✅；12 种语言缩字 0 ✅；上架包 `storeRelease=true`（没有测试模式、机器人代打）✅。
 - 0.4.6（2026-11-30，模拟器 claude_qa_34，QA 包）：全新安装后启动器里的自适应图标正常；冷启动无崩溃；实际通过第 1 关，结算前出年龄题；选 18+ 后广告 SDK 就绪（adult）；强行结束再开，进度（第 2 关、金币）和年龄答案都在；商店看测试激励广告到「Reward granted」，金币 +200、今日次数减 1 ✅。正式 AAB 合并清单逐项核对（无 debuggable / testOnly，usesCleartextTraffic=false，权限同第 1 节，无 MobileAdsInitProvider，exported 齐全），包内无密钥文件 ✅。
 - 欧洲同意弹窗**未能在模拟器上验证**：QA 包按 ump_eea.txt 设了 UMP 调试地区 EEA 并加了测试设备哈希 ID（日志 `UMP debug geography EEA (qa)`），UMP 仍回「不需要同意」、不弹表（AdMob 消息 2026-11-30 刚改过并重新发布）。待真机复测。
-- 未测：真机从 Play 安装后看激励广告（0.4.6 传内测后在共享红米上测）。
+- 0.4.6 红米真机（2026-11-30，从 Play 内测安装，versionCode 37，安装来源 com.android.vending）：冷启动、第 1 关、年龄题正常；18+ → 广告 SDK adult、统计开；12 及以下 → 广告 SDK child、UMP gdprApplies=0、统计关（FA 事件不发送）✅。正式激励广告位请求返回 NO_FILL（错误码 3，应用未上架、AdMob 未关联商店时常见），奖励流程用模拟器测试广告位验过；上线后复测正式广告。
+- 上线后第一件：正式包 + 欧洲网络确认 UMP 第一层有「不同意」，测同意 / 不同意 / 撤回（模拟器和红米上 QA 调试地区都没测成：模拟器 UMP 回不需要同意，红米 MIUI 拦了清数据）。
