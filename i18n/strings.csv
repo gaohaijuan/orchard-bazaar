@@ -98,7 +98,7 @@ H_ENTRY_LOCKED,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d
 H_FEAT_COLLECTION,收藏,Album,收藏,図鑑,도감,Album,Album,Álbum,Álbum,Album,Альбом,Albüm
 H_FEAT_DAILY,每日挑战,Daily,每日挑戰,デイリー,데일리,Täglich,Défi,Diario,Diário,Sfida,Задача,Günlük
 H_FEAT_CHALLENGE,挑战,Challenge,挑戰,挑戦,챌린지,Challenge,Épreuve,Reto,Desafio,Evento,Вызов,Etkinlik
-H_FEAT_ENDLESS,无尽,Endless,無盡,無限,무한,Endlos,Sans fin,Infinito,Infinito,Infinito,Марафон,Sonsuz
+H_FEAT_ENDLESS,无尽,Endless,無盡,無限,무한,Endlos,Sans fin,Infinito,Infinito,Infinito,Забег,Sonsuz
 H_FEAT_LEVELS,选关,Levels,選關,ステージ,레벨,Level,Niveaux,Niveles,Fases,Livelli,Уровни,Seviyeler
 H_FEAT_SIGNIN,签到,Check-in,簽到,ログボ,출석,Bonus,Cadeau,Regalo,Presente,Regalo,Подарок,Hediye
 H_FEAT_WHEEL,抽奖,Treasure,抽獎,宝箱,보물상자,Schatz,Trésor,Tesoro,Tesouro,Tesoro,Клад,Hazine
@@ -138,7 +138,7 @@ H_VIBRATION,震动,Vibration,震動,バイブ,진동,Vibration,Vibrations,Vibrac
 H_WATCH_COINS,+%d 金币,+%d coins,+%d 金幣,+%d コイン,+%d 코인,+%d Münzen,+%d pièces,+%d monedas,+%d moedas,+%d monete,+%d монет,+%d altın
 LIFE_MINUS,生命 −1,Life −1,生命 −1,ライフ −1,하트 −1,Leben −1,Vie −1,Vida −1,Vida −1,Vita −1,Жизнь −1,Can −1
 LOCK_PREVIEW,解锁奖励,Unlock rewards,解鎖獎勵,解放ボーナス,열림 보상,Belohnungen,Récompenses,Premios,Prêmios,Premi,Награды,Ödüller
-LV_CURRENT,当前,Now,目前,いま,현재,Jetzt,Ici,Aquí,Aqui,Qui,Сейчас,Şimdi
+LV_CURRENT,当前,Now,目前,いま,현재,Jetzt,Ici,Aquí,Aqui,Qui,Тут,Şimdi
 LV_LOCKED,先过前面的关,Beat earlier levels first,先過前面的關,前のステージをクリアしよう,앞 레벨을 먼저 깨요,Erst frühere Level schaffen,Termine d’abord les niveaux d’avant,Supera antes los niveles anteriores,Passe as fases anteriores primeiro,Prima supera i livelli precedenti,Сначала пройди прошлые уровни,Önce önceki seviyeleri geç
 LV_REPLAY_LEFT,重玩奖励 %d/%d,Replay bonus %d/%d,重玩獎勵 %d/%d,再挑戦ボーナス %d/%d,재도전 보너스 %d/%d,Wiederholbonus %d/%d,Bonus rejeu %d/%d,Bonus de repetir %d/%d,Bônus de repetir %d/%d,Bonus rigioco %d/%d,Бонус за повтор %d/%d,Tekrar bonusu %d/%d
 MAP_RANGE,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d,Lv.%d–%d
@@ -161,7 +161,7 @@ PROFILE_PICK_AVATAR,选头像,Avatar,選頭像,アイコン,프로필 사진,Pro
 PROFILE_TITLE,个人资料,Profile,個人資料,プロフィール,프로필,Profil,Profil,Perfil,Perfil,Profilo,Профиль,Profil
 RANK_LEVELS,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d,Lv.%d
 RANK_ME,我,Me,我,自分,나,Ich,Moi,Yo,Eu,Io,Я,Ben
-RANK_RESET_IN,%d 天后重置,Resets in %dd,%d 天後重置,残り%d日,%d일 후 초기화,Neu in %d T.,Reset dans %d j,Reinicio en %d d,Reinicia em %d d,Reset tra %d g,Сброс через %d д.,%d gün kaldı
+RANK_RESET_IN,%d 天后重置,Resets in %dd,%d 天後重置,残り%d日,%d일 후 초기화,Neu in %d T.,Reset dans %d j,Reinicio en %d d,Reinicia em %d d,Reset tra %d g,Сброс: %d д.,%d gün kaldı
 RANK_TITLE,周排行,Leaderboard,週排行,ランキング,주간 순위,Rangliste,Classement,Clasificación,Ranking,Classifica,Рейтинг,Sıralama
 RESULT_FIRST_3STAR,首次三星,First 3 stars,首次三星,初の星3つ,첫 별 3개,Erste 3 Sterne,1res 3 étoiles,Primeras 3★,Primeiras 3★,Prime 3★,Первые 3★,İlk 3 yıldız
 RESULT_PERFECT,完美！一个道具都没用,Perfect! No boosters used,完美！一個道具都沒用,パーフェクト！アイテムなし,퍼펙트! 아이템 없이 클리어,Perfekt! Ganz ohne Extras,Parfait ! Sans aucun bonus,¡Perfecto! Sin potenciadores,Perfeito! Sem reforços,Perfetto! Senza aiuti,Идеально! Без бонусов,Mükemmel! Güçlendiricisiz
@@ -173,8 +173,8 @@ REVIVE_STUCK,多给一根空绳,+1 empty rope,多給一條空繩,空のロープ
 REVIVE_TITLE,继续闯关？,Continue?,繼續闖關？,つづける？,계속할까요?,Weitermachen?,Continuer ?,¿Continuar?,Continuar?,Continuare?,Продолжить?,Devam mı?
 SAVE_FAIL,进度没存上，等下会自动重试,Save failed. Retrying soon,進度沒存上，等下會自動重試,セーブできませんでした。また試すね,저장하지 못했어요. 잠시 후 다시 시도할게요,Speichern fehlgeschlagen. Gleich nochmal,Sauvegarde échouée. On réessaie bientôt,No se pudo guardar. Reintentando pronto,Não deu para salvar. Tentando de novo,Salvataggio non riuscito. Riprovo a breve,Не удалось сохранить. Скоро повторим,Kaydedilemedi. Birazdan tekrar denenecek
 SHOP_AD_DONE,今日已领完,Come back tomorrow,今日已領完,また明日,내일 또 와요,Morgen wieder,Reviens demain,Vuelve mañana,Volte amanhã,Torna domani,Приходи завтра,Yarın gel
-SHOP_AD_LEFT,今日 %d/%d,Today %d/%d,今日 %d/%d,今日 %d/%d,오늘 %d/%d,Heute %d/%d,Auj. %d/%d,Hoy %d/%d,Hoje %d/%d,Oggi %d/%d,Сегодня %d/%d,Bugün %d/%d
-SHOP_FREE_COINS,免费金币,Free Coins,免費金幣,無料コイン,무료 코인,Münzen,Pièces,Monedas,Moedas,Monete,Монеты,Altın
+SHOP_AD_LEFT,今日 %d/%d,Today %d/%d,今日 %d/%d,今日 %d/%d,오늘 %d/%d,Heute %d/%d,Auj. %d/%d,Hoy %d/%d,Hoje %d/%d,Oggi %d/%d,Лимит %d/%d,Bugün %d/%d
+SHOP_FREE_COINS,免费金币,Coins,免費金幣,無料コイン,무료 코인,Münzen,Pièces,Monedas,Moedas,Monete,Бонус,Altın
 SIGNIN_BIG_CHEST,大宝箱,Big chest,大寶箱,大きな宝箱,큰 상자,Große Truhe,Gros coffre,Cofre grande,Baú grande,Forziere grande,Большой сундук,Büyük sandık
 SIGNIN_CHEST,宝箱,Chest,寶箱,宝箱,상자,Truhe,Coffre,Cofre,Baú,Forziere,Сундук,Sandık
 SKILL_AD,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d
@@ -186,7 +186,7 @@ TASK_CHEST_DAY,每日宝箱,Daily Chest,每日寶箱,デイリー宝箱,일일 �
 TASK_CHEST_WEEK,每周宝箱,Weekly Chest,每週寶箱,ウィークリー宝箱,주간 상자,Wochentruhe,Coffre de la semaine,Cofre semanal,Baú semanal,Forziere settimanale,Сундук недели,Haftalık sandık
 TASK_GO,前往,Go,前往,GO,가기,Los,Go,Ir,Ir,Vai,Вперёд,Git
 TASK_NAME_AD,看广告 ×%d,Watch ads ×%d,看廣告 ×%d,広告を見る ×%d,광고 보기 ×%d,Werbung ×%d,Regarder %d pubs,Ver anuncios ×%d,Assista anúncios ×%d,Guarda video ×%d,Реклама ×%d,Reklam izle ×%d
-TASK_NAME_CLEAR,收满 %d 篮,Fill %d baskets,收滿 %d 籃,%dかご収穫,%d바구니 채우기,Fülle %d Körbe,Finis %d paniers,Llena %d cestas,Encha %d cestas,Riempi %d ceste,Наполни %d корзин,%d sepet doldur
+TASK_NAME_CLEAR,收满 %d 篮,Fill %d baskets,收滿 %d 籃,%dかご収穫,%d바구니 채우기,Fülle %d Körbe,Finis %d paniers,Llena %d cestas,Encha %d cestas,Riempi %d ceste,Собери %d корзин,%d sepet doldur
 TASK_NAME_COMBO,达成 %d 连击,Get a %d combo,達成 %d 連擊,%dコンボ達成,%d 콤보 달성,Combo ×%d schaffen,Faire un combo de %d,Haz un combo de %d,Faça um combo de %d,Fai una combo da %d,Комбо ×%d,%d kombo yap
 TASK_NAME_DAILY,每日挑战 ×%d,Play Daily ×%d,每日挑戰 ×%d,デイリー ×%d,데일리 ×%d,Tagesrätsel ×%d,Défi du jour ×%d,Reto diario ×%d,Desafio diário ×%d,Sfida del giorno ×%d,Задача дня ×%d,Günün bulmacası ×%d
 TASK_NAME_PLAY,玩 %d 局,Play %d games,玩 %d 局,%d回プレイ,%d판 플레이,%d Runden spielen,Jouer %d parties,Juega %d partidas,Jogue %d partidas,Gioca %d partite,Сыграй раз: %d,%d oyun oyna
@@ -194,7 +194,7 @@ TASK_NAME_SKILL,用道具 ×%d,Use boosters ×%d,用道具 ×%d,アイテム ×%
 TASK_NAME_WHEEL,抽奖 ×%d,Open chests ×%d,抽獎 ×%d,宝箱 ×%d,보물상자 ×%d,Truhen ×%d,Ouvrir %d coffres,Abre cofres ×%d,Abra baús ×%d,Apri forzieri ×%d,Сундуки ×%d,Sandık aç ×%d
 TASK_NAME_WIN,过 %d 关,Win %d levels,過 %d 關,%dステージクリア,레벨 %d개 클리어,%d Level schaffen,Réussir %d niveaux,Supera %d niveles,Passe %d fases,Supera %d livelli,Пройди уровни: %d,%d seviye geç
 TASK_TAB_DAY,每日,Daily,每日,毎日,일일,Tag,Jour,Día,Dia,Oggi,День,Günlük
-TASK_TAB_WEEK,每周,Weekly,每週,毎週,주간,Woche,Hebdo,Semana,Semana,7 giorni,Неделя,Haftalık
+TASK_TAB_WEEK,每周,Weekly,每週,毎週,주간,Woche,Hebdo,Semana,Semana,7 giorni,7 дней,Haftalık
 TASK_TITLE,任务,Tasks,任務,クエスト,미션,Aufgaben,Missions,Misiones,Missões,Missioni,Задания,Görevler
 TEN_REWARD,十连奖励,×10 Rewards,十連獎勵,10回分の報酬,10회 보상,×10 Belohnung,Récompenses ×10,Premios ×10,Prêmios ×10,Premi ×10,Награды ×10,×10 ödül
 TIP_DRAG,把水果拖到同色水果下方，挂满绳就收一篮,Drag fruit under one of the same color. Fill a rope to harvest!,把水果拖到同色水果下方，掛滿繩就收一籃,同じ色の果物の下にドラッグ。ロープが埋まると収穫！,같은 색 과일 밑으로 끌어요. 줄이 꽉 차면 수확!,Zieh Obst unter die gleiche Farbe. Volles Seil? Korb voll!,"Glisse chaque fruit sous sa couleur. Corde pleine, panier rempli !",Arrastra la fruta bajo otra de su color. ¡Llena la cuerda y recoge!,Arraste a fruta sob outra da mesma cor. Encha a corda e colha!,Trascina la frutta sotto il suo colore. A corda piena raccogli il cesto!,Тяни фрукт под другой в тон. Заполни верёвку — и собирай!,Meyveyi aynı rengin altına çek. İp dolunca sepet senin!
@@ -244,7 +244,7 @@ UI_PRAISE_2,真棒！,Great!,真棒！,いいね！,좋아요!,Klasse!,Bravo !,�
 UI_PRAISE_3,太好了！,Awesome!,太好了！,すごい！,대단해요!,Super!,Super !,¡Súper!,Show!,Super!,Супер!,Süper!
 UI_PRAISE_4,完美！,Perfect!,完美！,完璧！,완벽해요!,Perfekt!,Parfait !,¡Perfecto!,Perfeito!,Perfetto!,Идеально!,Kusursuz!
 UI_PRIVACY_OPTIONS,隐私选项,Privacy Options,隱私選項,プライバシー設定,개인정보 설정,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy,Конфиденциальность,Gizlilik
-UI_PRIVACY_POLICY,隐私政策,Privacy Policy,隱私權政策,プライバシーポリシー,개인정보 처리방침,Datenschutzerklärung,Politique de confidentialité,Política de privacidad,Política de privacidade,Informativa privacy,Политика конфиденциальности,Gizlilik politikası
+UI_PRIVACY_POLICY,隐私政策,Privacy Policy,隱私權政策,プライバシーポリシー,개인정보 처리방침,Datenschutzerklärung,Politique de confidentialité,Política de privacidad,Política de privacidade,Informativa privacy,Конфиденциальность,Gizlilik politikası
 UI_ODDS,概率,Odds,機率,確率,확률,Chancen,Chances,Tasas,Chances,Tassi,Шансы,Oranlar
 UI_ODDS_TITLE,概率说明,Drop Rates,機率說明,提供割合,확률 안내,Gewinnchancen,Probabilités,Probabilidades,Probabilidades,Probabilità,Вероятности,Olasılıklar
 ODDS_SKILL,随机道具,Random booster,隨機道具,ランダムアイテム,랜덤 아이템,Zufalls-Booster,Bonus aléatoire,Ayuda aleatoria,Item aleatório,Aiuto casuale,Случайный бонус,Rastgele güçlendirici
@@ -262,7 +262,7 @@ ODDS_COMBO,连击送卡,Combo card,連擊送卡,コンボでカード,콤보 카
 ODDS_COMBO_ROW,连击 %d,Combo %d,連擊 %d,コンボ %d,콤보 %d,Kombo %d,Combo %d,Combo %d,Combo %d,Combo %d,Комбо %d,Kombo %d
 ODDS_SPECIAL,特殊挑战奖励,Special challenge reward,特殊挑戰獎勵,スペシャル報酬,스페셜 도전 보상,Spezial-Belohnung,Récompense spéciale,Premio especial,Prêmio especial,Premio speciale,Награда испытания,Özel ödül
 UI_PRIVACY_LEGAL,隐私与条款,Privacy & Terms,隱私與條款,プライバシーと規約,개인정보 및 약관,Datenschutz & AGB,Confidentialité et conditions,Privacidad y términos,Privacidade e termos,Privacy e termini,Приватность и условия,Gizlilik ve şartlar
-UI_PRIVACY_TITLE,隐私与条款,Privacy & Terms,隱私與條款,プライバシー,개인정보 및 약관,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy e termini,Приватность,Gizlilik ve şartlar
+UI_PRIVACY_TITLE,隐私与条款,Privacy & Terms,隱私與條款,プライバシー,개인정보 및 약관,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy,Приватность,Gizlilik
 UI_TERMS,用户协议,Terms of Service,使用條款,利用規約,이용약관,Nutzungsbedingungen,Conditions d'utilisation,Términos de servicio,Termos de serviço,Termini di servizio,Условия использования,Hizmet Şartları
 H_ANALYTICS,数据统计,Statistics,數據統計,利用統計,이용 통계,Statistik,Statistiques,Estadísticas,Estatísticas,Statistiche,Статистика,İstatistikler
 UI_CONTACT,联系我们：%s,Contact us: %s,聯絡我們：%s,お問い合わせ：%s,문의: %s,Kontakt: %s,Contact : %s,Contacto: %s,Contato: %s,Contatti: %s,Связь: %s,İletişim: %s
