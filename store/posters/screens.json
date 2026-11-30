@@ -1,6 +1,6 @@
 {
-  "game_version": "0.1.6",
-  "commit": "e75cfdb",
+  "game_version": "0.4.3",
+  "commit": "0bfa7ff",
   "origin": "upper left; xywh in final pixels",
   "replace": "Resize each full 1080x1920 raw screenshot to screen_xywh without cropping. Paste it at (x,y) on an opaque RGB canvas, then alpha-composite the corresponding RGBA base over the canvas.",
   "feature": {
@@ -199,5 +199,6 @@
       ],
       "imagegen_source": "exec-a5c72c44-5cc3-4878-a693-34175e49eec2.png"
     }
-  ]
+  ],
+  "raw_note": "2026-11-30 重截：0.4.3 试玩包，1080×1920（headless Edge 574×1058 窗口 + cdp 2 倍截图）；连击图取机器人代打连拍里「Nice! / 漂亮！」那一帧（en f100、zh f86）；第 3 张换成第 135 关（冰冻 + 难关）"
 }
