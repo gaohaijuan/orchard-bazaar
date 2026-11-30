@@ -24,6 +24,19 @@ interface RopeView {
   lock: Node | null;
 }
 
+/** 动画中按下的手指（docs/01 第 3 节「动画中的触摸」）：按当时画面上的绳记下，动画一结束接着执行 */
+interface PendingTouch {
+  id: number | null;
+  /** 按下时画面上按在哪根绳（按绳当时的位置判断，动画里绳可能正在滑），按下的点 */
+  rope: number;
+  start: Vec3;
+  /** 手指现在（或松开时）的位置 */
+  cur: Vec3;
+  /** 已经松手；松手时画面上在哪根绳上 */
+  ended: boolean;
+  endRope: number;
+}
+
 interface Grab {
   from: number;
   first: number;
@@ -87,6 +100,7 @@ export class Board {
   private marks: Node;
   private spots: { rope: number; node: Node }[] = [];
   private grab: Grab | null = null;
+  private pending: PendingTouch | null = null;
   /** 正在播动画：先不收手势 */
   private busyUntil = 0;
   /** 有绳退场、剩下的绳滑到新位置：滑完的时刻。到点时把每根绳、竹竿摆正（滑动被别的动画打断也不会停在旧位置）；0 = 没有 */
@@ -115,6 +129,7 @@ export class Board {
     this.node.on(Node.EventType.TOUCH_END, (e: EventTouch) => this.touchEnd(e));
     this.node.on(Node.EventType.TOUCH_CANCEL, (e: EventTouch) => {
       // 拖着时只认拿起的那根手指；点选模式（悬着等点目标）任何取消都放回去
+      if (this.pending && e.getID() === this.pending.id) this.pending = null;
       if (this.grab && !this.grab.picked && e.getID() !== this.grab.touch) return;
       this.cancelGrab();
     });
@@ -128,6 +143,31 @@ export class Board {
       this.settleAt = 0;
       this.settle();
     }
+    if (this.pending && !this.busy) this.replayPending();
+  }
+
+  /** 动画播完：把动画里按下的那次触摸接着做完（手指还按着 = 拿起跟手；拖完松手了 = 放到松手的绳；点了一下 = 拿起悬着） */
+  private replayPending(): void {
+    const t = this.pending as PendingTouch;
+    this.pending = null;
+    if (!this.hooks.canTouch()) return;
+    this.startAt(t.rope, t.start.y, t.cur, t.id);
+    const g = this.grab;
+    if (!g || g.picked || !t.ended) return;
+    if (Math.hypot(t.cur.x - t.start.x, t.cur.y - t.start.y) > TAP_SLOP) {
+      if (t.endRope >= 0 && t.endRope !== g.from) this.tryDrop(t.endRope);
+      else this.cancelGrab();
+    } else this.holdPicked(g);
+  }
+
+  /** 画面上 (x, y) 落在哪根绳：按绳节点现在的位置（动画里绳在滑，和 ropeAt 的最终位置不一样） */
+  private ropeShownAt(x: number, y: number): number {
+    const row = this.rows === 2 && y < this.h / 2 - this.bandH ? 1 : 0;
+    for (let i = 0; i < this.s.ropes.length; i++) {
+      const v = this.views[i];
+      if (this.s.ropes[i] && v && v.root.isValid && this.rowOf(i) === row && Math.abs(x - v.root.position.x) <= this.colW / 2) return i;
+    }
+    return -1;
   }
 
   /** 每根绳摆回它该在的位置、竹竿恢复原宽（退场滑动的收尾；玩家点了收盆后马上又点别处、动画被打断时，绳会停在旧位置，提示圈就对不上了） */
@@ -258,6 +298,8 @@ export class Board {
 
   /** 整个重画（开局、撤销、加绳、复活）。intro = 开局的进场：花架先出，盆和花从左到右落下 */
   build(s: GameState, intro = false): void {
+    // 重画（新开局、撤销）：动画里记下的那次触摸作废（绳号可能已经对不上）
+    this.pending = null;
     this.cancelGrab(false);
     this.lift.destroyAllChildren();
     this.lines.destroyAllChildren();
@@ -415,11 +457,22 @@ export class Board {
   }
 
   private touchStart(e: EventTouch): void {
-    if (!this.hooks.canTouch() || this.busy) return;
+    if (!this.hooks.canTouch()) return;
+    const p = this.local(e);
+    // 动画里按下：先记下来，动画一结束接着做（原来直接作废，手快的玩家觉得点了没反应）
+    if (this.busy) {
+      if (!this.pending && !(this.grab && !this.grab.picked)) {
+        this.pending = { id: e.getID(), rope: this.ropeShownAt(p.x, p.y), start: p.clone(), cur: p.clone(), ended: false, endRope: -1 };
+      }
+      return;
+    }
     // 拖着的时候第二根手指按下：不管
     if (this.grab && !this.grab.picked) return;
-    const p = this.local(e);
-    const rope = this.ropeAt(p.x, p.y);
+    this.startAt(this.ropeAt(p.x, p.y), p.y, p, e.getID());
+  }
+
+  /** 在第 rope 根绳上按下（y 决定按在第几朵，p 是手指现在的位置）：点选模式下是放到这根绳，否则拿起这一段 */
+  private startAt(rope: number, y: number, p: Vec3, touch: number | null): void {
     // 点选模式：已经拿着一段，点了另一根绳 = 放到那根绳
     if (this.grab && this.grab.picked) {
       const g = this.grab;
@@ -431,7 +484,7 @@ export class Board {
       if (rope === g.from) return;
     }
     if (rope < 0) return;
-    const first = this.cellAt(rope, p.y);
+    const first = this.cellAt(rope, y);
     if (first < 0) return;
     if (!Rules.canGrab(this.s, rope, first)) {
       const v = this.views[rope];
@@ -445,7 +498,7 @@ export class Board {
       if (f) fx.shake(f, 4);
       return;
     }
-    this.pick(rope, first, p, e.getID());
+    this.pick(rope, first, p, touch);
   }
 
   private pick(from: number, first: number, start: Vec3, touch: number | null): void {
@@ -469,6 +522,10 @@ export class Board {
   }
 
   private touchMove(e: EventTouch): void {
+    if (this.pending && e.getID() === this.pending.id) {
+      this.pending.cur = this.local(e);
+      return;
+    }
     const g = this.grab;
     if (!g || g.picked || e.getID() !== g.touch) return;
     const p = this.local(e);
@@ -506,27 +563,38 @@ export class Board {
     return true;
   }
 
+  /** 点了一下：拿起来悬着，等着点目标绳（每根能放的绳上出落点圈） */
+  private holdPicked(g: Grab): void {
+    g.picked = true;
+    this.views.forEach((_v, i) => {
+      if (i !== g.from && Rules.canDrop(this.s, g.from, g.first, i)) this.addSpots(i, g.nodes.length);
+    });
+    g.nodes.forEach((n, k) => {
+      Tween.stopAllByTarget(n);
+      tween(n)
+        .to(0.1, { position: new Vec3(g.base[k].x, g.base[k].y + this.cfg.pickLift, 0), scale: new Vec3(this.cfg.liftScale, this.cfg.liftScale, 1) })
+        .start();
+    });
+  }
+
   /** 手里拿着的那一段（pick 之后读；直接读 this.grab 会被前面的判空收窄成 null） */
   private heldGrab(): Grab | null {
     return this.grab;
   }
 
   private touchEnd(e: EventTouch): void {
+    if (this.pending && e.getID() === this.pending.id && !this.pending.ended) {
+      const p = this.local(e);
+      this.pending.cur = p;
+      this.pending.ended = true;
+      this.pending.endRope = this.ropeShownAt(p.x, p.y);
+      return;
+    }
     const g = this.grab;
     // 只认拿起这段花的那根手指：第二根手指抬起不算落子
     if (!g || g.picked || e.getID() !== g.touch) return;
     if (!g.dragging) {
-      // 点了一下：拿起来悬着，等着点目标绳（每根能放的绳上出落点圈）
-      g.picked = true;
-      this.views.forEach((_v, i) => {
-        if (i !== g.from && Rules.canDrop(this.s, g.from, g.first, i)) this.addSpots(i, g.nodes.length);
-      });
-      g.nodes.forEach((n, k) => {
-        Tween.stopAllByTarget(n);
-        tween(n)
-          .to(0.1, { position: new Vec3(g.base[k].x, g.base[k].y + this.cfg.pickLift, 0), scale: new Vec3(this.cfg.liftScale, this.cfg.liftScale, 1) })
-          .start();
-      });
+      this.holdPicked(g);
       return;
     }
     const lp = this.local(e);
