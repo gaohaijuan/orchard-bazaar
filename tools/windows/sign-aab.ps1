@@ -23,9 +23,10 @@ try {
 } finally {
     Remove-Item Env:OB_UPLOAD_PASS -ErrorAction SilentlyContinue
 }
-$v = Invoke-Native { & (Join-Path $jdk 'bin\jarsigner.exe') -verify -verbose:summary -certs $Out 2>&1 }
+# 系统是中文时 jarsigner 输出中文，校验和取指纹都强制英文输出再匹配
+$v = Invoke-Native { & (Join-Path $jdk 'bin\jarsigner.exe') '-J-Duser.language=en' '-J-Duser.country=US' -verify -verbose:summary -certs $Out 2>&1 }
 if (!($v -match 'jar verified')) { throw 'jarsigner -verify 没通过' }
-$cert = Invoke-Native { & (Join-Path $jdk 'bin\keytool.exe') -printcert -jarfile $Out 2>&1 } | Select-String 'SHA256:|SHA1:' | ForEach-Object { $_.Line.Trim() }
+$cert = Invoke-Native { & (Join-Path $jdk 'bin\keytool.exe') '-J-Duser.language=en' '-J-Duser.country=US' -printcert -jarfile $Out 2>&1 } | Select-String 'SHA256:|SHA1:' | ForEach-Object { $_.Line.Trim() }
 $hash = (Get-FileHash $Out -Algorithm SHA256).Hash
 Write-Output ($cert | ForEach-Object { "CERT $_" })
 Write-Output "SIGNED file=$Out bytes=$((Get-Item $Out).Length) sha256=$hash"
