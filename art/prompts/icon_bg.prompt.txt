@@ -1,0 +1,2 @@
+The background layer of an Android adaptive app icon: only a smooth warm radial gradient, exactly the background colors of the attached reference image without any of its objects: a soft light creamy-yellow glow #FFF1C2 in the center, honey orange #FFC25A around it, rich orange #F08A1C toward the edges. Perfectly smooth, no objects, no fruit, no bar, no ropes, no sparkles, no pattern, no texture, no vignette lines. Square image.
+No text, no letters, no numbers, no watermark, no logos, no UI.
