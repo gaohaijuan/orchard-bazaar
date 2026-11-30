@@ -7,6 +7,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
+# keytool / jarsigner 把提示写到 stderr：Windows PowerShell 5 在 Stop 下会把它当错误中断，调原生命令时改成 Continue、只看退出码
+function Invoke-Native([scriptblock]$b) { $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; try { & $b } finally { $ErrorActionPreference = $old } }
 $jdk = @($env:JAVA_HOME, 'C:\work\android\jdk\jdk-17.0.21+9') | Where-Object { $_ -and (Test-Path (Join-Path $_ 'bin\jarsigner.exe')) } | Select-Object -First 1
 if (!$jdk) { throw '找不到 JDK（jarsigner）' }
 $p12 = Join-Path $Vault 'orchardbazaar-upload.p12'
@@ -16,14 +18,14 @@ if (!(Test-Path $Aab)) { throw "没有 AAB：$Aab" }
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $env:OB_UPLOAD_PASS = [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($dp), $null, 'CurrentUser'))
 try {
-    & (Join-Path $jdk 'bin\jarsigner.exe') -keystore $p12 -storetype PKCS12 -storepass:env OB_UPLOAD_PASS -sigalg SHA256withRSA -digestalg SHA-256 -signedjar $Out $Aab upload 2>&1 | Out-Null
+    Invoke-Native { & (Join-Path $jdk 'bin\jarsigner.exe') -keystore $p12 -storetype PKCS12 -storepass:env OB_UPLOAD_PASS -sigalg SHA256withRSA -digestalg SHA-256 -signedjar $Out $Aab upload 2>&1 | Out-Null }
     if ($LASTEXITCODE -ne 0) { throw "jarsigner 失败（$LASTEXITCODE）" }
 } finally {
     Remove-Item Env:OB_UPLOAD_PASS -ErrorAction SilentlyContinue
 }
-$v = & (Join-Path $jdk 'bin\jarsigner.exe') -verify -verbose:summary -certs $Out 2>&1
+$v = Invoke-Native { & (Join-Path $jdk 'bin\jarsigner.exe') -verify -verbose:summary -certs $Out 2>&1 }
 if (!($v -match 'jar verified')) { throw 'jarsigner -verify 没通过' }
-$cert = & (Join-Path $jdk 'bin\keytool.exe') -printcert -jarfile $Out 2>&1 | Select-String 'SHA256:|SHA1:' | ForEach-Object { $_.Line.Trim() }
+$cert = Invoke-Native { & (Join-Path $jdk 'bin\keytool.exe') -printcert -jarfile $Out 2>&1 } | Select-String 'SHA256:|SHA1:' | ForEach-Object { $_.Line.Trim() }
 $hash = (Get-FileHash $Out -Algorithm SHA256).Hash
 Write-Output ($cert | ForEach-Object { "CERT $_" })
 Write-Output "SIGNED file=$Out bytes=$((Get-Item $Out).Length) sha256=$hash"
