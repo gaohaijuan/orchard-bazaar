@@ -1,10 +1,10 @@
-# 果园集市 Android 申报依据表 · 0.4.5（versionCode 36）
+# 果园集市 Android 申报依据表 · 0.4.6（versionCode 37）
 
 > 用途：Play「应用内容」各项（隐私政策、应用访问权限、广告、内容分级、目标受众、数据安全、广告 ID、政府 / 金融 / 健康、交易者状态）和商店设置的依据。只写这个包里**实际启用**的内容。
 > 标记：✅ = 已在包、代码或模拟器日志里核实；📄 = 依据官方文档；首版，没有「与上一版差异」。编写 2026-11-30。
 
 ## 0. 包
-- **0.4.5（versionCode 36）相对 0.4.3 只改了应用图标（第 5 轮蓝底，安卓自适应三层）和商店图，代码、清单、SDK、权限不变，下面各节照旧适用。** 签名包路径和 SHA-256 打包后补在本节末。
+- **0.4.6（versionCode 37）相对 0.4.3：应用图标换成第 5 轮蓝底（安卓自适应三层）；QA 包加 UMP 调试地区开关（只认 .qa 包名，正式包不读）。清单、SDK、权限、数据收集不变，下面各节照旧适用。** 签名包路径和 SHA-256 打包后补在本节末。
 - 签名 AAB：`E:\work\orchard-android\0.4.3\orchardbazaar-v0.4.3-release-signed.aab`，68709719 字节，SHA-256 `A59703DA0D76675C3CA65533AD62A800E080C616CD6FE18DC09FA26FD9DE875C` ✅；提交 `0bfa7ff`。
 - 包名 `com.tengdagames.orchardbazaar`，versionCode 34，versionName 0.4.3，minSdk 24，targetSdk 36 ✅（Play 后台读出）。
 - 上传证书 SHA-256 `29:EF:C1:8E:CA:6C:E0:FC:17:4A:19:B1:85:20:B2:E6:3B:E6:88:E0:11:76:73:CA:EA:C1:22:B9:40:4F:45:1A` ✅（Play 应用签名开着）。

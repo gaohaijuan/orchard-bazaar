@@ -33,6 +33,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.ump.ConsentDebugSettings;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
@@ -216,11 +217,38 @@ final class GameAds {
         send("game.consent", required ? "{\"privacy\":true}" : "{\"privacy\":false}");
     }
 
+    /** 只有 QA 包（包名以 .qa 结尾）：应用外部目录里放了 ump_eea.txt 就把 UMP 调试地区设成欧洲经济区，
+     * 用来在国内的模拟器 / 真机上测欧洲的同意、不同意、撤回（基准 07 第 6b 节）。文件每行一个测试设备哈希 ID
+     * （logcat 里 UMP 首次请求会打印；模拟器不用填）。放法：adb push ump_eea.txt /sdcard/Android/data/<包名>/files/，
+     * 清数据会连这个文件一起删，所以先清数据、再 push、再启动。正式包包名没有 .qa，这里永远返回 null。 */
+    private static ConsentDebugSettings qaDebugGeography() {
+        try {
+            if (!activity.getPackageName().endsWith(".qa")) return null;
+            java.io.File f = new java.io.File(activity.getExternalFilesDir(null), "ump_eea.txt");
+            if (!f.exists()) return null;
+            ConsentDebugSettings.Builder b = new ConsentDebugSettings.Builder(activity)
+                .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA);
+            byte[] buf = new byte[(int) Math.min(f.length(), 4096)];
+            try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { int n = in.read(buf); if (n < 0) n = 0; buf = java.util.Arrays.copyOf(buf, n); }
+            for (String line : new String(buf, "UTF-8").split("\\s+")) {
+                if (!line.isEmpty()) b.addTestDeviceHashedId(line.trim());
+            }
+            Log.i(TAG, "UMP debug geography EEA (qa)");
+            return b.build();
+        } catch (Exception e) {
+            Log.w(TAG, "UMP debug geography skipped: " + e);
+            return null;
+        }
+    }
+
     private static void askConsentThenStart() {
         if ("off".equals(route)) return;
         ConsentInformation info = UserMessagingPlatform.getConsentInformation(activity);
         // 未满 18 岁标 TFUA（低于同意年龄）：UMP 不弹同意表
-        ConsentRequestParameters params = new ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent("child".equals(route)).build();
+        ConsentRequestParameters.Builder pb = new ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent("child".equals(route));
+        ConsentDebugSettings dbg = qaDebugGeography();
+        if (dbg != null) pb.setConsentDebugSettings(dbg);
+        ConsentRequestParameters params = pb.build();
         info.requestConsentInfoUpdate(activity, params,
             () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, formError -> {
                 consentRetry = RETRY_FIRST;
