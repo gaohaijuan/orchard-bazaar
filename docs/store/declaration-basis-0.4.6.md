@@ -4,7 +4,8 @@
 > 标记：✅ = 已在包、代码或模拟器日志里核实；📄 = 依据官方文档；首版，没有「与上一版差异」。编写 2026-11-30。
 
 ## 0. 包
-- **0.4.6（versionCode 37）相对 0.4.3：应用图标换成第 5 轮蓝底（安卓自适应三层）；QA 包加 UMP 调试地区开关（只认 .qa 包名，正式包不读）。清单、SDK、权限、数据收集不变，下面各节照旧适用。** 签名包路径和 SHA-256 打包后补在本节末。
+- **0.4.6（versionCode 37）相对 0.4.3：应用图标换成第 5 轮蓝底（安卓自适应三层）；QA 包加 UMP 调试地区开关（只认 .qa 包名，正式包不读）。清单、SDK、权限、数据收集不变，下面各节照旧适用。** 
+- **0.4.6 签名 AAB**：`E:\work\orchard-android\0.4.6\orchardbazaar-v0.4.6-release-signed.aab`，69114053 字节，SHA-256 `55BB0960A6E429AFEE85F257BC005C7B34A5FAE2381E7788B0D2D6156B92FA0C` ✅；提交 `4741ba9`；包内 storeRelease=true、正式激励广告位、正式 AdMob 应用 ID ✅。以下 0.4.3 的一行为旧记录。
 - 签名 AAB：`E:\work\orchard-android\0.4.3\orchardbazaar-v0.4.3-release-signed.aab`，68709719 字节，SHA-256 `A59703DA0D76675C3CA65533AD62A800E080C616CD6FE18DC09FA26FD9DE875C` ✅；提交 `0bfa7ff`。
 - 包名 `com.tengdagames.orchardbazaar`，versionCode 34，versionName 0.4.3，minSdk 24，targetSdk 36 ✅（Play 后台读出）。
 - 上传证书 SHA-256 `29:EF:C1:8E:CA:6C:E0:FC:17:4A:19:B1:85:20:B2:E6:3B:E6:88:E0:11:76:73:CA:EA:C1:22:B9:40:4F:45:1A` ✅（Play 应用签名开着）。
@@ -65,4 +66,6 @@
 ## 9. 验收
 - 0.3.1：模拟器三档年龄、广告模式、统计开关、清单 ✅（`.incoming-star-ring/android-0.3.1/evidence/report.txt`）。
 - 0.4.3：模拟器冷启动、字体、设置页、无崩溃 ✅；12 种语言缩字 0 ✅；上架包 `storeRelease=true`（没有测试模式、机器人代打）✅。
-- 未测：真机从 Play 安装后看激励广告（共享红米空闲时补测）。
+- 0.4.6（2026-11-30，模拟器 claude_qa_34，QA 包）：全新安装后启动器里的自适应图标正常；冷启动无崩溃；实际通过第 1 关，结算前出年龄题；选 18+ 后广告 SDK 就绪（adult）；强行结束再开，进度（第 2 关、金币）和年龄答案都在；商店看测试激励广告到「Reward granted」，金币 +200、今日次数减 1 ✅。正式 AAB 合并清单逐项核对（无 debuggable / testOnly，usesCleartextTraffic=false，权限同第 1 节，无 MobileAdsInitProvider，exported 齐全），包内无密钥文件 ✅。
+- 欧洲同意弹窗**未能在模拟器上验证**：QA 包按 ump_eea.txt 设了 UMP 调试地区 EEA 并加了测试设备哈希 ID（日志 `UMP debug geography EEA (qa)`），UMP 仍回「不需要同意」、不弹表（AdMob 消息 2026-11-30 刚改过并重新发布）。待真机复测。
+- 未测：真机从 Play 安装后看激励广告（0.4.6 传内测后在共享红米上测）。
