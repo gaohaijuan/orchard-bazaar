@@ -5,7 +5,9 @@
 
 - iOS：native/engine/ios/Images.xcassets/AppIcon.appiconset/*.png（按 Contents.json 的尺寸，不带透明，App Store 要求）
        native/engine/ios/LaunchScreenBackground.png（启动屏：背景铺满、图标居中，和游戏里的加载页一样）
-- Android：native/engine/android/res/mipmap-*/ic_launcher.png（圆角）
+- Android：native/engine/android/res/mipmap-*/ic_launcher.png（圆角，Android 7 及以下）；
+  有 art/approved/logo/icon_fg_1024.png（主体，透明底，主体在中间 61% 内）和 icon_bg_1024.png（背景）时再出自适应图标：
+  mipmap-*/ic_launcher_foreground|background|monochrome.png（108dp）+ mipmap-anydpi-v26/ic_launcher.xml（Android 8+；单色层按主体剪影生成，主题图标用）
 - 商店：store/images/icon/app_store_1024.png、google_play_512.png
 """
 import json
@@ -66,6 +68,39 @@ def android() -> None:
     print('android 5 icons')
 
 
+FG = REPO / 'art/approved/logo/icon_fg_1024.png'
+BGL = REPO / 'art/approved/logo/icon_bg_1024.png'
+
+
+def adaptive() -> None:
+    """安卓自适应图标（03 第 6.3 节：前景 / 背景各 432 的格子里主体在中间 264 内；单色层是主体剪影）"""
+    if not (FG.exists() and BGL.exists()):
+        print('没有 icon_fg_1024.png / icon_bg_1024.png，跳过自适应图标')
+        return
+    fg = Image.open(FG).convert('RGBA')
+    bg = Image.open(BGL).convert('RGB')
+    mono = Image.new('RGBA', fg.size, (255, 255, 255, 0))
+    mono.putalpha(fg.getchannel('A'))
+    for name, px in {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}.items():
+        folder = ENGINE / f'android/res/mipmap-{name}'
+        folder.mkdir(parents=True, exist_ok=True)
+        fg.resize((px, px), Image.LANCZOS).save(folder / 'ic_launcher_foreground.png')
+        bg.resize((px, px), Image.LANCZOS).save(folder / 'ic_launcher_background.png')
+        mono.resize((px, px), Image.LANCZOS).save(folder / 'ic_launcher_monochrome.png')
+    any_dpi = ENGINE / 'android/res/mipmap-anydpi-v26'
+    any_dpi.mkdir(parents=True, exist_ok=True)
+    (any_dpi / 'ic_launcher.xml').write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <background android:drawable="@mipmap/ic_launcher_background" />\n'
+        '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
+        '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />\n'
+        '</adaptive-icon>\n',
+        encoding='utf-8',
+    )
+    print('android adaptive icon')
+
+
 def store() -> None:
     out = REPO / 'store/images/icon'
     out.mkdir(parents=True, exist_ok=True)
@@ -83,5 +118,6 @@ def windows() -> None:
 if __name__ == '__main__':
     ios()
     android()
+    adaptive()
     store()
     windows()
