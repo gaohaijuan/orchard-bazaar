@@ -1,6 +1,6 @@
 # 果园集市（Orchard Bazaar: Fruit Sort）隐私政策
 
-Android 0.3.0（21）及以后版本 · 生效日期 2026 年 11 月 29 日
+Android 0.3.0（21）及以后版本 · 生效日期 2026 年 11 月 30 日
 
 本政策适用于 Google Play 上的《Orchard Bazaar: Fruit Sort》（果园集市），包名 `com.tengdagames.orchardbazaar`。运营方为郑州腾达游戏科技有限公司，在 Google Play 上显示为 Tengda Games。隐私联系邮箱：tengdagames@gmail.com。
 

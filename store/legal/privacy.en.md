@@ -1,6 +1,6 @@
 # Orchard Bazaar: Fruit Sort Privacy Policy
 
-Android 0.3.0 (21) and later · Effective 29 November 2026
+Android 0.3.0 (21) and later · Effective 30 November 2026
 
 This policy covers Orchard Bazaar: Fruit Sort on Google Play, package `com.tengdagames.orchardbazaar`. The operator is 郑州腾达游戏科技有限公司, listed on Google Play as Tengda Games. Our privacy contact is tengdagames@gmail.com.
 
