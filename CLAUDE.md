@@ -93,3 +93,7 @@ node client/tools/i18n.mjs     # strings.csv → strings.json
 - **Linux 开发机只写代码**：构建、试玩、截图、界面验收、打包一律去 Mac 上做（Node 的检查、单测、关卡校验、金币模拟在 Linux 上跑）。用户的 Mac 是 Orca 环境 `Mac-Image-Worker`，AI 用 `orca` CLI 驱动，不需要用户手动操作（`docs/05` 第 9 节）。
 - **代码同步只走 git**：Linux 上提交并推送，Mac 上 `git checkout -- client && git pull --ff-only`（`./run.sh` 会自动做）。Mac 上除 git 同步、`./run.sh`、`./package.sh` 外不改文件、不装软件、不碰别的项目。
 - **交给用户测试**：Mac 上 `./run.sh lan`，把打印的内网地址发给用户；服务留着，用户说测完再关。测完关掉自己开的终端和试玩进程。
+- **win-orca（Windows）上的规矩**（主人 2026-11-30 定）：
+  - 重活（Cocos 构建、Gradle、签名、开 Cocos 编辑器、开安卓模拟器）同一时间只许一个项目做：先 `powershell -NoProfile -ExecutionPolicy Bypass -File E:\work\_tools\buildlock.ps1 acquire orchard-bazaar`，做完（成功失败都算）马上 `release orchard-bazaar`，`status` 查看；锁 2 小时自动失效，一次别超过 2 小时。`tools/windows/` 的 `build-web-play.ps1`、`build-android.ps1`、`sign-aab.ps1` 已经用 `heavy-lock.ps1` 在 try/finally 里拿锁、放锁，并把进程降到 BelowNormal（Gradle `--max-workers` ≤ 4）。只读查看、改代码、在 Linux 上的轻活不用排队。
+  - 不在主人桌面弹窗口：能命令行构建就不开编辑器；模拟器 `-no-window`，浏览器无窗口；必须开可见窗口先报狗腿子，一次开完、用完马上关；不留常驻进程和计划任务。
+- **测试自己做完、要真玩**：不找主人试玩、看截图。网页构建拷回 Linux，用会话里的 playwright / chrome-devtools（无窗口）真的玩：清数据从新装开始，走完引导，玩前 20 关或至少 15 分钟，每个页面和按钮都实际用（签到、任务、转盘、每日挑战、收藏册、无尽、设置、隐私 / 协议链接、激励广告入口、同意和年龄流程），抽查多语言文字溢出。交「试玩体验」（手感、反馈、节奏难度、流程、Bug，按最想改的 3 件事排序附修法），截图只当 Bug 证据放 `.playwright-mcp/`（不进仓库）。红米只做最终验收。

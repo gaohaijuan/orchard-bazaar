@@ -2,6 +2,8 @@
 # powershell -NoProfile -ExecutionPolicy Bypass -File tools\windows\build-android.ps1 -Mode qa
 param([Parameter(Mandatory)][ValidateSet('qa', 'aab')][string]$Mode)
 $ErrorActionPreference = 'Stop'
+# win-orca 重活排队（heavy-lock.ps1）：Cocos 和 Gradle 在锁里、BelowNormal 优先级跑
+. (Join-Path $PSScriptRoot 'heavy-lock.ps1')
 $utf8 = [Text.UTF8Encoding]::new($false)
 $engine = 'C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe'
 $work = 'E:\work'
@@ -129,6 +131,7 @@ $out = Join-Path $work "orchard-android\$($game.version)"
 $log = Join-Path $out ("logs\{0}-{1}" -f $Mode, (Get-Date -Format yyyyMMdd-HHmmss-fff))
 New-Item -ItemType Directory -Force -Path (Split-Path $log), "$out\evidence" | Out-Null
 
+Enter-HeavyWork
 try {
     foreach ($key in $buildEnv.Keys) {
         $envBefore[$key] = [Environment]::GetEnvironmentVariable($key)
@@ -225,16 +228,18 @@ try {
     Copy-Item -LiteralPath $artifact -Destination $dest -Force
     Write-Host "RESULT file=$dest bytes=$((Get-Item -LiteralPath $dest).Length) sha256=$((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash)"
 } finally {
-    Step '7 还原构建写过的文件'
-    foreach ($key in $envBefore.Keys) { [Environment]::SetEnvironmentVariable($key, $envBefore[$key]) }
-    if ($gsCopy -and (Test-Path -LiteralPath $gsCopy)) { Remove-Item -LiteralPath $gsCopy -Force }
-    if ($restoreClient) {
-        git -C $repo checkout -- client
-        if ($LASTEXITCODE -ne 0) { throw '还原 client 失败' }
-    }
-    if ($stage) {
-        try { Remove-BuildDirectory $work $stage }
-        catch { Write-Warning "临时目录清理失败：$buildRoot（$($_.Exception.Message)）" }
-    }
+    try {
+        Step '7 还原构建写过的文件'
+        foreach ($key in $envBefore.Keys) { [Environment]::SetEnvironmentVariable($key, $envBefore[$key]) }
+        if ($gsCopy -and (Test-Path -LiteralPath $gsCopy)) { Remove-Item -LiteralPath $gsCopy -Force }
+        if ($restoreClient) {
+            git -C $repo checkout -- client
+            if ($LASTEXITCODE -ne 0) { throw '还原 client 失败' }
+        }
+        if ($stage) {
+            try { Remove-BuildDirectory $work $stage }
+            catch { Write-Warning "临时目录清理失败：$buildRoot（$($_.Exception.Message)）" }
+        }
+    } finally { Exit-HeavyWork }
 }
 Write-Host 'build-android DONE'

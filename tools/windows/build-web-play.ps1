@@ -11,6 +11,8 @@ param(
     [switch]$NoShortcut
 )
 $ErrorActionPreference = 'Stop'
+# win-orca 重活排队（heavy-lock.ps1）：Cocos 构建在锁里、BelowNormal 优先级跑
+. (Join-Path $PSScriptRoot 'heavy-lock.ps1')
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $client = Join-Path $repo 'client'
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
@@ -34,7 +36,10 @@ Write-Output "VERSION=$version COMMIT=$commit NAME=$name"
 Step '2 清缓存后构建 web-mobile（Cocos 成功的退出码是 36）'
 foreach ($d in 'library', 'temp', 'build\web-mobile') { $p = Join-Path $client $d; if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force } }
 $argsLine = '--project "' + $client + '" --build "configPath=' + (Join-Path $client 'build-config\web-mobile.json') + '"'
-$proc = Start-Process -FilePath $Engine -ArgumentList $argsLine -Wait -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log.stdout.log" -RedirectStandardError "$log.stderr.log"
+Enter-HeavyWork
+try {
+    $proc = Start-Process -FilePath $Engine -ArgumentList $argsLine -Wait -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log.stdout.log" -RedirectStandardError "$log.stderr.log"
+} finally { Exit-HeavyWork }
 Write-Output "COCOS_EXIT=$($proc.ExitCode) LOG=$log.stdout.log"
 if ($proc.ExitCode -ne 36) { throw "Cocos 构建退出码 $($proc.ExitCode)，期望 36（看 $log.stdout.log）" }
 $broken = Get-ChildItem -LiteralPath (Join-Path $client 'assets') -Recurse -Filter *.meta | Select-String -SimpleMatch '"importer": "*"' -List

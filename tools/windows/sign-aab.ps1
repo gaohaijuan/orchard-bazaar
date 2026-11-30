@@ -6,6 +6,8 @@ param(
     [string]$Vault = 'E:\Vault\OrchardBazaar-PlaySigning'
 )
 $ErrorActionPreference = 'Stop'
+# win-orca 重活排队（heavy-lock.ps1）：签名在锁里跑
+. (Join-Path $PSScriptRoot 'heavy-lock.ps1')
 Add-Type -AssemblyName System.Security
 # keytool / jarsigner 把提示写到 stderr：Windows PowerShell 5 在 Stop 下会把它当错误中断，调原生命令时改成 Continue、只看退出码
 function Invoke-Native([scriptblock]$b) { $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; try { & $b } finally { $ErrorActionPreference = $old } }
@@ -17,11 +19,13 @@ if (!(Test-Path $p12) -or !(Test-Path $dp)) { throw "没有上传密钥：$Vault
 if (!(Test-Path $Aab)) { throw "没有 AAB：$Aab" }
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $env:OB_UPLOAD_PASS = [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($dp), $null, 'CurrentUser'))
+Enter-HeavyWork
 try {
     Invoke-Native { & (Join-Path $jdk 'bin\jarsigner.exe') -keystore $p12 -storetype PKCS12 -storepass:env OB_UPLOAD_PASS -sigalg SHA256withRSA -digestalg SHA-256 -signedjar $Out $Aab upload 2>&1 | Out-Null }
     if ($LASTEXITCODE -ne 0) { throw "jarsigner 失败（$LASTEXITCODE）" }
 } finally {
     Remove-Item Env:OB_UPLOAD_PASS -ErrorAction SilentlyContinue
+    Exit-HeavyWork
 }
 # 系统是中文时 jarsigner 输出中文，校验和取指纹都强制英文输出再匹配
 $v = Invoke-Native { & (Join-Path $jdk 'bin\jarsigner.exe') '-J-Duser.language=en' '-J-Duser.country=US' -verify -verbose:summary -certs $Out 2>&1 }
