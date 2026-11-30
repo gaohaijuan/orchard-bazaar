@@ -1,0 +1,2 @@
+The background layer of an Android adaptive app icon: only a smooth vertical gradient with exactly the background colors of the attached reference image and none of its objects: light sky blue #7FD6FF at the top to deeper blue #2F9BEF at the bottom. Perfectly smooth, no bright spot in the center, no objects, no fruit, no bar, no ropes, no sparkles, no pattern, no texture. Square image.
+No text, no letters, no numbers, no watermark, no logos, no UI.
