@@ -96,4 +96,5 @@ node client/tools/i18n.mjs     # strings.csv → strings.json
 - **win-orca（Windows）上的规矩**（主人 2026-11-30 定）：
   - 重活（Cocos 构建、Gradle、签名、开 Cocos 编辑器、开安卓模拟器）同一时间只许一个项目做：先 `powershell -NoProfile -ExecutionPolicy Bypass -File E:\work\_tools\buildlock.ps1 acquire orchard-bazaar`，做完（成功失败都算）马上 `release orchard-bazaar`，`status` 查看；锁 2 小时自动失效，一次别超过 2 小时。`tools/windows/` 的 `build-web-play.ps1`、`build-android.ps1`、`sign-aab.ps1` 已经用 `heavy-lock.ps1` 在 try/finally 里拿锁、放锁，并把进程降到 BelowNormal（Gradle `--max-workers` ≤ 4）。只读查看、改代码、在 Linux 上的轻活不用排队。
   - 不在主人桌面弹窗口：能命令行构建就不开编辑器；模拟器 `-no-window`，浏览器无窗口；必须开可见窗口先报狗腿子，一次开完、用完马上关；不留常驻进程和计划任务。
+- **长时间批量计算放夜里**（主人 2026-11-30 定）：预计超过 10 分钟的批量计算（关卡出题、可解校验和体检、`eco-sim` 等数值模拟、整套自动测试）放到夜里 01:00–08:00 跑；白天只跑 10 分钟以内的小批量，并行最多 4，用 `nice -n 19`。急件（当天送审要用）白天跑要先报狗腿子。
 - **测试自己做完、要真玩**：不找主人试玩、看截图。网页构建拷回 Linux，用会话里的 playwright / chrome-devtools（无窗口）真的玩：清数据从新装开始，走完引导，玩前 20 关或至少 15 分钟，每个页面和按钮都实际用（签到、任务、转盘、每日挑战、收藏册、无尽、设置、隐私 / 协议链接、激励广告入口、同意和年龄流程），抽查多语言文字溢出。交「试玩体验」（手感、反馈、节奏难度、流程、Bug，按最想改的 3 件事排序附修法），截图只当 Bug 证据放 `.playwright-mcp/`（不进仓库）。红米只做最终验收。
