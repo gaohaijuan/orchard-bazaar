@@ -25,14 +25,16 @@ export const RES = 3;
 
 export const COLOR = {
   white: new Color(255, 255, 255, 255),
-  navy: new Color(11, 42, 115, 255),
+  /** 场景上白字、黄字的描边（名字沿用底座的 navy；果园集市 2026-11-30 起是深棕，原来的深蓝和暖色画面不搭） */
+  navy: new Color(90, 42, 12, 255),
   ink: new Color(31, 86, 176, 255),
-  dim: new Color(0, 18, 60, 160),
+  /** 弹窗压暗、场景字影：暖深棕（2026-11-30 起；原来偏深蓝，弹窗后面的画面发冷） */
+  dim: new Color(38, 20, 6, 150),
   yellow: new Color(255, 214, 64, 255),
   red: new Color(255, 76, 64, 255),
   green: new Color(100, 230, 60, 255),
   gray: new Color(150, 162, 180, 255),
-  shadow: new Color(0, 20, 70, 140),
+  shadow: new Color(50, 25, 6, 140),
 };
 
 // ---------------------------------------------------------------- 面的「墨色」
@@ -53,14 +55,14 @@ export interface Ink {
 }
 
 export const INK = {
-  ink: hex('#1F56B0'),
+  ink: hex('#5B3416'),
   sub: hex('#A07A55'),
   blue: hex('#1B6FD1'),
   amber: hex('#D98200'),
 };
 
 const ON_DARK: Ink = { text: COLOR.white, accent: COLOR.yellow, glyph: null, outline: COLOR.navy };
-const ON_LIGHT: Ink = { text: INK.ink, accent: INK.amber, glyph: hex('#3F8DFF'), outline: null };
+const ON_LIGHT: Ink = { text: INK.ink, accent: INK.amber, glyph: hex('#8A5527'), outline: null };
 /** 平面的彩色部件（的新设计）：白字不描边，下面压一道和部件下边同色的实色 */
 const flatInk = (o: string, accent: Color = COLOR.white): Ink => ({ text: COLOR.white, accent, glyph: null, outline: null, depth: hex(o) });
 /**

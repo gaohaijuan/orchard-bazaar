@@ -98,7 +98,7 @@ export class MapPage extends Page {
     const low = box('low', n, pw, lowH);
     at(low, 0, 4 - ph / 2 + lowH / 2);
     const shade = img(low, 'kit/white', pw, lowH, 'shade');
-    (shade.getComponent(Sprite) as Sprite).color = new Color(10, 30, 70, 160);
+    (shade.getComponent(Sprite) as Sprite).color = new Color(40, 22, 8, 160);
     setInk(low, WHITE_INK);
     at(text(low, tr('MAP_RANGE', from, to), 28).node, 0, 24);
     if (open) {

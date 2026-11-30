@@ -94,7 +94,7 @@ export class DailyPage extends Page {
       if (i >= streak && !last) {
         const sp = ic.getComponent(Sprite) as Sprite;
         sp.grayscale = true;
-        sp.color = hex('#9CC8F0');
+        sp.color = hex('#D9BE96'); // 还没连到的星：灰度染暖米色（原来浅蓝，和果园画面不搭）
       }
       cells.push(c);
     }

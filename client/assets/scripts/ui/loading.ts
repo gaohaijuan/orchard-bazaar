@@ -11,8 +11,8 @@ type Table = Record<string, Record<string, string>>;
 const BAR_W = 520;
 const BAR_H = 36;
 const GREEN = new Color(76, 196, 62, 255);
-const TRACK = new Color(10, 40, 90, 150);
-const INK = new Color(18, 60, 120, 255);
+const TRACK = new Color(60, 32, 10, 150);
+const INK = new Color(91, 52, 22, 255);
 const WHITE = Color.WHITE;
 /** 小提示几秒换一条 */
 const TIP_SECONDS = 3;
@@ -79,7 +79,7 @@ export class LoadingView {
     this.root = root;
     // 底色先用蓝色，背景图读到再铺上
     const g0 = node('fill', root).addComponent(Graphics);
-    g0.fillColor = new Color(40, 150, 210, 255);
+    g0.fillColor = new Color(230, 160, 60, 255);
     g0.rect(-Screen.W / 2, -Screen.H / 2, Screen.W, Screen.H);
     g0.fill();
 
@@ -97,7 +97,7 @@ export class LoadingView {
     (this.tip.node.getComponent(UITransform) as UITransform).width = Screen.W - 80;
     this.tip.overflow = Label.Overflow.RESIZE_HEIGHT;
 
-    this.notice = label(root, '', 20, WHITE, new Color(10, 40, 90, 200));
+    this.notice = label(root, '', 20, WHITE, new Color(60, 32, 10, 200));
     this.notice.node.setPosition(0, Screen.bottom + 70, 0);
     this.version = label(root, '', 20, new Color(255, 255, 255, 200));
     this.version.horizontalAlign = Label.HorizontalAlign.RIGHT;

@@ -315,11 +315,11 @@ export class CollectPage extends Page {
   }
 }
 
-/** 剪影：灰度后染成浅蓝、半透明（没有的卡、没开的册子封面）。不用深色，锁定状态要干净 */
+/** 剪影：灰度后染成浅暖米色、半透明（2026-11-30 起；原来浅蓝）（没有的卡、没开的册子封面）。不用深色，锁定状态要干净 */
 function silhouette(n: Node): void {
   const sp = n.getComponent(Sprite) as Sprite;
   sp.grayscale = true;
-  sp.color = hex('#7FA6DA');
+  sp.color = hex('#D9BE96');
   opacity(n).opacity = 190;
 }
 

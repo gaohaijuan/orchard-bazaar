@@ -12,7 +12,7 @@ import { sfx } from '../services/audio';
 import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { COLOR, INK, at, box, button, fit, fmt, img, lazyImg, onTap, progressBar, redDot, slice, text } from '../ui/kit';
+import { COLOR, INK, at, box, button, fit, fmt, hex, img, lazyImg, onTap, progressBar, redDot, slice, text } from '../ui/kit';
 import { PrizeItem, prizeItems, revealCards, rewardPopup } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, enterStagger, pageHead, ui } from '../ui/shell';
@@ -152,7 +152,12 @@ export class TasksPage extends Page {
       const can = Tasks.canClaim(s, eco, scope, i, day);
       const c = img(panel, claimed ? 'icon/chest_open' : 'icon/chest', CHEST, CHEST, `tier${i}`);
       at(c, x, barY + 6);
-      if (!claimed && !can) (c.getComponent(Sprite) as Sprite).grayscale = true;
+      if (!claimed && !can) {
+        // 还没够分的宝箱：灰度再染暖米色（2026-11-30 起；纯灰像金属箱，和果园画面不搭）
+        const sp = c.getComponent(Sprite) as Sprite;
+        sp.grayscale = true;
+        sp.color = hex('#E6CFA8');
+      }
       if (can) {
         fx.wiggle(c, 7, 1.8);
         redDot(c, CHEST * 0.36, CHEST * 0.36);

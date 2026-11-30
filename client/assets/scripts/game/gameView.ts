@@ -1576,7 +1576,7 @@ export class GamePage extends Page {
     this.clearHint();
     const layer = box('tutor', this.stage, Screen.W * 2, Screen.H * 2);
     this.tutorNode = layer;
-    const shade = tint(layer, Screen.W * 2, Screen.H * 2, new Color(2, 16, 46, 160), 'shade');
+    const shade = tint(layer, Screen.W * 2, Screen.H * 2, new Color(30, 16, 4, 160), 'shade');
     blockInput(shade);
     opacity(shade).opacity = 0;
     tween(opacity(shade)).to(0.2, { opacity: 255 }).start();

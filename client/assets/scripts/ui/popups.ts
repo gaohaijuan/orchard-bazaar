@@ -20,7 +20,7 @@ import type { Btn } from './kit';
 import { at, box, button, COLOR, DARK_INK, fit, fmt, hex, img, INK, keyButton, onTap, opacity, setImg, setInk, slice, text, textWidth, twoLines } from './kit';
 
 /** 语言选择里没选中那一段的字色 */
-const SEG_DIM = hex('#5E86C0');
+const SEG_DIM = hex('#A07A55');
 import { openPopup, Popup } from './popup';
 import { fontFor, loadFrames, uiFont, useFont } from './res';
 import { Screen } from './screen';
@@ -949,7 +949,7 @@ export function revealCards(cards: CardResult[], done?: () => void): void {
   setInk(p.body, DARK_INK);
   // 亮卡是全屏时刻：背景压得更暗，下面的按钮、文字不抢眼
   const dim = p.root.getChildByName('dim')?.getComponent(Sprite);
-  if (dim) dim.color = new Color(0, 14, 44, 225);
+  if (dim) dim.color = new Color(30, 16, 4, 225);
   const epic = Cards.rank(App.config.eco, c.rarity) >= 3;
   const glow = fx.rays(p.body, 620);
   (glow.getComponent(Sprite) as Sprite).color = RARITY_GLOW[c.rarity] ?? COLOR.white;
