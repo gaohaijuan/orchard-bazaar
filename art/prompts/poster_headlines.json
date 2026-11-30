@@ -1,0 +1,15 @@
+{
+  "_comment": "商店竖图标题，每种语言一行 5 句（顺序 = shot1..5）。按当地休闲游戏说法写，模式名和局内 i18n/strings.csv 一致（H_FEAT_ENDLESS）。2026-11-30",
+  "en":    ["Sort fruits by color!", "Fill baskets, chain combos!", "160 juicy levels!", "Beat the clock in Endless!", "Collect 48 orchard cards!"],
+  "zh_CN": ["按颜色挂水果！", "装满篮子，连击不停！", "160 个多汁关卡！", "无尽模式，和时间赛跑！", "集齐 48 张果园卡！"],
+  "zh_TW": ["按顏色掛水果！", "裝滿籃子，連擊不停！", "160 個多汁關卡！", "無盡模式，和時間賽跑！", "集齊 48 張果園卡！"],
+  "ja":    ["色ごとにフルーツを仕分け！", "かごを満たして連続コンボ！", "みずみずしい160ステージ！", "無限モードでタイムアタック！", "果樹園カードを48枚集めよう！"],
+  "ko":    ["색깔별로 과일 정리!", "바구니 채우고 연속 콤보!", "상큼한 160 스테이지!", "무한 모드, 시간과 승부!", "과수원 카드 48장 모으기!"],
+  "de":    ["Obst nach Farben sortieren!", "Körbe füllen, Combos ketten!", "160 saftige Level!", "Endlos: Schlag die Uhr!", "Sammle 48 Obstgarten-Karten!"],
+  "fr":    ["Trie les fruits par couleur !", "Remplis les paniers, enchaîne les combos !", "160 niveaux juteux !", "Sans fin : bats le chrono !", "Collectionne 48 cartes du verger !"],
+  "es":    ["¡Ordena frutas por color!", "¡Llena cestas y encadena combos!", "¡160 niveles jugosos!", "¡Gana al reloj en Infinito!", "¡Colecciona 48 cartas del huerto!"],
+  "pt":    ["Separe as frutas por cor!", "Encha cestas, faça combos!", "160 fases suculentas!", "Vença o relógio no Infinito!", "Colecione 48 cartas do pomar!"],
+  "it":    ["Ordina la frutta per colore!", "Riempi i cesti, concatena combo!", "160 livelli succosi!", "Batti il tempo in Infinito!", "Colleziona 48 carte del frutteto!"],
+  "ru":    ["Сортируй фрукты по цвету!", "Наполняй корзины, делай комбо!", "160 сочных уровней!", "Забег на время!", "Собери 48 карт сада!"],
+  "tr":    ["Meyveleri renge göre ayır!", "Sepetleri doldur, kombo yap!", "160 sulu bölüm!", "Sonsuz modda zamanı yen!", "48 bahçe kartı topla!"]
+}
