@@ -357,6 +357,8 @@ export class Board {
       this.beams[row] = beam;
       if (row === 0) first = beam;
     }
+    // 阳光盆那根绳压在横板之上、别的绳之下（光圈大，见 buildRope）
+    for (const v of this.views) if (v && v.root.isValid && v.root.getChildByName('sun')) v.root.setSiblingIndex(this.beams.length);
     return first as Node;
   }
 
@@ -371,10 +373,12 @@ export class Board {
     const ropeTop = this.beamY - this.cfg.beamH / 2 - railDrop(this.cfg.beamH) + 3;
     const line = drawRope(root, ropeTop - (this.beamY - this.cfg.beamH / 2 - len - this.tail), r.pot, this.fc);
     at(line, 0, ropeTop);
-    // 阳光盆（收了它全场解冻，docs/01 1.6）：这一关有冰时，盆后面一圈光
+    // 阳光盆（收了它全场解冻，docs/01 1.6）：这一关有冰时，盆后面一圈光。
+    // 光比相邻绳的间距大，这根绳在 redraw 里排到别的绳后面，光只从缝里透出来、不盖住邻居的篮子和果子
     if (this.s.sun >= 0 && r.pot === this.s.sun && this.hasIce()) {
-      const sun = drawSunGlow(root, this.potW * 1.5);
+      const sun = drawSunGlow(root, this.potW * this.cfg.sunGlow);
       at(sun, 0, this.potY());
+      sun.setSiblingIndex(line.getSiblingIndex()); // 压在绳线后面
       tween(sun).by(8, { angle: -360 }).repeatForever().start();
     }
     const pot = this.buildPot(root, r.pot);

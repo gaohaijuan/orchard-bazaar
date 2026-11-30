@@ -523,6 +523,8 @@ export interface GameUiConfig {
     flowerOfCol: number;
     cellOfFlower: number;
     beamH: number;
+    /** 阳光盆后面那圈光的直径 / 盆宽 */
+    sunGlow: number;
     lineW: number;
     ropeTop: number;
     liftScale: number;
