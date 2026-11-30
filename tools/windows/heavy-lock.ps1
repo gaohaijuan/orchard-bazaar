@@ -10,8 +10,8 @@ $script:HeavyPriorityBefore = $null
 
 function Enter-HeavyWork {
     if (!(Test-Path -LiteralPath $script:HeavyLockTool)) { throw "缺排队锁脚本：$script:HeavyLockTool" }
-    $lines = & powershell -NoProfile -ExecutionPolicy Bypass -File $script:HeavyLockTool acquire $script:HeavyProject
-    $lines | ForEach-Object { Write-Host "buildlock $_" }
+    # 边等边打印（WAITING 每 30 秒一行），拿到后才往下走
+    $lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $script:HeavyLockTool acquire $script:HeavyProject | ForEach-Object { Write-Host "buildlock $_"; $_ })
     if (!($lines -match '^ACQUIRED')) { throw "没拿到排队锁：$($lines -join ' ')" }
     $me = Get-Process -Id $PID
     $script:HeavyPriorityBefore = $me.PriorityClass
