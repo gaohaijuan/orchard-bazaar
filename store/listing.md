@@ -1,6 +1,6 @@
 # 上架文案（Google Play 和 App Store）
 
-规矩见 `docs/06` 第 7 节。只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 `levels.json` 的 `total` = 160、收藏卡 `cards.json` = 48 张 8 册）。
+规矩见 `docs/06` 第 7 节。2026-11-30：水果换成 A 亮面卡通后局内没有苹果了（第一种是草莓），各语言说明开头的「差一颗苹果」改成草莓；收藏卡里的苹果派等卡名不变。只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 `levels.json` 的 `total` = 160、收藏卡 `cards.json` = 48 张 8 册）。
 字数上限按各商店当时的规定，提交前在后台再核一次（`python3 tools/store/check_listing.py` 按下面写的上限数一遍）。App 的每种语言一份（`game.json` 的 `languages.app`），按当地休闲游戏的说法写，不直译；道具、模式的叫法和游戏里一致（`i18n/strings.csv`）。
 
 - 包名：`com.tengdagames.orchardbazaar`
@@ -29,7 +29,7 @@ app-ads.txt 已放在开发者网站根目录 tengda-games-studio.pages.dev，�
 **Description**
 
 ```
-The basket is one apple short, but a whole string of fruit hangs below that apple. Which rope has room for them all?
+The basket is one strawberry short, but a whole string of fruit hangs below that strawberry. Which rope has room for them all?
 
 How to play
 • Pick up a fruit and everything hanging below it comes along. Drag the bunch to an empty rope or one whose tip matches the fruit you picked. Make sure the whole bunch fits.
@@ -118,7 +118,7 @@ There's no charge to play. The game includes ads and has no in-app purchases.
 **Description**
 
 ```
-あとひとつでかごがいっぱい。でも、そのりんごの下にはまだ果物がずらり。空のロープをうまく使って、収穫までの手順を考えよう。
+あとひとつでかごがいっぱい。でも、そのいちごの下にはまだ果物がずらり。空のロープをうまく使って、収穫までの手順を考えよう。
 
 遊び方
 • 果物をドラッグすると、その下の果物も全部ついてくるよ。先端の果物がつかんだ果物と同じ色なら、そこにつなげよう。全部が収まる空のロープに移してもいいよ。
@@ -147,7 +147,7 @@ There's no charge to play. The game includes ads and has no in-app purchases.
 **Description**
 
 ```
-사과 하나만 옮기면 한 바구니를 채울 수 있는데, 사과 아래로 과일이 줄줄이 달렸네요. 어느 줄에 자리를 내 주면 좋을까요?
+딸기 하나만 옮기면 한 바구니를 채울 수 있는데, 딸기 아래로 과일이 줄줄이 달렸네요. 어느 줄에 자리를 내 주면 좋을까요?
 
 플레이 방법
 • 과일 하나를 잡아 끌면 그 아래 과일까지 함께 움직여요. 잡은 과일과 같은 색이 끝에 달린 줄이나 빈 줄에 놓으세요. 한꺼번에 들어갈 자리가 있어야 해요.
@@ -176,7 +176,7 @@ There's no charge to play. The game includes ads and has no in-app purchases.
 **Description**
 
 ```
-Ausgerechnet am kürzesten Seil fehlt nur noch ein Apfel. Ein Blick aufs Nachbarseil lohnt sich, denn mit einer gut geplanten Ernte kannst du gleich die nächste vorbereiten.
+Ausgerechnet am kürzesten Seil fehlt nur noch eine Erdbeere. Ein Blick aufs Nachbarseil lohnt sich, denn mit einer gut geplanten Ernte kannst du gleich die nächste vorbereiten.
 
 So geht’s
 • Zieh eine Frucht mitsamt allem, was darunter hängt, an ein anderes Seil. Wähle ein leeres Seil oder eins, an dessen Ende eine Frucht derselben Farbe hängt wie die in deiner Hand.
@@ -263,7 +263,7 @@ Jugar es gratis. El juego contiene anuncios y no tiene compras integradas.
 **Description**
 
 ```
-Só falta uma maçã para completar a cesta. O detalhe é que tem mais fruta pendurada nela. Em qual corda cabe tudo?
+Só falta um morango para completar a cesta. O detalhe é que tem mais fruta pendurada nele. Em qual corda cabe tudo?
 
 Como jogar
 • Arraste uma fruta para levar junto todas as que estão penduradas abaixo dela. Use uma corda vazia ou uma que tenha na ponta uma fruta da mesma cor que a escolhida. O grupo todo precisa caber.
@@ -321,7 +321,7 @@ Il gioco è gratuito e contiene pubblicità. Non ci sono acquisti in-app.
 **Description**
 
 ```
-Бумажный пакет на верёвке вот-вот раскроется. Хочешь узнать, что внутри, или сначала соберёшь корзину яблок?
+Бумажный пакет на верёвке вот-вот раскроется. Хочешь узнать, что внутри, или сначала соберёшь корзину клубники?
 
 Как играть
 • Потяни за фрукт, и все фрукты под ним переместятся вместе с ним. Выбери пустую верёвку или ту, на конце которой висит фрукт того же цвета, что и выбранный. Для связки должно хватить места.
