@@ -11,7 +11,7 @@ param(
     [switch]$NoShortcut
 )
 $ErrorActionPreference = 'Stop'
-# win-orca 重活排队（heavy-lock.ps1）：Cocos 构建在锁里、BelowNormal 优先级跑
+# 打包进程降到 BelowNormal（heavy-lock.ps1）
 . (Join-Path $PSScriptRoot 'heavy-lock.ps1')
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $client = Join-Path $repo 'client'

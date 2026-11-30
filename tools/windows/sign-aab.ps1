@@ -6,7 +6,7 @@ param(
     [string]$Vault = 'E:\Vault\OrchardBazaar-PlaySigning'
 )
 $ErrorActionPreference = 'Stop'
-# win-orca 重活排队（heavy-lock.ps1）：签名在锁里跑
+# 签名进程降到 BelowNormal（heavy-lock.ps1）
 . (Join-Path $PSScriptRoot 'heavy-lock.ps1')
 Add-Type -AssemblyName System.Security
 # keytool / jarsigner 把提示写到 stderr：Windows PowerShell 5 在 Stop 下会把它当错误中断，调原生命令时改成 Continue、只看退出码

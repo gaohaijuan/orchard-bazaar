@@ -2,7 +2,7 @@
 # powershell -NoProfile -ExecutionPolicy Bypass -File tools\windows\build-android.ps1 -Mode qa
 param([Parameter(Mandatory)][ValidateSet('qa', 'aab')][string]$Mode)
 $ErrorActionPreference = 'Stop'
-# win-orca 重活排队（heavy-lock.ps1）：Cocos 和 Gradle 在锁里、BelowNormal 优先级跑
+# 打包进程降到 BelowNormal（heavy-lock.ps1）
 . (Join-Path $PSScriptRoot 'heavy-lock.ps1')
 $utf8 = [Text.UTF8Encoding]::new($false)
 $engine = 'C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe'
