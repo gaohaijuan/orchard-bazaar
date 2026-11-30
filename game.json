@@ -81,8 +81,8 @@
     "cloudEnv": "",
     "remoteUrl": ""
   },
-  "privacyPolicy": "https://tengda-games-studio.pages.dev/games/orchard-bazaar/privacy/en/",
-  "terms": "https://tengda-games-studio.pages.dev/games/orchard-bazaar/terms/en/",
+  "privacyPolicy": "https://www.tengdagames.com/games/orchard-bazaar/privacy/en/",
+  "terms": "https://www.tengdagames.com/games/orchard-bazaar/terms/en/",
   "_termsComment": "用户协议网页（设置 → 隐私与条款里打开；中文界面自动换成 /zh/）。工作室基线第 25 条：隐私政策、用户协议、联系方式都放设置里",
   "contactEmail": "tengdagames@gmail.com",
   "_contactEmailComment": "设置 → 隐私与条款里显示的联系邮箱（玩家要删除统计数据时连同统计 ID 发到这里，用户层技能 game-studio-pipeline 11 第 4.7 节）",

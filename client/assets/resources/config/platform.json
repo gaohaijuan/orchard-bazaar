@@ -13,7 +13,7 @@
     "ru": "Orchard Bazaar",
     "tr": "Orchard Bazaar"
   },
-  "version": "0.3.1",
+  "version": "0.4.7",
   "languages": {
     "app": [
       "en",
@@ -35,8 +35,8 @@
     ]
   },
   "adsEnabled": true,
-  "privacyPolicy": "https://tengda-games-studio.pages.dev/games/orchard-bazaar/privacy/en/",
-  "terms": "https://tengda-games-studio.pages.dev/games/orchard-bazaar/terms/en/",
+  "privacyPolicy": "https://www.tengdagames.com/games/orchard-bazaar/privacy/en/",
+  "terms": "https://www.tengdagames.com/games/orchard-bazaar/terms/en/",
   "contactEmail": "tengdagames@gmail.com",
   "store": {
     "android": "https://play.google.com/store/apps/details?id=com.tengdagames.orchardbazaar",
