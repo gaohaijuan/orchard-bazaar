@@ -875,6 +875,12 @@ const SKILL_TIP: Record<string, string> = { undo: 'BOOT_TIP_4', hint: 'BOOT_TIP_
  * 设置里的「玩法说明」：一页一条，左右翻。基本玩法 → 已经打到的关的说明（问号花、藤蔓锁……）→ 碰到过的特殊玩法 → 解锁了的道具。
  * 还没碰到的不剧透
  */
+/** 玩法说明的配图：游戏层用场上的贴图拼（game/tipArt.ts，Boot 里注册）；拼不出的（或没注册）用星星 */
+let tipArt: ((parent: Node, key: string) => Node | null) | null = null;
+export function setTipArt(f: (parent: Node, key: string) => Node | null): void {
+  tipArt = f;
+}
+
 export function helpPopup(): void {
   const s = App.save.data;
   const eco = App.config.eco;
@@ -905,8 +911,9 @@ export function helpPopup(): void {
     i = k;
     holder.destroyAllChildren();
     const [icon, key] = pages[k];
-    const ic = img(holder, icon, 170, 170, 'icon');
-    at(ic, 0, 110);
+    const art = icon === 'icon/star' && tipArt ? tipArt(holder, key) : null;
+    if (art) at(art, 0, 112);
+    else at(img(holder, icon, 170, 170, 'icon'), 0, 110);
     const l = text(holder, tr(key), 32, { width: 540 });
     at(l.node, 0, -70);
     pageNo.string = `${k + 1} / ${pages.length}`;

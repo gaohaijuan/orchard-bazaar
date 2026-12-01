@@ -11,6 +11,7 @@ import { LabPage } from './devtools/labPage';
 import * as TestMode from './devtools/testMode';
 import { lab } from './devtools/levelLab';
 import { applyTier, labHooks } from './game/labHooks';
+import { tipArt } from './game/tipArt';
 import { PlatformDebug } from './platform/platformDebug';
 import { mockAdView } from './ui/mockAd';
 import { CollectPage } from './pages/collect';
@@ -205,6 +206,8 @@ export class Boot extends Component {
     ui.register('map', () => new MapPage());
     ui.register('daily', () => new DailyPage());
     ui.register('wheel', () => new WheelPage());
+    // 设置里的玩法说明在界面层，配图要用场上的贴图拼（game/tipArt.ts），从这里交给它
+    Popups.setTipArt(tipArt);
     if (TestMode.isAvailable()) {
       ui.register('adtest', () => new AdTestPage());
       ui.register('lab', () => new LabPage(labHooks));

@@ -18,6 +18,7 @@ import * as Skills from '../core/meta/skills';
 import * as Tasks from '../core/meta/tasks';
 import { LoseReason, Status } from '../core/flower/rules';
 import type { GameState } from '../core/flower/rules';
+import { tipArt } from './tipArt';
 import * as Rules from '../core/flower/rules';
 import * as Endless from '../core/flower/endless';
 import { estimateSeconds } from '../core/flower/level';
@@ -315,9 +316,14 @@ function tipPopup(key: string, done: () => void): void {
   const isSkill = key.startsWith('skill_');
   const id = key.slice(6);
   const p = openPopup({ w: 600, h: 580, title: tr('MECH_TITLE'), onClose: done });
-  const icon = img(p.body, isSkill ? `icon/skill_${id}` : 'icon/star', 190, 190, 'icon');
-  at(icon, 0, 110);
-  fx.breathe(icon, 0.06, 1.2);
+  // 新玩法用场上的贴图拼一小块场地（game/tipArt.ts），道具用道具图标
+  const art = isSkill ? null : tipArt(p.body, key);
+  if (art) at(art, 0, 112);
+  else {
+    const icon = img(p.body, isSkill ? `icon/skill_${id}` : 'icon/star', 190, 190, 'icon');
+    at(icon, 0, 110);
+    fx.breathe(icon, 0.06, 1.2);
+  }
   const msg = isSkill ? tr('UI_SKILL_TRY', skillName(id)) : tr(key);
   const l = text(p.body, msg, 32, { width: 520 });
   at(l.node, 0, -72);
