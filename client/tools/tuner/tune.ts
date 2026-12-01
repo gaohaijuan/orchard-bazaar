@@ -23,7 +23,11 @@ const trials = Number(arg('trials', '80'));
 const dir = arg('dir', 'easier');
 const rerolls = Number(arg('rerolls', '0'));
 const tol = Number(arg('tol', '0.06'));
-const base = JSON.parse(readFileSync(join(CONFIG, 'levels.json'), 'utf8')) as LevelsConfig;
+/** 开局输（收不到 35% 就输）占比上限；超了的候选不算达标（docs/02 第 6 节体检同口径） */
+const maxEarly = Number(arg('maxEarly', '1'));
+const strong = arg('strong', '0') === '1';
+// base=<路径>：从另一份 levels.json 的参数起调（例如改动前的备份），默认用当前的
+const base = JSON.parse(readFileSync(arg('base', join(CONFIG, 'levels.json')), 'utf8')) as LevelsConfig;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fixed = Record<string, any>;
 const fixed0 = (base.fixed as Fixed[])[id - 1];
@@ -54,7 +58,11 @@ function apply(d: Delta): Fixed | null {
 const rows: { d: Delta; rate: number; ref: number; f: Fixed }[] = [];
 const list = dir === 'harder' ? harder : easier;
 // 换种子时只配几组温和的参数：先不动参数，再各方向一小步
-const gentle = rerolls > 0 ? (dir === 'harder' ? [{}, { free: -1 }, { hidden: 1 }, { free: -1, hidden: 1 }, { free: -2 }] : [{}, { hidden: -1 }, { waveHidden: -2 }, { breaks: -2 }]) : list;
+const gentle = rerolls > 0
+  ? dir === 'harder'
+    ? strong ? [{ free: -3 }, { free: -2, hidden: 1 }, { hidden: 2 }, { free: -1, hidden: 2 }, { free: -2, hidden: 2 }] : [{}, { free: -1 }, { hidden: 1 }, { free: -1, hidden: 1 }, { free: -2 }]
+    : [{}, { hidden: -1 }, { waveHidden: -2 }, { breaks: -2 }]
+  : list;
 search: for (const d0 of gentle) {
   for (let rr = 0; rr <= rerolls; rr++) {
     const d: Delta = rr ? { ...d0, reroll: rr } : d0;
@@ -68,11 +76,16 @@ search: for (const d0 of gentle) {
       console.log(`第 ${id} 关 ${JSON.stringify(d)} 摆不出有解的题`);
       continue;
     }
-    let win = 0;
-    for (let t = 0; t < trials; t++) if (playCasual(lv, 1000 + t).won) win++;
-    rows.push({ d, rate: win / trials, ref: lv.ref.length, f });
-    console.log(`第 ${id} 关 ${JSON.stringify(d).padEnd(36)} 随手玩 ${((100 * win) / trials).toFixed(0).padStart(3)}%  参考解 ${lv.ref.length} 步`);
-    if (rerolls > 0 && Math.abs(win / trials - target) <= tol) break search;
+    let win = 0, early = 0;
+    for (let t = 0; t < trials; t++) {
+      const r = playCasual(lv, 1000 + t);
+      if (r.won) win++;
+      else if (r.progress < 0.35) early++;
+    }
+    const ok = early / trials <= maxEarly;
+    rows.push({ d, rate: ok ? win / trials : -1, ref: lv.ref.length, f });
+    console.log(`第 ${id} 关 ${JSON.stringify(d).padEnd(36)} 随手玩 ${((100 * win) / trials).toFixed(0).padStart(3)}%  开局输 ${((100 * early) / trials).toFixed(0).padStart(3)}%  参考解 ${lv.ref.length} 步`);
+    if (rerolls > 0 && ok && Math.abs(win / trials - target) <= tol) break search;
   }
 }
 rows.sort((a, b) => Math.abs(a.rate - target) - Math.abs(b.rate - target));

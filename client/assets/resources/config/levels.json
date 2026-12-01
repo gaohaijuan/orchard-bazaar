@@ -21,6 +21,7 @@
    "legal": 2
   },
   {
+   "reroll": 1,
    "id": 2,
    "ropes": 6,
    "cap": 4,
@@ -69,12 +70,13 @@
    "legal": 12
   },
   {
+   "reroll": 1,
    "id": 5,
    "ropes": 7,
    "cap": 5,
    "colors": 9,
    "target": 12,
-   "free": 9,
+   "free": 7,
    "hidden": 0,
    "waveHidden": 0,
    "locks": 0,
@@ -149,6 +151,7 @@
    "legal": 26
   },
   {
+   "reroll": 4,
    "id": 10,
    "ropes": 6,
    "cap": 6,
@@ -165,6 +168,7 @@
    "legal": 32
   },
   {
+   "reroll": 2,
    "id": 11,
    "ropes": 6,
    "cap": 5,
@@ -243,13 +247,14 @@
    "legal": 26
   },
   {
+   "reroll": 1,
    "id": 15,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 10,
-   "free": 12,
-   "hidden": 0,
+   "free": 10,
+   "hidden": 1,
    "waveHidden": 0,
    "locks": 0,
    "emptyPots": 1,
@@ -333,12 +338,13 @@
    "legal": 15
   },
   {
+   "reroll": 4,
    "id": 20,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 10,
-   "free": 11,
+   "free": 9,
    "hidden": 6,
    "waveHidden": 7,
    "locks": 0,
@@ -438,13 +444,14 @@
    "legal": 14
   },
   {
+   "reroll": 2,
    "id": 25,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 10,
    "free": 11,
-   "hidden": 7,
+   "hidden": 8,
    "waveHidden": 6,
    "locks": 0,
    "emptyPots": 0,
@@ -527,12 +534,13 @@
    "legal": 8
   },
   {
+   "reroll": 2,
    "id": 30,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 11,
-   "free": 11,
+   "free": 8,
    "hidden": 0,
    "waveHidden": 0,
    "locks": 0,
@@ -600,6 +608,7 @@
    "legal": 9
   },
   {
+   "reroll": 5,
    "id": 34,
    "ropes": 6,
    "cap": 5,
@@ -616,12 +625,13 @@
    "legal": 9
   },
   {
+   "reroll": 11,
    "id": 35,
    "ropes": 6,
    "cap": 6,
    "colors": 8,
    "target": 10,
-   "free": 9,
+   "free": 7,
    "hidden": 0,
    "waveHidden": 0,
    "locks": 0,
@@ -673,7 +683,7 @@
    "colors": 8,
    "target": 10,
    "free": 10,
-   "hidden": 5,
+   "hidden": 4,
    "waveHidden": 6,
    "locks": 0,
    "countLocks": [
@@ -705,13 +715,14 @@
    "legal": 14
   },
   {
+   "reroll": 11,
    "id": 40,
    "ropes": 6,
    "cap": 6,
    "colors": 8,
    "target": 10,
-   "free": 11,
-   "hidden": 4,
+   "free": 10,
+   "hidden": 5,
    "waveHidden": 3,
    "locks": 0,
    "emptyPots": 0,
@@ -740,6 +751,7 @@
    "legal": 12
   },
   {
+   "reroll": 3,
    "id": 42,
    "ropes": 6,
    "cap": 5,
@@ -752,7 +764,7 @@
    "emptyPots": 0,
    "emptyPark": false,
    "fullRopes": 1,
-   "breaks": 15,
+   "breaks": 13,
    "legal": 15
   },
   {
@@ -794,12 +806,13 @@
    "legal": 11
   },
   {
+   "reroll": 3,
    "id": 45,
    "ropes": 7,
    "cap": 5,
    "colors": 8,
    "target": 10,
-   "free": 10,
+   "free": 8,
    "hidden": 2,
    "waveHidden": 5,
    "locks": 0,
@@ -884,12 +897,13 @@
    "legal": 16
   },
   {
+   "reroll": 2,
    "id": 50,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 10,
-   "free": 9,
+   "free": 7,
    "hidden": 0,
    "waveHidden": 0,
    "locks": 0,
@@ -935,6 +949,7 @@
    "legal": 8
   },
   {
+   "reroll": 9,
    "id": 53,
    "ropes": 7,
    "cap": 5,
@@ -972,12 +987,13 @@
    "legal": 9
   },
   {
+   "reroll": 1,
    "id": 55,
    "ropes": 7,
    "cap": 5,
    "colors": 8,
    "target": 10,
-   "free": 8,
+   "free": 6,
    "hidden": 0,
    "waveHidden": 0,
    "locks": 0,
@@ -1063,12 +1079,13 @@
    "legal": 24
   },
   {
+   "reroll": 5,
    "id": 60,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 10,
-   "free": 11,
+   "free": 8,
    "hidden": 4,
    "waveHidden": 7,
    "locks": 0,
@@ -1153,12 +1170,13 @@
    "legal": 22
   },
   {
+   "reroll": 4,
    "id": 65,
    "ropes": 6,
    "cap": 6,
    "colors": 8,
    "target": 10,
-   "free": 10,
+   "free": 7,
    "hidden": 0,
    "waveHidden": 0,
    "locks": 0,
@@ -1169,13 +1187,14 @@
    "legal": 15
   },
   {
+   "reroll": 2,
    "id": 66,
    "ropes": 7,
    "cap": 4,
    "colors": 9,
    "target": 12,
    "free": 8,
-   "hidden": 1,
+   "hidden": 0,
    "waveHidden": 6,
    "locks": 1,
    "countLocks": [
@@ -1246,13 +1265,14 @@
    "legal": 26
   },
   {
+   "reroll": 3,
    "id": 70,
    "ropes": 7,
    "cap": 5,
    "colors": 9,
    "target": 10,
-   "free": 10,
-   "hidden": 1,
+   "free": 9,
+   "hidden": 2,
    "waveHidden": 4,
    "locks": 0,
    "emptyPots": 1,
@@ -1336,6 +1356,7 @@
    "legal": 8
   },
   {
+   "reroll": 1,
    "id": 75,
    "ropes": 6,
    "cap": 6,
@@ -1419,12 +1440,13 @@
    "legal": 7
   },
   {
+   "reroll": 7,
    "id": 80,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 10,
-   "free": 10,
+   "free": 8,
    "hidden": 3,
    "waveHidden": 4,
    "locks": 0,
@@ -1470,13 +1492,14 @@
    "legal": 13
   },
   {
+   "reroll": 9,
    "id": 83,
    "ropes": 7,
    "cap": 5,
    "colors": 9,
    "target": 11,
    "free": 10,
-   "hidden": 9,
+   "hidden": 8,
    "waveHidden": 6,
    "locks": 3,
    "emptyPots": 1,
@@ -1507,12 +1530,13 @@
    "legal": 13
   },
   {
+   "reroll": 8,
    "id": 85,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 11,
-   "free": 11,
+   "free": 8,
    "hidden": 1,
    "waveHidden": 4,
    "locks": 0,
@@ -1558,6 +1582,7 @@
    "legal": 10
   },
   {
+   "reroll": 8,
    "id": 88,
    "ropes": 7,
    "cap": 5,
@@ -1593,13 +1618,14 @@
    "legal": 26
   },
   {
+   "reroll": 7,
    "id": 90,
    "ropes": 7,
    "cap": 5,
    "colors": 9,
    "target": 10,
-   "free": 9,
-   "hidden": 2,
+   "free": 8,
+   "hidden": 3,
    "waveHidden": 3,
    "locks": 0,
    "emptyPots": 0,
@@ -1682,12 +1708,13 @@
    "legal": 15
   },
   {
+   "reroll": 5,
    "id": 95,
    "ropes": 6,
    "cap": 6,
    "colors": 8,
    "target": 10,
-   "free": 9,
+   "free": 8,
    "hidden": 5,
    "waveHidden": 4,
    "locks": 0,
@@ -1734,6 +1761,7 @@
    "legal": 12
   },
   {
+   "reroll": 7,
    "id": 98,
    "ropes": 7,
    "cap": 5,
@@ -1769,12 +1797,13 @@
    "legal": 7
   },
   {
+   "reroll": 1,
    "id": 100,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 10,
-   "free": 11,
+   "free": 10,
    "hidden": 4,
    "waveHidden": 1,
    "locks": 0,
@@ -1862,12 +1891,13 @@
    "legal": 11
   },
   {
+   "reroll": 2,
    "id": 105,
    "ropes": 6,
    "cap": 6,
    "colors": 8,
    "target": 10,
-   "free": 11,
+   "free": 10,
    "hidden": 3,
    "waveHidden": 5,
    "locks": 0,
@@ -1878,6 +1908,7 @@
    "legal": 15
   },
   {
+   "reroll": 2,
    "id": 106,
    "ropes": 7,
    "cap": 4,
@@ -1955,13 +1986,14 @@
    "legal": 8
   },
   {
+   "reroll": 7,
    "id": 110,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 11,
-   "free": 11,
-   "hidden": 0,
+   "free": 9,
+   "hidden": 1,
    "waveHidden": 0,
    "locks": 0,
    "emptyPots": 1,
@@ -2038,13 +2070,14 @@
    "legal": 12
   },
   {
+   "reroll": 10,
    "id": 115,
    "ropes": 7,
    "cap": 5,
    "colors": 8,
    "target": 10,
-   "free": 9,
-   "hidden": 5,
+   "free": 8,
+   "hidden": 6,
    "waveHidden": 0,
    "locks": 0,
    "emptyPots": 0,
@@ -2127,13 +2160,14 @@
    "legal": 11
   },
   {
+   "reroll": 6,
    "id": 120,
    "ropes": 6,
    "cap": 6,
    "colors": 8,
    "target": 10,
-   "free": 9,
-   "hidden": 5,
+   "free": 8,
+   "hidden": 6,
    "waveHidden": 3,
    "locks": 0,
    "emptyPots": 0,
@@ -2216,12 +2250,13 @@
    "legal": 8
   },
   {
+   "reroll": 4,
    "id": 125,
    "ropes": 7,
    "cap": 5,
    "colors": 9,
    "target": 10,
-   "free": 9,
+   "free": 7,
    "hidden": 0,
    "waveHidden": 0,
    "locks": 0,
@@ -2255,6 +2290,7 @@
    "legal": 12
   },
   {
+   "reroll": 2,
    "id": 127,
    "ropes": 6,
    "cap": 5,
@@ -2267,7 +2303,7 @@
    "emptyPots": 0,
    "emptyPark": true,
    "fullRopes": 3,
-   "breaks": 15,
+   "breaks": 13,
    "legal": 24,
    "ice": 3
   },
@@ -2312,6 +2348,7 @@
    "frozenPots": 1
   },
   {
+   "reroll": 2,
    "id": 130,
    "ropes": 6,
    "cap": 6,
@@ -2409,12 +2446,13 @@
    "frozenPots": 1
   },
   {
+   "reroll": 9,
    "id": 135,
    "ropes": 6,
    "cap": 6,
    "colors": 9,
    "target": 11,
-   "free": 11,
+   "free": 8,
    "hidden": 0,
    "waveHidden": 0,
    "locks": 0,
@@ -2498,12 +2536,13 @@
    "frozenPots": 1
   },
   {
+   "reroll": 1,
    "id": 140,
    "ropes": 7,
    "cap": 5,
    "colors": 8,
    "target": 10,
-   "free": 9,
+   "free": 8,
    "hidden": 5,
    "waveHidden": 0,
    "locks": 0,
@@ -2593,6 +2632,7 @@
    "frozenPots": 1
   },
   {
+   "reroll": 5,
    "ropes": 10,
    "cap": 4,
    "colors": 10,
@@ -2690,7 +2730,7 @@
    "cap": 4,
    "colors": 10,
    "target": 14,
-   "free": 8,
+   "free": 7,
    "hidden": 2,
    "waveHidden": 3,
    "locks": 0,
@@ -2783,11 +2823,12 @@
    "frozenPots": 1
   },
   {
+   "reroll": 1,
    "ropes": 10,
    "cap": 4,
    "colors": 10,
    "target": 14,
-   "free": 8,
+   "free": 7,
    "hidden": 3,
    "waveHidden": 3,
    "locks": 0,
@@ -2881,12 +2922,13 @@
    "frozenPots": 1
   },
   {
+   "reroll": 7,
    "ropes": 10,
    "cap": 4,
    "colors": 10,
    "target": 14,
-   "free": 8,
-   "hidden": 3,
+   "free": 6,
+   "hidden": 4,
    "waveHidden": 3,
    "locks": 0,
    "emptyPots": 0,
