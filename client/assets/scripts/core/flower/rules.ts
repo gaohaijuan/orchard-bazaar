@@ -1,6 +1,6 @@
 // 花串串的规则（docs/01 第 1 节）。纯逻辑：不碰节点、时间、存储、Math.random。
 // 界面调 move / addRope / revive / tick，拿回事件列表照着播动画；规则立即结算。
-import { ANY_LOCK, cloneRope, emptyPark, FlowerLevel, Move, NO_LOCK, PARK, Rope, RopeDef, ropeFromDef } from './types';
+import { ANY_LOCK, cloneRope, emptyPark, FlowerLevel, Move, NO_LOCK, PARK, Rope, RopeDef, ropeFromDef, tied } from './types';
 
 export enum Status {
   PLAYING,
@@ -28,6 +28,8 @@ export type GameEvent =
   | { type: 'collect'; rope: number; color: number; count: number }
   | { type: 'replace'; rope: number; next: Rope | null }
   | { type: 'unlock'; rope: number }
+  /** 绑结断开（docs/01 1.10）：rope 绳上 cells 这几朵（上面那朵的下标，按断开后的局面）和下面那朵不再绑着 */
+  | { type: 'untie'; rope: number; cells: number[] }
   | { type: 'addRope'; rope: number }
   | { type: 'win' }
   | { type: 'lose'; reason: LoseReason };
@@ -157,6 +159,7 @@ export function loadState(lv: FlowerLevel, d: SavedState | null | undefined): Ga
     }
     if (!r || !Array.isArray(r.f) || !Array.isArray(r.hid) || !Array.isArray(r.ice) || r.hid.length !== r.f.length || r.ice.length !== r.f.length) return null;
     if (r.id !== undefined && (!Array.isArray(r.id) || r.id.length !== r.f.length)) return null;
+    if (r.tie !== undefined && (!Array.isArray(r.tie) || r.tie.length !== r.f.length)) return null;
     s.ropes.push(cloneRope(r));
   }
   s.waves = lv.waves;
@@ -213,14 +216,14 @@ export function maxCap(s: GameState): number {
   return s.ropes.reduce((m, r) => (r ? Math.max(m, r.cap) : m), 0);
 }
 
-/** 这一朵（及以下的整段）能拿起来吗：绳在、没锁就行（问号花也能随整段拿走，docs/01 1.3） */
+/** 这一朵（及以下的整段）能拿起来吗：绳在、没锁就行（问号花也能随整段拿走，docs/01 1.3）；绑着的一对里下面那朵拿不起来（1.10） */
 export function canGrab(s: GameState, rope: number, first: number): boolean {
   const r = s.ropes[rope];
-  return !!r && r.lock === NO_LOCK && first >= 0 && first < r.f.length;
+  return !!r && r.lock === NO_LOCK && first >= 0 && first < r.f.length && !tied(r, first - 1);
 }
 
 /** 这一局用到的特殊玩法（特殊挑战开局按这个弹说明，docs/01 4.16）：整串互换、冰冻（冰冻花 / 冰冻盆，阳光盆一起讲）、同关不同容量、双排绳 */
-export type Mechanic = 'swap' | 'ice' | 'cap' | 'rows';
+export type Mechanic = 'swap' | 'ice' | 'cap' | 'rows' | 'tie';
 export function mechanics(s: GameState): Mechanic[] {
   const out: Mechanic[] = [];
   const live = s.ropes.filter((r): r is Rope => !!r);
@@ -228,6 +231,7 @@ export function mechanics(s: GameState): Mechanic[] {
   if (live.some((r) => r.frozen || r.ice.some((x) => x))) out.push('ice');
   if (new Set(live.map((r) => r.cap)).size > 1) out.push('cap');
   if (s.rows > 1) out.push('rows');
+  if (live.some((r) => r.tie?.some((x) => x)) || s.waves.some((w) => w?.tie?.length)) out.push('tie');
   return out;
 }
 
@@ -282,15 +286,39 @@ export function moveRaw(s: GameState, from: number, first: number, to: number): 
     [src.hid, dst.hid] = [dst.hid, src.hid];
     [src.ice, dst.ice] = [dst.ice, src.ice];
     [src.id, dst.id] = [dst.id, src.id];
+    [src.tie, dst.tie] = [dst.tie, src.tie];
     const ev: GameEvent[] = [{ type: 'move', from, first, to, count }, { type: 'swap', a: from, b: to }];
+    // 对调的两串都动了：两串里的绑结都断（docs/01 1.10）
+    untie(dst, to, 0, ev);
+    untie(src, from, 0, ev);
     return ev.concat(resolve(s));
   }
+  const base = dst.f.length;
   dst.f.push(...src.f.splice(first));
   dst.hid.push(...src.hid.splice(first));
   dst.ice.push(...src.ice.splice(first));
   if (src.id && dst.id) dst.id.push(...src.id.splice(first));
+  if (src.tie || dst.tie) {
+    const moved = src.tie ? src.tie.splice(first) : [];
+    dst.tie = (dst.tie ?? new Array<boolean>(base).fill(false)).concat(moved.length ? moved : new Array<boolean>(count).fill(false));
+  }
   const ev: GameEvent[] = [{ type: 'move', from, first, to, count }];
+  // 挪成了的这一段里的绑结全断
+  untie(dst, to, base, ev);
   return ev.concat(resolve(s));
+}
+
+/** r 绳从第 from 朵往下的绑结全部断开，有断的就出一个 untie 事件 */
+function untie(r: Rope, rope: number, from: number, ev: GameEvent[]): void {
+  if (!r.tie) return;
+  const cells: number[] = [];
+  for (let k = from; k < r.tie.length; k++) {
+    if (r.tie[k]) {
+      r.tie[k] = false;
+      cells.push(k);
+    }
+  }
+  if (cells.length) ev.push({ type: 'untie', rope, cells });
 }
 
 /** 结算：反复「绳尾的问号花翻开 → 收满了的盆 → 换绳 → 解锁（收够要求的盆数）」，直到没有可收的 */
@@ -381,6 +409,7 @@ export function legalMoves(s: GameState): Move[] {
     const r = s.ropes[from];
     if (!r || r.lock !== NO_LOCK) continue;
     for (let first = r.f.length - 1; first >= 0; first--) {
+      if (tied(r, first - 1)) continue;
       let parkSeen = false;
       for (let to = 0; to < n; to++) {
         const d = s.ropes[to];
@@ -401,6 +430,7 @@ export function hasMove(s: GameState): boolean {
     const r = s.ropes[from];
     if (!r || r.lock !== NO_LOCK) continue;
     for (let first = r.f.length - 1; first >= 0; first--) {
+      if (tied(r, first - 1)) continue;
       for (let to = 0; to < n; to++) if (canDrop(s, from, first, to)) return true;
     }
   }
@@ -461,12 +491,24 @@ export function fillPot(s: GameState, rope: number): GameEvent[] {
   const cells: [number, number][] = cand.slice(0, missing).map(([k, j]) => [k, j]);
   // 从后往前删，下标不乱
   const moved: number[] = [];
+  const broke = new Map<number, Set<number>>();
   for (const [k, j] of cells.slice().sort((a, b) => b[1] - a[1])) {
     const o = s.ropes[k] as Rope;
     o.f.splice(j, 1);
     o.hid.splice(j, 1);
     o.ice.splice(j, 1);
     if (o.id) moved.push(...o.id.splice(j, 1));
+    if (o.tie) {
+      // 抽走的果子上下的绑结一起断（上面那朵不会和更下面的绑上）
+      // 之前记下的（更靠下的）下标跟着往上挪一格
+      const b = new Set(Array.from(broke.get(k) ?? []).map((x) => (x >= j ? x - 1 : x)));
+      if (o.tie[j - 1]) {
+        o.tie[j - 1] = false;
+        b.add(j - 1);
+      }
+      o.tie.splice(j, 1);
+      broke.set(k, b);
+    }
   }
   while (missing-- > 0) {
     r.f.push(r.pot);
@@ -475,6 +517,7 @@ export function fillPot(s: GameState, rope: number): GameEvent[] {
     if (r.id) r.id.push(moved.pop() ?? s.nextId++);
   }
   const ev: GameEvent[] = [{ type: 'fill', rope, cells }];
+  for (const [k, b] of broke) if (b.size) ev.push({ type: 'untie', rope: k, cells: Array.from(b).sort((x, y) => x - y) });
   return ev.concat(resolve(s), check(s));
 }
 
@@ -526,7 +569,7 @@ export function key(s: GameState): string {
     }
     // 带上容量：同关不同容量时，同一个绳位先后换上容量不同的绳，花一样也不是同一个局面（复查反馈：去重键原来不含容量）
     k += r.lock === NO_LOCK ? `|${r.pot}${r.frozen ? '*' : ''}~${r.cap}:` : `|${r.pot}${r.frozen ? '*' : ''}~${r.cap},${r.lock}/${collectedFor(s, r.lock)}:`;
-    for (let i = 0; i < r.f.length; i++) k += (r.hid[i] ? '?' : '') + (r.ice[i] ? '*' : '') + r.f[i] + '.';
+    for (let i = 0; i < r.f.length; i++) k += (r.hid[i] ? '?' : '') + (r.ice[i] ? '*' : '') + r.f[i] + (tied(r, i) ? '-' : '.');
   }
   return k;
 }

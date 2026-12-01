@@ -387,6 +387,10 @@ export interface LevelParams {
   /** 开局几朵冰冻花、几个冰冻盆（docs/01 1.6；阳光盆的颜色由出题器从没锁的开局彩盆里挑）；不给 = 0 */
   ice?: number;
   frozenPots?: number;
+  /** 绑在一起的果子（docs/01 1.10）：开局绑几对、其中几对混色、换绳里一共绑几对 */
+  ties?: number;
+  tieMixed?: number;
+  waveTies?: number;
   /** 开局一共有几种合法的走法（同一批候选里挑最接近的，见 LevelsConfig.pick）。不给 = 不挑，第一个有解的就用 */
   legal?: number;
   /** 开局各绳相邻两朵不同色的次数（混得多碎），至少这么多；摆完后在没上锁的开局绳之间换花来凑。不给 = 不调 */

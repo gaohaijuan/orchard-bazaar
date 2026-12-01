@@ -301,6 +301,44 @@ export function drawIce(parent: Node | null, d: number, name = 'ice'): Node {
   return g.node;
 }
 
+/** 麻绳结的颜色（绑在一起的果子，docs/01 1.10）：浅麻色芯、深棕描边 */
+export const TWINE = new Color(214, 170, 104, 255);
+const TWINE_EDGE = new Color(122, 74, 30, 255);
+
+/**
+ * 绑在一起的果子（docs/01 1.10）：两颗果子中间一个麻绳结——两股麻绳交叉缠住上下两颗、中间打个结、垂两根短头。
+ * d 是果子直径，gap 是上下两颗中心的距离；节点原点在两颗中间（挂在上面那颗下面 gap/2 处，跟着它一起拖）
+ */
+export function drawKnot(parent: Node | null, d: number, gap: number, name = 'knot'): Node {
+  const g = pen(parent, name, d, gap);
+  const w = d * 0.2;
+  const h = gap * 0.42;
+  const strands = (lw: number, c: Color): void => {
+    g.lineWidth = lw;
+    g.strokeColor = c;
+    g.lineCap = Graphics.LineCap.ROUND;
+    g.moveTo(-w, h);
+    g.quadraticCurveTo(w * 0.6, 0, -w * 0.9, -h);
+    g.moveTo(w, h);
+    g.quadraticCurveTo(-w * 0.6, 0, w * 0.9, -h);
+    // 两根短头
+    g.moveTo(0, -d * 0.04);
+    g.lineTo(d * 0.16, -d * 0.16);
+    g.moveTo(0, -d * 0.04);
+    g.lineTo(-d * 0.12, -d * 0.19);
+    g.stroke();
+  };
+  strands(Math.max(5, d * 0.12), TWINE_EDGE);
+  strands(Math.max(3, d * 0.065), TWINE);
+  g.fillColor = TWINE_EDGE;
+  g.circle(0, 0, d * 0.105);
+  g.fill();
+  g.fillColor = TWINE;
+  g.circle(0, d * 0.01, d * 0.07);
+  g.fill();
+  return g.node;
+}
+
 /** 冰冻盆：盖在盆上的一层半透明冰（宽 w 高 h，中心在节点原点），上沿一溜白霜 */
 export function drawFrost(parent: Node | null, w: number, h: number, name = 'frost'): Node {
   const g = pen(parent, name, w, h);

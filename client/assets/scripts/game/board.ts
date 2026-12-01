@@ -5,10 +5,10 @@ import { Color, EventTouch, Node, Sprite, Tween, UITransform, Vec3, tween } from
 import type { GameUiConfig } from '../core/config';
 import * as Rules from '../core/flower/rules';
 import type { GameEvent, GameState } from '../core/flower/rules';
-import { Move, NO_LOCK, PARK, Rope } from '../core/flower/types';
+import { Move, NO_LOCK, PARK, Rope, tied } from '../core/flower/types';
 import * as fx from '../ui/fx';
 import { at, box, hex, img, opacity, slice, TAP_SLOP } from '../ui/kit';
-import { drawBeam, drawFlower, drawFrost, drawIce, drawOutline, drawPot, drawRope, drawSpot, drawSunGlow, COIN_ROPE, isCoin, lighten, POT_ASPECT, RAIL_K, RAIL_SEAT, railDrop } from './draw';
+import { drawBeam, drawFlower, drawFrost, drawIce, drawKnot, drawOutline, TWINE, drawPot, drawRope, drawSpot, drawSunGlow, COIN_ROPE, isCoin, lighten, POT_ASPECT, RAIL_K, RAIL_SEAT, railDrop } from './draw';
 import { drawFullPot, fullPotLift, propVine } from './props';
 
 type BoardCfg = GameUiConfig['board'];
@@ -386,6 +386,8 @@ export class Board {
     if (r.frozen) at(drawFrost(pot, this.potW * 0.92, this.potH * 0.8), 0, 0);
     const flowers = r.f.map((c, k) => this.buildFlower(root, r.hid[k] ? -1 : c, k));
     r.ice.forEach((frozen, k) => frozen && flowers[k] && drawIce(flowers[k], this.flower * 1.04));
+    // 绑在一起的果子（docs/01 1.10）：绳结挂在上面那颗下面，拖的时候跟着走
+    r.tie?.forEach((t, k) => t && flowers[k] && at(drawKnot(flowers[k], this.flower, this.cellH), 0, -this.cellH / 2));
     let lock: Node | null = null;
     if (r.lock !== NO_LOCK) lock = this.buildLock(root, r, len);
     return { root, glow, pot, line, flowers, lock };
@@ -493,6 +495,9 @@ export class Board {
     if (!Rules.canGrab(this.s, rope, first)) {
       const v = this.views[rope];
       if (v) fx.shake(v.lock ?? v.flowers[first] ?? v.root, 6);
+      // 按到绑着的一对里下面那颗：上面那颗一起震（docs/01 1.10）
+      const r = this.s.ropes[rope];
+      if (v && !v.lock && r && tied(r, first - 1) && v.flowers[first - 1]) fx.shake(v.flowers[first - 1], 6);
       this.hooks.sound('error');
       return;
     }
@@ -990,6 +995,12 @@ export class Board {
             fx.sparkle(this.lift, this.ropeX(e.rope), this.cellY(e.cell, e.rope), 6, this.flower * 0.8, lighten(this.colorOf(e.color), 0.3), 24);
           });
         }
+      } else if (e.type === 'untie') {
+        // 绳结断开：结在重画时已经没了，原处崩出几点麻色碎屑
+        fx.delay(this.node, free, () => {
+          this.hooks.sound('card');
+          for (const k of e.cells) fx.sparkle(this.lift, this.ropeX(e.rope), this.cellY(k, e.rope) - this.cellH / 2, 7, this.flower * 0.9, TWINE, 22);
+        });
       } else if (e.type === 'unlock') {
         const x = this.ropeX(e.rope);
         fx.delay(this.node, free, () => {

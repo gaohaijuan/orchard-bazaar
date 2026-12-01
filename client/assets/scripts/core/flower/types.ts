@@ -27,6 +27,8 @@ export interface RopeDef {
   ice?: number[];
   /** 冰冻盆：能挂花、拿花，不能收盆；收到阳光盆时解冻 */
   frozen?: boolean;
+  /** 绑在一起的果子（docs/01 1.10）：哪几朵和下面那一朵绑着（写上面那朵的下标） */
+  tie?: number[];
 }
 
 /** 一步：从 from 绳第 first 朵（从上往下数，0 起）拿到绳尾，放到 to 绳 */
@@ -70,6 +72,8 @@ export interface Rope {
   ice: boolean[];
   /** 盆冻住了 */
   frozen: boolean;
+  /** 和 f 一一对应：这一朵和下面那一朵绑着吗（docs/01 1.10）；没有绑结的绳不带这个字段 */
+  tie?: boolean[];
   /** 和 f 一一对应：每朵花的编号（只在开了「撤销不盖回问号花」时有，Rules.trackIds；规则、求解都不看它） */
   id?: number[];
 }
@@ -79,12 +83,25 @@ export function ropeFromDef(d: RopeDef): Rope {
   for (const i of d.hid ?? []) if (i >= 0 && i < hid.length) hid[i] = true;
   const ice = d.f.map(() => false);
   for (const i of d.ice ?? []) if (i >= 0 && i < ice.length) ice[i] = true;
-  return { cap: d.cap, pot: d.pot, f: d.f.slice(), hid, lock: d.lock ?? NO_LOCK, need: d.need ?? 1, ice, frozen: d.frozen === true };
+  const r: Rope = { cap: d.cap, pot: d.pot, f: d.f.slice(), hid, lock: d.lock ?? NO_LOCK, need: d.need ?? 1, ice, frozen: d.frozen === true };
+  if (d.tie?.length) {
+    const tie = d.f.map(() => false);
+    // 最后一朵下面没有果子，绑不了
+    for (const i of d.tie) if (i >= 0 && i < tie.length - 1) tie[i] = true;
+    r.tie = tie;
+  }
+  return r;
+}
+
+/** 第 k 朵和下面那一朵绑着吗 */
+export function tied(r: Rope, k: number): boolean {
+  return r.tie !== undefined && k >= 0 && r.tie[k] === true;
 }
 
 export function cloneRope(r: Rope): Rope {
   const c: Rope = { cap: r.cap, pot: r.pot, f: r.f.slice(), hid: r.hid.slice(), lock: r.lock, need: r.need, ice: r.ice.slice(), frozen: r.frozen };
   if (r.id) c.id = r.id.slice();
+  if (r.tie) c.tie = r.tie.slice();
   return c;
 }
 

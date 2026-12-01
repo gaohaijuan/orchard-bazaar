@@ -890,7 +890,7 @@ export function helpPopup(): void {
     if (lv > App.unlockLevel()) continue;
     for (const key of tips[String(lv)].split(',')) pages.push(['icon/star', key]);
   }
-  for (const key of ['TIP_SWAP', 'TIP_ICE', 'TIP_CAP', 'TIP_ROWS']) if (PlayerData.tipSeen(s, key)) pages.push(['icon/star', key]);
+  for (const key of ['TIP_SWAP', 'TIP_ICE', 'TIP_CAP', 'TIP_ROWS', 'TIP_TIE']) if (PlayerData.tipSeen(s, key)) pages.push(['icon/star', key]);
   for (const id of Skills.ids(eco)) {
     if (SKILL_TIP[id] && Skills.isUnlocked(eco, id, App.unlockLevel())) pages.push([`icon/skill_${id}`, SKILL_TIP[id]]);
   }

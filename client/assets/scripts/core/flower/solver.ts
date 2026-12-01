@@ -44,7 +44,7 @@ export function score(s: GameState, m: Move, after: GameState, knowHidden = true
 
 /**
  * 明显白走的步：把一整根同色的花从自己的盆上挪走；空白绳之间整根挪。
- * 只在两根绳容量一样时算白走：同关不同容量（capVary）时，整根挪到容量更小的同色盆上可能正好收满，
+ * 这一根带绑结时不算（挪一下绑结就断了）。只在两根绳容量一样时算白走：同关不同容量（capVary）时，整根挪到容量更小的同色盆上可能正好收满，
  * 剪掉它会把能过的局面判成死局（测试反馈 2026-11-23）
  */
 function pointless(s: GameState, m: Move): boolean {
@@ -52,6 +52,8 @@ function pointless(s: GameState, m: Move): boolean {
   const src = s.ropes[from] as Rope;
   const dst = s.ropes[to] as Rope;
   if (first !== 0 || src.cap !== dst.cap) return false;
+  // 带着绑结整根挪一下能把绑结解开（docs/01 1.10），不是白走
+  if (src.tie?.some((x) => x)) return false;
   const lead = src.f[0];
   const same = src.f.every((c) => c === lead);
   if (!same) return false;

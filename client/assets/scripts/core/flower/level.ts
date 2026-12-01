@@ -354,7 +354,37 @@ export function layout(p: LevelParams, rng: Rng, spread: number, mix: WaveMix): 
     for (const [i, j] of cells.slice(0, p.ice ?? 0)) (ropes[i].ice ??= []).push(j);
     for (const r of ropes) r.ice?.sort((a, b) => a - b);
   }
+  // 绑在一起的果子（docs/01 1.10）：开局绑 ties 对（其中 tieMixed 对混色），换绳里一共绑 waveTies 对。
+  // 不给就不多抽随机数，老参数出的题一字不变
+  if ((p.ties ?? 0) > 0 && !addTies(ropes, p.ties ?? 0, p.tieMixed ?? 0, rng)) return null;
+  if ((p.waveTies ?? 0) > 0 && !addTies(waves.filter((w): w is RopeDef => !!w), p.waveTies ?? 0, 0, rng, true)) return null;
   return { id: p.id, colors: K, target: T, ropes, waves, ...(sun !== undefined ? { sun } : {}) };
+}
+
+/**
+ * 在 ropes 里挑相邻两格绑上（docs/01 1.10）：mixed 对从混色的相邻两格里挑，其余从同色的里挑（不够就用混色的补）；
+ * 一颗果子最多和下面那颗绑一次，不连成三颗一串。anyMix = 不分同色混色随便挑（换绳用）。挑不够返回 false
+ */
+function addTies(ropes: RopeDef[], n: number, mixed: number, rng: Rng, anyMix = false): boolean {
+  const mix: [number, number][] = [];
+  const same: [number, number][] = [];
+  ropes.forEach((r, i) => {
+    for (let j = 0; j + 1 < r.f.length; j++) (anyMix || r.f[j] !== r.f[j + 1] ? mix : same).push([i, j]);
+  });
+  rng.shuffle(mix);
+  rng.shuffle(same);
+  const order = anyMix ? mix : mix.slice(0, mixed).concat(same, mix.slice(mixed));
+  const taken = new Set<string>();
+  let got = 0;
+  for (const [i, j] of order) {
+    if (got >= n) break;
+    if (taken.has(`${i}:${j - 1}`) || taken.has(`${i}:${j}`) || taken.has(`${i}:${j + 1}`)) continue;
+    taken.add(`${i}:${j}`);
+    (ropes[i].tie ??= []).push(j);
+    got++;
+  }
+  for (const r of ropes) r.tie?.sort((a, b) => a - b);
+  return got >= n;
 }
 
 /** 开局各绳相邻两朵不同色的次数 */

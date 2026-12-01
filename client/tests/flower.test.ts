@@ -184,6 +184,72 @@ describe('整串互换', () => {
   });
 });
 
+describe('绑在一起的果子（docs/01 1.10）', () => {
+  const tiedLevel = () =>
+    GameState.fromLevel(
+      lv(
+        [
+          { cap: 3, pot: 0, f: [1, 0, 1], tie: [1] },
+          { cap: 3, pot: 1, f: [1] },
+          { cap: 3, pot: PARK, f: [] },
+        ],
+        2,
+      ),
+    );
+
+  it('一对里下面那颗拿不起来（合法步里也没有）；拿上面那颗带走一对，挪成后绑结断开', () => {
+    const s = tiedLevel();
+    assert.equal(Rules.canGrab(s, 0, 2), false);
+    assert.equal(Rules.canMove(s, 0, 2, 1), false, '蓝接蓝本来可以，但它是绑着的下面那颗');
+    assert.ok(!Rules.legalMoves(s).some(([f, k]) => f === 0 && k === 2));
+    assert.equal(Rules.move(s, 0, 2, 1).length, 0, '走不了，绑结不断');
+    assert.deepEqual(s.ropes[0]?.tie, [false, true, false]);
+    const ev = Rules.move(s, 0, 1, 2);
+    assert.deepEqual(s.ropes[2]?.f, [0, 1]);
+    assert.deepEqual(s.ropes[2]?.tie, [false, false]);
+    assert.ok(ev.some((e) => e.type === 'untie' && e.rope === 2 && e.cells.join() === '0'));
+    assert.equal(Rules.canGrab(s, 2, 1), true, '断开以后下面那颗能单独拿');
+  });
+
+  it('局面键分得出绑没绑；存档读档带着绑结，长度不对的存档不认', () => {
+    const a = tiedLevel();
+    const b = GameState.fromLevel(lv([{ cap: 3, pot: 0, f: [1, 0, 1] }, { cap: 3, pot: 1, f: [1] }, { cap: 3, pot: PARK, f: [] }], 2));
+    assert.notEqual(Rules.key(a), Rules.key(b));
+    const level = lv([{ cap: 3, pot: 0, f: [1, 0, 1], tie: [1] }], 2);
+    const back = Rules.loadState(level, JSON.parse(JSON.stringify(Rules.saveState(a))));
+    assert.deepEqual(back?.ropes[0]?.tie, [false, true, false]);
+    const bad = JSON.parse(JSON.stringify(Rules.saveState(a)));
+    bad.ropes[0].tie = [true];
+    assert.equal(Rules.loadState(level, bad), null);
+    assert.ok(Rules.mechanics(a).includes('tie'));
+    assert.ok(!Rules.mechanics(b).includes('tie'));
+  });
+
+  it('整串对调的两串里的绑结都断；同色的一对照常收篮', () => {
+    const s = GameState.fromLevel({ ...lv([{ cap: 2, pot: 0, f: [1, 1], tie: [0] }, { cap: 2, pot: 1, f: [0, 0], tie: [0] }, { cap: 2, pot: PARK, f: [] }], 3), swap: true });
+    const ev = Rules.move(s, 0, 0, 1);
+    assert.equal(ev.filter((e) => e.type === 'untie').length, 2);
+    assert.equal(s.done, 2, '对调后两根都挂满同色，照常收');
+  });
+
+  it('直接收盆从绑着的果子里抽：它上面的绑结跟着断', () => {
+    const s = GameState.fromLevel(lv([{ cap: 2, pot: 0, f: [0] }, { cap: 3, pot: 1, f: [1, 0, 1], tie: [0] }, { cap: 3, pot: PARK, f: [] }], 3));
+    const ev = Rules.fillPot(s, 0);
+    assert.ok(ev.some((e) => e.type === 'untie' && e.rope === 1 && e.cells.join() === '0'));
+    assert.deepEqual(s.ropes[1]?.f, [1, 1]);
+    assert.deepEqual(s.ropes[1]?.tie, [false, false]);
+  });
+
+  it('求解器能解带绑结的题：整根挪到空白绳解开绑结不当成白走', () => {
+    const s = GameState.fromLevel(lv([{ cap: 2, pot: 0, f: [0, 1], tie: [0] }, { cap: 2, pot: 1, f: [1, 0], tie: [0] }, { cap: 2, pot: PARK, f: [] }], 2));
+    const r = Solver.solve(s, 20000);
+    assert.ok(r.path, '有解');
+    const t = s.clone();
+    for (const [a, b, c] of r.path ?? []) assert.ok(Rules.move(t, a, b, c).length > 0);
+    assert.equal(t.status, Status.WON);
+  });
+});
+
 describe('局面去重键', () => {
   it('花一样、容量不一样的绳不算同一个局面', () => {
     const a = GameState.fromLevel(lv([{ cap: 3, pot: 0, f: [1] }, { cap: 3, pot: PARK, f: [] }], 1));

@@ -3,7 +3,7 @@
 import { Color, Graphics, Node, tween } from 'cc';
 import { App } from '../services/app';
 import { at, box } from '../ui/kit';
-import { drawBeam, drawFlower, drawFrost, drawIce, drawPot, drawRope, drawSunGlow, POT_ASPECT, RAIL_K, RAIL_SEAT, railDrop } from './draw';
+import { drawBeam, drawFlower, drawFrost, drawIce, drawKnot, drawPot, drawRope, drawSunGlow, POT_ASPECT, RAIL_K, RAIL_SEAT, railDrop } from './draw';
 import { propVine } from './props';
 
 /** 一根绳：x 是列中心；fruit 从上往下（-1 是纸袋）；pot 是篮子颜色；ice 是冻住的格；lock 是藤蔓锁（color < 0 写 need） */
@@ -15,6 +15,8 @@ interface Col {
   ice?: number[];
   frozenPot?: boolean;
   sun?: boolean;
+  /** 绑结：上面那颗的下标 */
+  tie?: number[];
   lock?: { color: number; need: number };
 }
 
@@ -56,11 +58,13 @@ function row(parent: Node, cols: Col[], g: Geo, top: number): (k: number) => num
     const pot = drawPot(root, g.potW, c.pot, fc);
     at(pot, 0, potY);
     if (c.frozenPot) at(drawFrost(pot, g.potW * 0.92, g.potH * 0.8), 0, 0);
-    c.fruit.forEach((col, k) => {
+    const nodes = c.fruit.map((col, k) => {
       const n = drawFlower(root, col, g.f, fc, `f${k}`);
       at(n, 0, cellY(k));
       if (c.ice?.includes(k)) drawIce(n, g.f * 1.04);
+      return n;
     });
+    for (const k of c.tie ?? []) if (nodes[k]) at(drawKnot(nodes[k], g.f, g.cellH), 0, -g.cellH / 2);
     if (c.lock) {
       const ys = Array.from({ length: c.cap }, (_, k) => cellY(k));
       propVine(root, ys, beamY - g.beamH / 2 - railDrop(g.beamH), g.colW, g.f, cellY(Math.floor((c.cap - 1) / 2)), c.lock.color, c.lock.need, fc);
@@ -148,6 +152,13 @@ export function tipArt(parent: Node, key: string): Node | null {
       // 冻住的水果和篮子收不了；右边发光的阳光篮装满就全化
       const g = geo(42);
       row(n, [{ x: -75, cap: 2, pot: 7, fruit: [7, 3], ice: [1], frozenPot: true }, { x: 75, cap: 2, pot: 3, fruit: [3], sun: true }], g, top);
+      break;
+    }
+    case 'TIP_TIE': {
+      // 绳尾绑着的一对混色果子只能一起挪：挪到空绳上麻绳就断
+      const g = geo(34);
+      const y = row(n, [{ x: -75, cap: 3, pot: 3, fruit: [3, 5, 1], tie: [1] }, { x: 75, cap: 3, pot: 5, fruit: [] }], g, top);
+      arrow(n, -75 + g.f * 0.6, y(1.5), 75 - g.f * 0.3, y(0.5), 34);
       break;
     }
     case 'TIP_CAP': {
