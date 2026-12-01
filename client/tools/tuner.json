@@ -8,8 +8,8 @@
  "weights": {"casualMoves": "casual", "moves": "expert"},
  "checks": [
   {"name": "想清楚能过", "metric": "expert", "min": "target.expert"},
-  {"name": "正常打法", "metric": "casual", "target": "target.casual", "below": 0.05, "above": 0.05,
-   "by_role": {"learn": {"above": 1.0, "max": 1.0}, "hard": {"below": 0.075, "above": 0.075}}},
+  {"name": "正常打法", "metric": "casual", "target": "target.casual", "below": 0.075, "above": 0.075,
+   "by_role": {"learn": {"above": 1.0, "max": 1.0}, "hard": {"below": 0.075, "above": 0.075}, "wall": {"below": 0.1, "above": 0.1}, "early": {"below": 0.05, "above": 0.05}}},
   {"name": "开局输", "metric": "earlyLoss", "max": 0.25, "harder": "higher", "unless": {"casual": {"min": 0.95}}}
  ],
  "rhythm": [

@@ -30,7 +30,20 @@ const strong = arg('strong', '0') === '1';
 const base = JSON.parse(readFileSync(arg('base', join(CONFIG, 'levels.json')), 'utf8')) as LevelsConfig;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fixed = Record<string, any>;
-const fixed0 = (base.fixed as Fixed[])[id - 1];
+/** tier=N（N ≥ 2）：调这一关第 N 档自己的参数（levels.json 的 tiers[关][N]，必须是单独一份参数，不是 1） */
+const tier = Number(arg('tier', '1'));
+const tierTable = (base as unknown as { tiers?: Record<string, Record<string, Fixed | 1>> }).tiers ?? {};
+const tierEntry = tier > 1 ? tierTable[String(id)]?.[String(tier)] : undefined;
+if (tier > 1 && (tierEntry === undefined || tierEntry === 1)) {
+  console.log(`第 ${id} 关第 ${tier} 档没有单独的参数（用默认题或更低一档），不调`);
+  process.exit(0);
+}
+const fixed0: Fixed = tier > 1 ? { ...(tierEntry as Fixed) } : (base.fixed as Fixed[])[id - 1];
+/** 把一组参数放回配置：默认题放 fixed，分档放 tiers */
+function withParams(f: Fixed): LevelsConfig {
+  if (tier > 1) return { ...base, tiers: { ...tierTable, [String(id)]: { ...tierTable[String(id)], [String(tier)]: f } } } as unknown as LevelsConfig;
+  return { ...base, fixed: (base.fixed as Fixed[]).map((x, i) => (i === id - 1 ? f : x)) } as LevelsConfig;
+}
 
 /** 一组增减：键 → 加多少（lockSizes 随 locks 截短） */
 type Delta = Record<string, number>;
@@ -68,10 +81,10 @@ search: for (const d0 of gentle) {
     const d: Delta = rr ? { ...d0, reroll: rr } : d0;
     const f = apply(d);
     if (!f) continue;
-    const cfg: LevelsConfig = { ...base, fixed: (base.fixed as Fixed[]).map((x, i) => (i === id - 1 ? f : x)) } as LevelsConfig;
+    const cfg = withParams(f);
     let lv: FlowerLevel;
     try {
-      lv = generate(cfg, id).level;
+      lv = generate(cfg, id, tier).level;
     } catch {
       console.log(`第 ${id} 关 ${JSON.stringify(d)} 摆不出有解的题`);
       continue;
@@ -90,4 +103,4 @@ search: for (const d0 of gentle) {
 }
 rows.sort((a, b) => Math.abs(a.rate - target) - Math.abs(b.rate - target));
 const best = rows[0];
-if (best) console.log(`BEST ${id} ${JSON.stringify({ delta: best.d, rate: best.rate, ref: best.ref, fixed: best.f })}`);
+if (best) console.log(`BEST ${id} ${JSON.stringify({ tier, delta: best.d, rate: best.rate, ref: best.ref, fixed: best.f })}`);

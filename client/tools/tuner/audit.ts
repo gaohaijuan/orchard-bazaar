@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { LevelsConfig } from '../../assets/scripts/core/config';
-import { kindOf, levelFileName } from '../../assets/scripts/core/flower/level';
+import { kindOf, levelFileName, variantFor } from '../../assets/scripts/core/flower/level';
 import { GameState } from '../../assets/scripts/core/flower/rules';
 import { beamSolve, solve } from '../../assets/scripts/core/flower/solver';
 import { playCasual } from '../../assets/scripts/core/flower/bot';
@@ -20,9 +20,12 @@ import { ANY_LOCK, FlowerLevel, RopeDef } from '../../assets/scripts/core/flower
 const CONFIG = join(dirname(fileURLToPath(import.meta.url)), '../../assets/resources/config');
 const cfg = JSON.parse(readFileSync(join(CONFIG, 'levels.json'), 'utf8')) as LevelsConfig;
 
+/** 量第几档：环境变量 TUNER_TIER（不给 = 1 = 默认题）。每关读第 TIER 档玩家真正拿到的那份题（variantFor：没单独出题的档用更低一档或默认题） */
+const TIER = Math.max(1, Number(process.env.TUNER_TIER ?? 1) || 1);
+
 function loadLevels(): FlowerLevel[] {
   const out: FlowerLevel[] = [];
-  for (let id = 1; id <= cfg.total; id++) out.push(JSON.parse(readFileSync(join(CONFIG, 'levels', levelFileName(id) + '.json'), 'utf8')));
+  for (let id = 1; id <= cfg.total; id++) out.push(JSON.parse(readFileSync(join(CONFIG, 'levels', levelFileName(id, variantFor(cfg, id, TIER)) + '.json'), 'utf8')));
   return out;
 }
 
@@ -47,14 +50,16 @@ const levels = loadLevels();
 const firstSeen = new Map<string, number>();
 for (const lv of levels) for (const m of mechanicsOf(lv)) if (!firstSeen.has(m)) firstSeen.set(m, lv.id);
 
-/** 目标（狗腿子 2026-12-01 定）：教学关 90%；普通关 80–90%（中值 85%）；难关 60–75%（中值 67.5%），明显难于普通关；高手 90% 以上。
- *  随手玩机器人已按红米真玩第 13、53 关粗校（docs/02 第 6 节） */
+/** 目标（狗腿子 2026-12-01 定，各档同一套）：教学关 90%；普通关 80–95%；难关 60–75%；墙关 40–60%；第 13 关 60–70%（前 20 关、新手留存）；
+ *  第 60、65、85、110、135 关轻收到 75% 左右；高手 90% 以上。随手玩机器人已按红米真玩第 13、53 关粗校（docs/02 第 6 节） */
+const WALLS = new Set([38, 53, 83, 88, 98, 106]);
+const SPECIAL: Record<number, number> = { 13: 0.65, 60: 0.75, 65: 0.75, 85: 0.75, 110: 0.75, 135: 0.75 };
 function describe(lv: FlowerLevel) {
   const mech = mechanicsOf(lv);
   const fresh = mech.filter((m) => firstSeen.get(m) === lv.id);
   const kind = kindOf(cfg, lv.id);
-  const role = lv.id === 1 || fresh.length > 0 ? 'learn' : kind;
-  const casual = role === 'learn' ? 0.9 : kind === 'hard' || kind === 'boss' ? 0.675 : 0.85;
+  const role = lv.id === 1 || fresh.length > 0 ? 'learn' : WALLS.has(lv.id) ? 'wall' : lv.id === 13 ? 'early' : kind;
+  const casual = SPECIAL[lv.id] ?? (role === 'learn' ? 0.9 : role === 'wall' ? 0.5 : kind === 'hard' || kind === 'boss' ? 0.675 : 0.875);
   const twoColor = new Set(lv.ropes.flatMap((r) => r.f)).size;
   return {
     role, kind, group: mech.filter((m) => m !== 'waves').join('+') || 'basic', mechanics: mech, fresh,
