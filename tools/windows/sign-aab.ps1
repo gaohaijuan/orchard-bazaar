@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$Aab,
     [Parameter(Mandatory)][string]$Out,
-    [string]$Vault = 'E:\Vault\OrchardBazaar-PlaySigning'
+    [string]$Vault = 'C:\Vault\OrchardBazaar-PlaySigning'
 )
 $ErrorActionPreference = 'Stop'
 # 签名进程降到 BelowNormal（heavy-lock.ps1）

@@ -1,7 +1,7 @@
 ﻿# 生成 Google Play 上传密钥（只跑一次）：随机密码用 DPAPI（当前 Windows 用户）加密保存，密码不打印、不落明文。
-# 放在 E:\Vault\OrchardBazaar-PlaySigning\：orchardbazaar-upload.p12、passphrase.dpapi、upload-cert.der。
+# 放在 C:\Vault\OrchardBazaar-PlaySigning\：orchardbazaar-upload.p12、passphrase.dpapi、upload-cert.der。
 # 已经有密钥（.p12）就停下，不覆盖（覆盖会让 Play 上已登记的上传证书对不上）；只有密码文件没有 .p12 = 上次没生成成功，重新生成。
-param([string]$Vault = 'E:\Vault\OrchardBazaar-PlaySigning')
+param([string]$Vault = 'C:\Vault\OrchardBazaar-PlaySigning')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
 # keytool / jarsigner 把提示写到 stderr：Windows PowerShell 5 在 Stop 下会把它当错误中断，调原生命令时改成 Continue、只看退出码
