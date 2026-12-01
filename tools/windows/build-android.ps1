@@ -6,7 +6,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'heavy-lock.ps1')
 $utf8 = [Text.UTF8Encoding]::new($false)
 $engine = 'C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe'
-$work = 'E:\work'
+# 构建暂存和产物放 C:\work（现在是 E:\work 的联接，E 盘清空后改成真文件夹）；按真实路径用，Cocos 经联接导入会漏脚本
+$work = 'C:\work'
 
 function Step([string]$Message) { Write-Host "build-android STEP $Message" }
 
@@ -96,6 +97,7 @@ function Check-Bundle([string]$Aab, [string]$Expected, [string]$Evidence) {
     Write-Host 'R8=OK'
 }
 
+$work = Physical-Path $work
 Step '1 检查工作区'
 $repo = Physical-Path (Join-Path $PSScriptRoot '..\..')
 $dirty = git -C $repo status --porcelain --untracked-files=no
@@ -107,8 +109,9 @@ if ($LASTEXITCODE -ne 0) { throw 'git rev-parse 失败' }
 Write-Host "MODE=$Mode VERSION=$($game.version) COMMIT=$commit"
 
 Step '2 检查 SDK、NDK、JDK'
-$sdk = Find-Root @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, 'C:\work\android\sdk') 'platforms' 'Android SDK'
-$jdk = Find-Root @($env:JAVA_HOME, 'C:\work\android\jdk\jdk-17.0.21+9') 'bin\javac.exe' 'JDK'
+# 2026-12-01 起 SDK 用 C:\Android\sdk（E 盘要清空）；JDK 先找 C:\Android\jdk，没挪过去前还用 C:\work 下的
+$sdk = Find-Root @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, 'C:\Android\sdk') 'platforms' 'Android SDK'
+$jdk = Find-Root @($env:JAVA_HOME, 'C:\Android\jdk\jdk-17.0.21+9', 'C:\work\android\jdk\jdk-17.0.21+9') 'bin\javac.exe' 'JDK'
 $versions = @(Get-ChildItem -LiteralPath "$sdk\ndk" -Directory -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -match '^\d+(\.\d+){1,3}$' -and (Test-Path -LiteralPath "$($_.FullName)\source.properties") } |
     Sort-Object { [version]$_.Name } -Descending)
@@ -137,9 +140,9 @@ try {
         $envBefore[$key] = [Environment]::GetEnvironmentVariable($key)
         [Environment]::SetEnvironmentVariable($key, $buildEnv[$key])
     }
-    # Orca 的独立检出也可能真在 C:。此时从干净提交导出到 E: 的短路径，避免 CMake 的长路径限制。
+    # 仓库不在 $work 下面（Orca 的检出在 C:\Users\…，路径长）：从干净提交导出到 $work 下的短路径，避免 CMake 的长路径限制。
     # 和 package.sh 一样，难度调试数据不进包；有这些数据时也用独立导出，保留工作区原件。
-    if (![IO.Path]::GetPathRoot($repo).Equals('E:\', [StringComparison]::OrdinalIgnoreCase) -or
+    if (!$repo.StartsWith($work + '\', [StringComparison]::OrdinalIgnoreCase) -or
         (Test-Path -LiteralPath "$repo\client\assets\resources\config\levels_lab")) {
         $stageName = 'ob-' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
         $buildRoot = Join-Path $work $stageName

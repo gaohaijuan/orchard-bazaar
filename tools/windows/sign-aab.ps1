@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
 # keytool / jarsigner 把提示写到 stderr：Windows PowerShell 5 在 Stop 下会把它当错误中断，调原生命令时改成 Continue、只看退出码
 function Invoke-Native([scriptblock]$b) { $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; try { & $b } finally { $ErrorActionPreference = $old } }
-$jdk = @($env:JAVA_HOME, 'C:\work\android\jdk\jdk-17.0.21+9') | Where-Object { $_ -and (Test-Path (Join-Path $_ 'bin\jarsigner.exe')) } | Select-Object -First 1
+$jdk = @($env:JAVA_HOME, 'C:\Android\jdk\jdk-17.0.21+9', 'C:\work\android\jdk\jdk-17.0.21+9') | Where-Object { $_ -and (Test-Path (Join-Path $_ 'bin\jarsigner.exe')) } | Select-Object -First 1
 if (!$jdk) { throw '找不到 JDK（jarsigner）' }
 $p12 = Join-Path $Vault 'orchardbazaar-upload.p12'
 $dp = Join-Path $Vault 'passphrase.dpapi'
