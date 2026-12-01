@@ -114,46 +114,46 @@ export function tipArt(parent: Node, key: string): Node | null {
   switch (key) {
     case 'TIP_DRAG': {
       // 右边绳尾的苹果拖到左边苹果下面：左边就挂满了
-      const g = geo(34);
-      const y = row(n, [{ x: -60, cap: 3, pot: 0, fruit: [0, 0] }, { x: 60, cap: 3, pot: 1, fruit: [1, 0] }], g, top);
-      arrow(n, 60 - g.f * 0.55, y(1), -60 + g.f * 0.55, y(2), -30);
+      const g = geo(42);
+      const y = row(n, [{ x: -75, cap: 2, pot: 0, fruit: [0] }, { x: 75, cap: 2, pot: 1, fruit: [1, 0] }], g, top);
+      arrow(n, 75 - g.f * 0.6, y(1), -75 + g.f * 0.6, y(1), -34);
       break;
     }
     case 'TIP_HIDDEN': {
       // 绳尾的纸袋只能挪到空绳
-      const g = geo(34);
-      const y = row(n, [{ x: -60, cap: 3, pot: 2, fruit: [2, -1] }, { x: 60, cap: 3, pot: 3, fruit: [] }], g, top);
-      arrow(n, -60 + g.f * 0.6, y(1), 60, y(0) + g.f * 0.1, 30);
+      const g = geo(42);
+      const y = row(n, [{ x: -75, cap: 2, pot: 2, fruit: [2, -1] }, { x: 75, cap: 2, pot: 3, fruit: [] }], g, top);
+      arrow(n, -75 + g.f * 0.6, y(1), 75 - g.f * 0.3, y(0), 34);
       break;
     }
     case 'TIP_LOCK': {
       // 左边收一篮葡萄，右边牌子上画着葡萄的藤蔓锁就开
-      const g = geo(34);
-      row(n, [{ x: -60, cap: 3, pot: 4, fruit: [4, 4, 4] }, { x: 60, cap: 3, pot: 5, fruit: [], lock: { color: 4, need: 1 } }], g, top);
+      const g = geo(42);
+      row(n, [{ x: -75, cap: 2, pot: 4, fruit: [4, 4] }, { x: 75, cap: 2, pot: 5, fruit: [], lock: { color: 4, need: 1 } }], g, top);
       break;
     }
     case 'TIP_LOCK_COUNT': {
-      const g = geo(34);
-      row(n, [{ x: -60, cap: 3, pot: 1, fruit: [1, 1, 1] }, { x: 60, cap: 3, pot: 6, fruit: [], lock: { color: -1, need: 3 } }], g, top);
+      const g = geo(42);
+      row(n, [{ x: -75, cap: 2, pot: 1, fruit: [1, 1] }, { x: 75, cap: 2, pot: 6, fruit: [], lock: { color: -1, need: 3 } }], g, top);
       break;
     }
     case 'TIP_SWAP': {
       // 两串接不上的水果对调
-      const g = geo(34);
-      const y = row(n, [{ x: -60, cap: 3, pot: 0, fruit: [0, 2, 2] }, { x: 60, cap: 3, pot: 2, fruit: [2, 0] }], g, top);
-      arrow(n, -60 + g.f * 0.6, y(1.5), 60 - g.f * 0.6, y(1), 34, true);
+      const g = geo(42);
+      const y = row(n, [{ x: -75, cap: 2, pot: 0, fruit: [0, 2] }, { x: 75, cap: 2, pot: 2, fruit: [3, 1] }], g, top);
+      arrow(n, -75 + g.f * 0.6, y(1), 75 - g.f * 0.6, y(1), 30, true);
       break;
     }
     case 'TIP_ICE': {
       // 冻住的水果和篮子收不了；右边发光的阳光篮装满就全化
-      const g = geo(34);
-      row(n, [{ x: -60, cap: 3, pot: 7, fruit: [7, 3], ice: [1], frozenPot: true }, { x: 60, cap: 3, pot: 3, fruit: [3, 3], sun: true }], g, top);
+      const g = geo(42);
+      row(n, [{ x: -75, cap: 2, pot: 7, fruit: [7, 3], ice: [1], frozenPot: true }, { x: 75, cap: 2, pot: 3, fruit: [3], sun: true }], g, top);
       break;
     }
     case 'TIP_CAP': {
       // 长短不一的绳，各自挂满就收
       const g = geo(34);
-      row(n, [{ x: -100, cap: 1, pot: 8, fruit: [8] }, { x: 0, cap: 2, pot: 5, fruit: [5, 5] }, { x: 100, cap: 3, pot: 9, fruit: [9, 9] }], g, top);
+      row(n, [{ x: -110, cap: 1, pot: 8, fruit: [8] }, { x: 0, cap: 2, pot: 5, fruit: [5, 5] }, { x: 110, cap: 3, pot: 9, fruit: [9, 9] }], g, top);
       break;
     }
     case 'TIP_ROWS': {
@@ -161,9 +161,9 @@ export function tipArt(parent: Node, key: string): Node | null {
       const g = geo(22);
       const h = rowH(g, 2);
       const gap = (TIP_ART_H - 2 * h) / 2;
-      const y1 = row(n, [{ x: -50, cap: 2, pot: 6, fruit: [6, 1] }, { x: 50, cap: 2, pot: 4, fruit: [4] }], g, top);
-      const y2 = row(n, [{ x: -50, cap: 2, pot: 1, fruit: [1] }, { x: 50, cap: 2, pot: 8, fruit: [8, 8] }], g, top - h - gap);
-      arrow(n, -50 - g.f * 0.7, y1(1), -50 - g.f * 0.7, y2(1) + g.f * 0.2, -26);
+      const y1 = row(n, [{ x: -60, cap: 2, pot: 6, fruit: [6, 1] }, { x: 60, cap: 2, pot: 4, fruit: [4] }], g, top);
+      const y2 = row(n, [{ x: -60, cap: 2, pot: 1, fruit: [1] }, { x: 60, cap: 2, pot: 8, fruit: [8, 8] }], g, top - h - gap);
+      arrow(n, -60 - g.f * 0.7, y1(1), -60 - g.f * 0.7, y2(1) + g.f * 0.2, -26);
       break;
     }
     default:
