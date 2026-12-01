@@ -452,8 +452,8 @@ export function generate(cfg: LevelsConfig, id: number, tier = 1): GenResult {
   while (t < cfg.maxTries) {
     const cands: { full: FlowerLevel; s: GameState; t: number; score: number }[] = [];
     for (let b = 0; b < batch && t < cfg.maxTries; b++, t++) {
-      // 分档的题换一串种子，参数相近时也摆得不一样
-      const rng = new Rng((id * 1000 + t + (tier > 1 ? tier * 1_000_000 : 0)) * 2654435761);
+      // 分档的题换一串种子，参数相近时也摆得不一样；reroll 再换一串（同参数换摆法）
+      const rng = new Rng((id * 1000 + t + (tier > 1 ? tier * 1_000_000 : 0) + (p.reroll ?? 0) * 10_000_000) * 2654435761);
       const lv = layout(p, rng, cfg.spread, cfg.waveMix);
       if (!lv) continue;
       const full: FlowerLevel = { ...lv, kind: kindOf(cfg, id), ref: [], ...(p.swap ? { swap: true } : {}), ...(p.rows === 2 ? { rows: 2 } : {}) };

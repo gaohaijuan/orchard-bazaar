@@ -47,13 +47,14 @@ const levels = loadLevels();
 const firstSeen = new Map<string, number>();
 for (const lv of levels) for (const m of mechanicsOf(lv)) if (!firstSeen.has(m)) firstSeen.set(m, lv.id);
 
-/** 目标（暂定，等真人数据校准）：教学关几乎都过；普通关前 20 关 85%、21–40 关 80%、之后 75%；难关 65% / 55%；高手 90% 以上 */
-function describe(lv: FlowerLevel, n: number) {
+/** 目标（狗腿子 2026-12-01 定）：教学关 90%；普通关 80–90%（中值 85%）；难关 60–75%（中值 67.5%），明显难于普通关；高手 90% 以上。
+ *  随手玩机器人已按红米真玩第 13、53 关粗校（docs/02 第 6 节） */
+function describe(lv: FlowerLevel) {
   const mech = mechanicsOf(lv);
   const fresh = mech.filter((m) => firstSeen.get(m) === lv.id);
   const kind = kindOf(cfg, lv.id);
   const role = lv.id === 1 || fresh.length > 0 ? 'learn' : kind;
-  const casual = role === 'learn' ? 0.9 : kind === 'hard' || kind === 'boss' ? (n <= 20 ? 0.65 : 0.55) : n <= 20 ? 0.85 : n <= 40 ? 0.8 : 0.75;
+  const casual = role === 'learn' ? 0.9 : kind === 'hard' || kind === 'boss' ? 0.675 : 0.85;
   const twoColor = new Set(lv.ropes.flatMap((r) => r.f)).size;
   return {
     role, kind, group: mech.filter((m) => m !== 'waves').join('+') || 'basic', mechanics: mech, fresh,
@@ -112,7 +113,7 @@ levels.forEach((lv, i) => {
   if (i % parts !== part) return;
   const casual = measure(lv, 'casual', trials, batch);
   const expert = measure(lv, 'expert', expertGames, batch);
-  const d = describe(lv, n);
+  const d = describe(lv);
   const { goal, targets: _t, target_: _u, ...rest } = d;
   process.stdout.write(JSON.stringify({
     id: lv.id, n, ...rest, target: goal,

@@ -1,0 +1,80 @@
+/**
+ * 逐关调难度（docs/02 第 6 节）：给一关试一组出题参数的增减，每组按 levels.json 的出题器重新摆题（只改关卡数据，规则代码不动；
+ * 出题器只收有参考解的题，所以每个候选都过求解器），用随手玩机器人打 trials 局，打印通过率，按离目标的远近排序。
+ * 只打印、不写文件；挑中的参数手工写进 levels.json 的 fixed，再 ./run.sh level-gen 起 止。
+ *
+ *   npx tsx tools/tuner/tune.ts level=13 target=0.5 dir=easier trials=80
+ *   dir=easier 放松（多空位、少问号、少锁、开局走法多、少拆色）；dir=harder 收紧（反过来）
+ *   rerolls=16：每组参数再换 0..16 串种子（reroll，同参数换摆法），离目标 tol 以内就停；参数优先不动
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { LevelsConfig } from '../../assets/scripts/core/config';
+import { generate } from '../../assets/scripts/core/flower/level';
+import { playCasual } from '../../assets/scripts/core/flower/bot';
+import type { FlowerLevel } from '../../assets/scripts/core/flower/types';
+
+const CONFIG = join(dirname(fileURLToPath(import.meta.url)), '../../assets/resources/config');
+const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d;
+const id = Number(arg('level', '13'));
+const target = Number(arg('target', '0.5'));
+const trials = Number(arg('trials', '80'));
+const dir = arg('dir', 'easier');
+const rerolls = Number(arg('rerolls', '0'));
+const tol = Number(arg('tol', '0.06'));
+const base = JSON.parse(readFileSync(join(CONFIG, 'levels.json'), 'utf8')) as LevelsConfig;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Fixed = Record<string, any>;
+const fixed0 = (base.fixed as Fixed[])[id - 1];
+
+/** 一组增减：键 → 加多少（lockSizes 随 locks 截短） */
+type Delta = Record<string, number>;
+const easier: Delta[] = [
+  {}, { free: 1 }, { free: 2 }, { hidden: -1 }, { hidden: -2 }, { waveHidden: -2 }, { locks: -1 }, { legal: 2 }, { legal: 4 },
+  { fullRopes: -1 }, { breaks: -2 }, { breaks: -4 }, { free: 1, legal: 2 }, { free: 1, hidden: -1 }, { locks: -1, free: 1 },
+];
+const harder: Delta[] = [
+  {}, { free: -1 }, { free: -2 }, { hidden: 1 }, { hidden: 2 }, { waveHidden: 2 }, { legal: -2 }, { legal: -4 },
+  { fullRopes: 1 }, { breaks: 2 }, { breaks: 4 }, { free: -1, hidden: 1 }, { free: -1, legal: -2 }, { cap: -1 }, { cap: -1, free: 1 },
+];
+
+function apply(d: Delta): Fixed | null {
+  const f: Fixed = JSON.parse(JSON.stringify(fixed0));
+  for (const [k, v] of Object.entries(d)) {
+    if (f[k] === undefined && k !== 'legal' && k !== 'reroll') return null;
+    f[k] = (f[k] ?? 0) + v;
+    if (f[k] < 0) return null;
+  }
+  if (d.locks && Array.isArray(f.lockSizes)) f.lockSizes = f.lockSizes.slice(0, f.locks);
+  if (f.cap < 3 || f.free < 1) return null;
+  return f;
+}
+
+const rows: { d: Delta; rate: number; ref: number; f: Fixed }[] = [];
+const list = dir === 'harder' ? harder : easier;
+// 换种子时只配几组温和的参数：先不动参数，再各方向一小步
+const gentle = rerolls > 0 ? (dir === 'harder' ? [{}, { free: -1 }, { hidden: 1 }, { free: -1, hidden: 1 }, { free: -2 }] : [{}, { hidden: -1 }, { waveHidden: -2 }, { breaks: -2 }]) : list;
+search: for (const d0 of gentle) {
+  for (let rr = 0; rr <= rerolls; rr++) {
+    const d: Delta = rr ? { ...d0, reroll: rr } : d0;
+    const f = apply(d);
+    if (!f) continue;
+    const cfg: LevelsConfig = { ...base, fixed: (base.fixed as Fixed[]).map((x, i) => (i === id - 1 ? f : x)) } as LevelsConfig;
+    let lv: FlowerLevel;
+    try {
+      lv = generate(cfg, id).level;
+    } catch {
+      console.log(`第 ${id} 关 ${JSON.stringify(d)} 摆不出有解的题`);
+      continue;
+    }
+    let win = 0;
+    for (let t = 0; t < trials; t++) if (playCasual(lv, 1000 + t).won) win++;
+    rows.push({ d, rate: win / trials, ref: lv.ref.length, f });
+    console.log(`第 ${id} 关 ${JSON.stringify(d).padEnd(36)} 随手玩 ${((100 * win) / trials).toFixed(0).padStart(3)}%  参考解 ${lv.ref.length} 步`);
+    if (rerolls > 0 && Math.abs(win / trials - target) <= tol) break search;
+  }
+}
+rows.sort((a, b) => Math.abs(a.rate - target) - Math.abs(b.rate - target));
+const best = rows[0];
+if (best) console.log(`BEST ${id} ${JSON.stringify({ delta: best.d, rate: best.rate, ref: best.ref, fixed: best.f })}`);

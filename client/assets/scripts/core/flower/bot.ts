@@ -3,7 +3,7 @@
 // 按 err 的机会走神，改用只看一两步的挑法（求解器的启发分数按温度随机挑，走回见过的局面扣分）。
 // 不用道具：卡住（没有合法的一步）或走满步数上限就算输。同一 (关卡, 种子, 参数) 每次结果一样。参数还没和真人对过（docs/02 第 6 节）。
 import { Rng } from '../rng/rng';
-import { GameState, hasMove, key, move, Status } from './rules';
+import { GameState, hasMove, key, legalMoves, move, moveRaw, Status } from './rules';
 import { nextPot, ordered } from './solver';
 import type { FlowerLevel, Move, Rope } from './types';
 
@@ -21,6 +21,45 @@ function blind(s: GameState): GameState {
   let k = 0;
   for (const r of b.ropes) if (r) r.f = r.f.map((c, i) => (r.hid[i] ? -100 - k++ : c));
   return b;
+}
+
+function hiddenCount(s: GameState): number {
+  let n = 0;
+  for (const r of s.ropes) if (r) for (const h of r.hid) if (h) n++;
+  return n;
+}
+
+/** 想看看纸袋里是什么：在玩家眼里的局面上宽度优先找最短的「翻开一个纸袋（或收一盆）」的走法，返回第一步；depth 步内找不到返回 null */
+function revealPlan(b: GameState, depth: number, maxNodes = 4000): Move | null {
+  const h0 = hiddenCount(b), done0 = b.done;
+  if (h0 === 0) return null;
+  const seen = new Set<string>([key(b)]);
+  let layer: { s: GameState; first: Move }[] = [];
+  for (const m of legalMoves(b)) {
+    const a = b.clone();
+    moveRaw(a, m[0], m[1], m[2]);
+    if (hiddenCount(a) < h0 || a.done > done0) return m;
+    const k = key(a);
+    if (!seen.has(k)) { seen.add(k); layer.push({ s: a, first: m }); }
+  }
+  let nodes = layer.length;
+  for (let d = 2; d <= depth && layer.length; d++) {
+    const next: { s: GameState; first: Move }[] = [];
+    for (const it of layer) {
+      for (const m of legalMoves(it.s)) {
+        const a = it.s.clone();
+        moveRaw(a, m[0], m[1], m[2]);
+        if (hiddenCount(a) < h0 || a.done > done0) return it.first;
+        const k = key(a);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        next.push({ s: a, first: it.first });
+        if (++nodes >= maxNodes) return null;
+      }
+    }
+    layer = next;
+  }
+  return null;
 }
 
 /** 随手玩眼里一步值几分 */
@@ -55,9 +94,15 @@ export interface CasualParams {
   planWidth: number;
   planDepth: number;
   err: number;
+  /** 找不到收盆的路时，先找最短的翻开纸袋的走法（几步内；0 = 不找）。真人看不到纸袋就会先挪开上面的花看一眼 */
+  curious: number;
+  /** 一眼（planWidth × planDepth）找不到收盆的路时，宽、深各乘 think 再想一次（1 = 不多想） */
+  think: number;
+  /** 离收下一盆只差 sure 步以内时照路走、不走神（0 = 一律按 err 走神） */
+  sure: number;
 }
 
-export const CASUAL: CasualParams = { temp: 18, repeat: 60, stepsOfRef: 4, minSteps: 60, mixed: 0, look: 0.5, dead: 300, planWidth: 6, planDepth: 10, err: 0.3 };
+export const CASUAL: CasualParams = { temp: 18, repeat: 60, stepsOfRef: 4, minSteps: 60, mixed: 0, look: 0.5, dead: 300, planWidth: 6, planDepth: 10, err: 0.3, curious: 6, think: 1, sure: 3 };
 
 export interface BotResult {
   won: boolean;
@@ -95,9 +140,17 @@ export function playCasual(lv: FlowerLevel, seed: number, p: CasualParams = CASU
       cands.push(...all);
     }
     let m: Move | null = null;
-    if (p.planDepth > 0 && rng.randf() >= p.err) {
-      const plan = nextPot(blind(s), p.planWidth, p.planDepth);
-      if (plan && plan.length) m = plan[0];
+    if (p.planDepth > 0) {
+      const b = blind(s);
+      let plan = nextPot(b, p.planWidth, p.planDepth);
+      // 收盆就在眼前（sure 步以内）不会走错；路长了才按 err 的机会走神
+      if (plan && plan.length > 0 && plan.length <= p.sure) m = plan[0];
+      else if (rng.randf() >= p.err) {
+        // 一眼看不出来就多想一会儿（宽、深各乘 think）
+        if (!(plan && plan.length) && p.think > 1) plan = nextPot(b, Math.round(p.planWidth * p.think), Math.round(p.planDepth * p.think));
+        if (plan && plan.length) m = plan[0];
+        else if (p.curious > 0) m = revealPlan(b, p.curious);
+      }
     }
     if (!m) {
       const vals = cands.map((c) => value(s, c, p, seen));

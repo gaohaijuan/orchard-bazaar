@@ -348,6 +348,8 @@ export interface AdsConfig {
  */
 export interface LevelParams {
   id: number;
+  /** 换一串种子重新摆（参数不变，换一种摆法；调难度用，docs/02 第 6 节）；不给 = 0 */
+  reroll?: number;
   /** 开局几根绳（含 1 根白绳） */
   ropes: number;
   /** 换绳里新彩盆之后接几根白绳；不给 = 1 */
