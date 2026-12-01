@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 调试用：连上 ./run.sh（或 ./run.sh serve） 开的 Chrome（--remote-debugging-port=9333），读控制台输出或在页面里求值。
+// 调试用：连上 ./run.sh（或 ./run.sh serve） 开的 Chrome，或 Windows 上 tools/windows/qa-window.ps1 开的 Edge 窗口经 ssh -R 转过来的端口（--remote-debugging-port=9332，果园固定端口），读控制台输出或在页面里求值。
 // 用法：node tools/cocos/cdp.mjs logs [秒]        收集这么多秒的控制台输出和异常（会先刷新页面）
 //       node tools/cocos/cdp.mjs eval '<表达式>'   在页面里求值，打印 JSON
 //       node tools/cocos/cdp.mjs shot <输出.jpg> [x,y,w,h]  按 2 倍屏截图（可只截一块，比例 0~1）
@@ -7,7 +7,7 @@
 //       node tools/cocos/cdp.mjs watch [日志文件]   盯着页面：每 2 秒问一声，超过 4 秒没回应（卡死）就暂停、记下正在执行的调用栈（连记 3 次），再放行；
 //                                                控制台的异常也记下来。一直跑到 Ctrl+C（查偶尔卡死、一直响刺耳声音这类问题用）
 // 只用 Node 自带的 fetch / WebSocket，不装东西。
-const PORT = Number(process.env.CDP_PORT ?? 9333);
+const PORT = Number(process.env.CDP_PORT ?? 9332);
 const [cmd = 'logs', arg = '6'] = process.argv.slice(2);
 
 const pages = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
@@ -97,7 +97,7 @@ if (cmd === 'shot') {
   await new Promise((r) => setTimeout(r, 900));
   const [fx, fy, fw, fh] = (process.argv[4] ?? '0,0,1,1').split(',').map(Number);
   const clip = { x: vp[0] * fx, y: vp[1] * fy, width: vp[0] * fw, height: vp[1] * fh, scale: 1 };
-  const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 90, clip });
+  const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 90, optimizeForSpeed: true, clip });
   writeFileSync(arg, Buffer.from(r.data, 'base64'));
   await send('Emulation.clearDeviceMetricsOverride');
   console.log(`SHOT_DONE ${arg}`);
@@ -116,7 +116,7 @@ if (cmd === 'burst') {
   for (let i = 0; i < Number(n); i++) {
     const wait = t0 + i * Number(ms) - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 62, clip });
+    const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 62, optimizeForSpeed: true, clip });
     writeFileSync(`${dir}/f${String(i).padStart(2, '0')}.jpg`, Buffer.from(r.data, 'base64'));
   }
   console.log(`BURST_DONE ${dir} ${Date.now() - t0}ms`);

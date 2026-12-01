@@ -9,8 +9,8 @@ source tools/cocos/creator.sh
 # 记下有没有手动指定端口：没指定时，8080 被占就自动往后换一个（web_serve 里的 pick_web_port）
 WEB_PORT_SET="${WEB_PORT:+1}"
 WEB_PORT="${WEB_PORT:-8080}"
-# 试玩 Chrome 的调试端口（./run.sh cdp 连它）；同时试玩两款游戏时各用各的端口，如 WEB_PORT=8081 CDP_PORT=9334
-export CDP_PORT="${CDP_PORT:-9333}"
+# 试玩 Chrome 的调试端口（./run.sh cdp 连它；果园固定 9332，工作室各项目分开，基准 01 第 5.2 节）；同时试玩两款游戏时各用各的端口，如 WEB_PORT=8081 CDP_PORT=9334
+export CDP_PORT="${CDP_PORT:-9332}"
 # 试玩 Chrome 的独立配置目录按游戏代号区分，两款游戏的存档（localStorage）互不干扰
 GAME_CODE="$(sed -nE 's/^ *"codeName": *"([^"]+)".*/\1/p' game.json | head -1)"
 
