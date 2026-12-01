@@ -3,7 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const root = path.resolve(process.argv[2] || 'web');
-const port = Number(process.argv[3] || 8766);
+const port = Number(process.argv[3] || 8781);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.ttf': 'font/ttf', '.wasm': 'application/wasm', '.ico': 'image/x-icon', '.bin': 'application/octet-stream', '.cconb': 'application/octet-stream' };
 http.createServer((req, res) => {
   let rel = decodeURIComponent((req.url || '/').split('?')[0]);

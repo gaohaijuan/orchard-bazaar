@@ -1,13 +1,28 @@
 ﻿# 启动桌面试玩：本机 127.0.0.1 起一个静态网页服务（没有就起），用 Edge / Chrome 的应用窗口打开。
 # start.bat 调它；--real 按真实存档进度玩，不带是试玩模式（金币、技能加满，所有关能点开；两种存档分开）。
-param([switch]$Real, [switch]$ServerOnly, [int]$Port = 8766)
+# 端口：本游戏专用 8781（2026-12-01 起；原来的 8766 被别的游戏的试玩服务占着，快捷方式打不开）。
+# 端口上已经是这一版就直接用；被别的程序占着就往后找（到 +20），找到空的就起服务
+param([switch]$Real, [switch]$ServerOnly, [int]$Port = 8781)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $web = Join-Path $root 'web'
-$base = "http://127.0.0.1:$Port/"
 function Test-Listener { [bool]([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object { $_.Port -eq $Port }) }
+function Test-Ours {
+    try {
+        $r = [Net.HttpWebRequest]::Create("http://127.0.0.1:$Port/"); $r.Proxy = $null; $r.Timeout = 3000
+        $resp = $r.GetResponse()
+        try { $h = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($resp.GetResponseStream())).Replace('-', '') } finally { $resp.Dispose() }
+        return $h -eq (Get-FileHash -LiteralPath (Join-Path $web 'index.html')).Hash
+    } catch { return $false }
+}
 try {
     $index = Get-Item -LiteralPath (Join-Path $web 'index.html')
+    $first = $Port
+    while ((Test-Listener) -and !(Test-Ours)) {
+        $Port++
+        if ($Port -gt $first + 20) { throw "端口 $first-$($first + 20) 都被别的程序占着" }
+    }
+    $base = "http://127.0.0.1:$Port/"
     $deadline = [DateTime]::UtcNow.AddSeconds(10)
     $child = $null
     if (!(Test-Listener)) {

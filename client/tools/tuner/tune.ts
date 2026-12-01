@@ -26,6 +26,8 @@ const tol = Number(arg('tol', '0.06'));
 /** 开局输（收不到 35% 就输）占比上限；超了的候选不算达标（docs/02 第 6 节体检同口径） */
 const maxEarly = Number(arg('maxEarly', '1'));
 const strong = arg('strong', '0') === '1';
+/** skip0=1：不试「参数不动只换摆法」那一组（明显太松的关只换摆法降不下来，省时间） */
+const skip0 = arg('skip0', '0') === '1';
 // base=<路径>：从另一份 levels.json 的参数起调（例如改动前的备份），默认用当前的
 const base = JSON.parse(readFileSync(arg('base', join(CONFIG, 'levels.json')), 'utf8')) as LevelsConfig;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -76,6 +78,7 @@ const gentle = rerolls > 0
     ? strong ? [{ free: -3 }, { free: -2, hidden: 1 }, { hidden: 2 }, { free: -1, hidden: 2 }, { free: -2, hidden: 2 }] : [{}, { free: -1 }, { hidden: 1 }, { free: -1, hidden: 1 }, { free: -2 }]
     : [{}, { hidden: -1 }, { waveHidden: -2 }, { breaks: -2 }]
   : list;
+if (skip0) gentle.splice(0, gentle.findIndex((d) => Object.keys(d).length > 0));
 search: for (const d0 of gentle) {
   for (let rr = 0; rr <= rerolls; rr++) {
     const d: Delta = rr ? { ...d0, reroll: rr } : d0;

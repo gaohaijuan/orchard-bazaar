@@ -6,7 +6,7 @@ param(
     [string]$Ref = 'origin/main',
     [string]$PlayRoot = 'C:\work\orchard-play',
     [string]$Engine = 'C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe',
-    [int]$Port = 8766,
+    [int]$Port = 8781,
     # 只验证构建、不碰桌面快捷方式（调脚本时用）
     [switch]$NoShortcut
 )
