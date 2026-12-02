@@ -73,7 +73,7 @@
 
 ## 10. 0.4.6 之后到 0.8.5 的变化（过审后第一个更新包对照用，2026-12-03 核）
 - 0.4.6 仍在审核中（2026-11-30 18:32 送审，2026-12-03 06:20 发布概览只读查看：「正在审核中的更改」，没有拒审或政策提示，自管式发布关）✅。
-- **SDK**：只新增 Play 应用内评价 `com.google.android.play:review:2.0.2`（0.4.7，abdf925）。这是 Google Play 自己的库，应用不经它收集或分享数据，所以数据安全申报不用改 📄。其余 gradle 依赖、清单、权限和 0.4.6 一样（`git diff 4741ba9 -- client/native` 只有版本号、图标、启动图和这一行）✅；出 AAB 时用 aapt2 再核一遍合并清单。
+- **SDK**：只新增 Play 应用内评价 `com.google.android.play:review:2.0.2`（0.4.7，abdf925）。这是 Google Play 自己的库，应用不经它收集或分享数据，所以数据安全申报不用改 📄。其余 gradle 依赖、清单、权限和 0.4.6 一样（`git diff 4741ba9 -- client/native` 只有版本号、图标、启动图和这一行）✅。2026-12-03 打了 0.8.5 QA APK（`C:\work\orchard-android\0.8.5\orchardbazaar-v0.8.5-qa.apk`，70642510 字节），合并清单和 0.4.6 QA 包逐行比：除版本号外只多一个 `com.google.android.play.core.common.PlayCoreDialogWrapperActivity`（exported=false，评价库带的），权限一条没变 ✅。Windows 的 SDK（C:\Android\sdk）12-01 从 E 盘迁过来时没带模拟器组件，AVD claude_qa_34 还在但起不来，这次没上模拟器。
 - **应用图标**：0.7.0 换成主人定的 A1 草莓（自适应三层）。商店详情里的 512 图标还是第 5 轮蓝底，更新包上架时要一起换，保持和启动器图标一致。
 - **法律页**：游戏内隐私政策、用户协议跳官网（0.4.7，541c7cc）。2026-12-03 用 curl 查了 4 个地址（privacy、terms × zh、en），都返回 200 ✅。Play 后台的隐私政策网址仍是 pages.dev，过审后再改。
 - **app-ads.txt**：`www.tengdagames.com/app-ads.txt` 和 `tengda-games-studio.pages.dev/app-ads.txt` 都有 `google.com, pub-9619339310682073, DIRECT, f08c47fec0942fa0`（2026-12-03）✅。
