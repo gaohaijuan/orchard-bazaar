@@ -1,6 +1,7 @@
-// 选关（docs/09）。一页 20 关（4 列 × 5 行的格子），一章 20 关时一页就是一章；标题是这一页第一关所在章节的名字，背景是这一章的局内背景。
-// 最后一章超过 20 关时多出来的放到下一页（第 121–125 关）。左右翻页（一条从下往上的长路线关卡多了不好翻）。
-// 已过关蓝色 + 绿勾；当前关绿色、会呼吸 +「当前」；挑战关紫色 + 小旗；没到的灰色带锁。打开时停在当前关那一页。
+// 选关（docs/09）。一页 20 关，一章 20 关时一页就是一章；标题是这一页第一关所在章节的名字，背景是这一章的局内背景。
+// 界面第 3 版（2026-12-02，主人认可的效果图 art/raw/ui-remake-v3-1202/第1批/04 选关.png）：这一页的 20 关是一条从下往上蜿蜒的小路，
+// 木牌左 → 中 → 右 → 中来回摆，上下滑动看；左右翻章（底下两个键，或横着划）。
+// 已过关蓝色 + 绿勾 + 星；当前关绿色、会呼吸 +「当前」；难关、超难关有角标；没到的灰色带锁。打开时停在当前关那一页、当前关滚到中间。
 import { EventTouch, Label, Node, Sprite, Tween, Vec3, tween } from 'cc';
 import * as Daily from '../core/meta/daily';
 import * as Meta from '../core/meta/meta';
@@ -12,18 +13,23 @@ import { today } from '../services/clock';
 import * as Flow from '../game/flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, capsule, fit, img, keyButton, lazyImg, onTap, opacity, slice, text } from '../ui/kit';
+import { at, box, capsule, fit, hex, img, keyButton, lazyImg, onTap, opacity, slice, text } from '../ui/kit';
 import { Screen } from '../ui/screen';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, pageHead, ui } from '../ui/shell';
+import { Scroller } from '../ui/scroll';
 import { KIND_STYLE, levelKind } from '../game/levelKind';
 
-const COLS = 4;
-const ROWS = 5;
-const PER_PAGE = COLS * ROWS;
-/** 一格多大、关卡圆牌多大 */
+const PER_PAGE = 20;
+/** 一关占的格子多大、关卡木牌多大 */
 const CELL = 158;
-const NODE = 122;
-/** 面板顶上写重玩次数的那一行多高 */
+const NODE = 132;
+/** 小路：相邻两关上下差多少；木牌左右摆到哪（左 → 中 → 右 → 中） */
+const STEP_Y = 160;
+const LANE_X = 200;
+const LANES = [-1, 0, 1, 0];
+/** 小路上两块木牌之间的小圆点 */
+const DOTS = 4;
+/** 写重玩次数的那一行多高 */
 const HEAD_ROW = 48;
 /** 手指横着划过这么远就翻页 */
 const SWIPE = 70;
@@ -43,14 +49,20 @@ export class LevelsPage extends Page {
   private replay: Label | null = null;
   private pageNo = 0;
   private downX = 0;
+  private downY = 0;
 
   build(root: Node): void {
     this.root = root;
     this.bg = box('bg', root);
-    root.on(Node.EventType.TOUCH_START, (e: EventTouch) => (this.downX = e.getUILocation().x));
+    root.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+      this.downX = e.getUILocation().x;
+      this.downY = e.getUILocation().y;
+    });
     root.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
       const dx = e.getUILocation().x - this.downX;
-      if (Math.abs(dx) >= SWIPE) this.turn(dx < 0 ? 1 : -1);
+      const dy = e.getUILocation().y - this.downY;
+      // 横着划才翻章；上下滑是在滚小路
+      if (Math.abs(dx) >= SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) this.turn(dx < 0 ? 1 : -1);
     });
   }
 
@@ -107,26 +119,51 @@ export class LevelsPage extends Page {
       lazyImg(this.bg, `bg/chapter_${sea}`, (bgH * 1024) / 1536, bgH);
     }
     pageHead(v, tr(`CHAPTER_${seaIdx + 1}`));
-    // 版面：页头下面到翻页键上面，是一块白色面板；面板顶上一行写今日重玩奖励还剩几次（原来是浮在面板上面的一根细条），
-    // 下面是格子
+    // 版面：页头下面一行写今日重玩奖励还剩几次；下面到翻页键上面是一条能上下滑的小路（没有面板，木牌直接立在背景上）
     const navY = Screen.bottom + PAGE_BOTTOM + 50;
-    const top = Screen.headTop - HEAD_BOTTOM - 16;
-    const bottom = navY + 70;
-    const panelH = Math.min(ROWS * CELL + 44 + HEAD_ROW, top - bottom);
-    const rowH = (panelH - 44 - HEAD_ROW) / ROWS;
-    const panelW = COLS * CELL + 44;
-    const panel = slice(v, 'kit/panel_glass', panelW, panelH, 'grid');
-    at(panel, 0, (top + bottom) / 2);
-    this.replay = text(panel, '', 28);
-    at(this.replay.node, 0, panelH / 2 - 22 - HEAD_ROW / 2 + 6);
+    const top = Screen.headTop - HEAD_BOTTOM - 8;
+    const bottom = navY + 60;
+    const replayCap = capsule(v, 420, HEAD_ROW, null, '', 26);
+    at(replayCap.node, 0, top - HEAD_ROW / 2);
+    this.replay = replayCap.label;
     this.refresh();
+    const viewTop = top - HEAD_ROW - 8;
+    const sc = new Scroller(v, Screen.W, viewTop - bottom);
+    at(sc.node, 0, (viewTop + bottom) / 2);
+    const panel = sc.node;
     // 最后一页只画到最后一关（第 121–125 关那一页只有 5 格）
     const last = Math.min(first + PER_PAGE - 1, App.config.levelCount);
-    for (let i = 0; i <= last - first; i++) {
-      const cell = this.cell(panel, first + i);
-      at(cell, (i % COLS - (COLS - 1) / 2) * CELL, panelH / 2 - 22 - HEAD_ROW - rowH * (Math.floor(i / COLS) + 0.5));
-      if (first + i === s.level) fx.breathe(cell, 0.05, 1.2);
+    const count = last - first + 1;
+    // 小路从下往上：第 1 块木牌在最下面。content 的 (0,0) 在视口顶边，往下是负
+    const pad = NODE * 0.75 + 20;
+    const contentH = (count - 1) * STEP_Y + pad * 2;
+    const pos = (i: number): [number, number] => [LANES[i % LANES.length] * LANE_X, -contentH + pad + i * STEP_Y];
+    // 先画路上的小圆点（在木牌下面）
+    for (let i = 0; i < count - 1; i++) {
+      const [x0, y0] = pos(i);
+      const [x1, y1] = pos(i + 1);
+      for (let k = 1; k <= DOTS; k++) {
+        const t = k / (DOTS + 1);
+        const d = img(sc.content, 'kit/fx_glow', 30, 30, 'dot');
+        (d.getComponent(Sprite) as Sprite).color = hex('#FFF4D8');
+        opacity(d).opacity = first + i < s.level ? 235 : 150;
+        at(d, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+      }
     }
+    let curY = 0;
+    for (let i = 0; i < count; i++) {
+      const cell = this.cell(sc.content, first + i);
+      const [x, y] = pos(i);
+      at(cell, x, y);
+      if (first + i === s.level) {
+        fx.breathe(cell, 0.05, 1.2);
+        curY = -y;
+      }
+    }
+    sc.setContentHeight(contentH);
+    // 当前关在这一页就把它滚到视口中间；不在（翻到别的章）就停在最下面（这一章的第一关）
+    const h = viewTop - bottom;
+    sc.scrollTo(curY ? curY - h / 2 : contentH - h);
     // 翻页：左右两个键，中间写这一页是第几关到第几关
     const range = capsule(v, 240, 64, null, `${first} - ${last}`, 32);
     at(range.node, 0, navY);
