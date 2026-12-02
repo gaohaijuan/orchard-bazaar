@@ -42,7 +42,7 @@ $q = if ($Query) { "?debug=1&$Query" } else { '?debug=1' }
 $url = "http://127.0.0.1:$HttpPort/$q"
 $profileDir = 'C:\work\_qa-profile\orchard'
 New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
-$edgeArgs = "--app=$url --mute-audio --remote-debugging-port=$CdpPort --user-data-dir=`"$profileDir`" --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --window-size=430,932 --no-first-run --no-default-browser-check"
+$edgeArgs = "--app=$url --mute-audio --remote-debugging-port=$CdpPort --user-data-dir=`"$profileDir`" --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --window-size=430,932 --no-first-run --no-default-browser-check --disable-sync --disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent"
 $ed = Start-Process -FilePath $edge -ArgumentList $edgeArgs -PassThru
 $recorded += $ed.Id
 

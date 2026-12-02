@@ -51,7 +51,7 @@ try {
         $exe = $browser | Select-Object -First 1
         if (!$exe) { throw '找不到 Edge 或 Chrome' }
         $url = if ($Real) { $base + '?real=1' } else { $base }
-        Start-Process -FilePath $exe -ArgumentList ("--app=$url --window-size=420,860 --user-data-dir=`"" + (Join-Path $root 'browser-profile') + "`" --no-first-run --no-default-browser-check")
+        Start-Process -FilePath $exe -ArgumentList ("--app=$url --window-size=420,860 --user-data-dir=`"" + (Join-Path $root 'browser-profile') + "`" --no-first-run --no-default-browser-check --disable-sync --disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent")
     }
     exit 0
 } catch {
