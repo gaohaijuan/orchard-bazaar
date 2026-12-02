@@ -41,6 +41,9 @@ const ENTRY_H = ENTRY_TILE + LABEL_H - LABEL_TUCK;
 const ENTRY_GAP = 30;
 /** 入口的标签牌离屏幕边多远 */
 const ENTRY_MARGIN = 24;
+/** 主页中间的果车（board/home_cart）：高宽比、最高多高 */
+const HERO_ASPECT = 788 / 720;
+const HERO_MAX_H = 420;
 /** 头像下面的签到小日历键 */
 const SIGNIN_KEY = 84;
 /** 标题 logo（ui/board/logo）的高宽比 */
@@ -100,6 +103,9 @@ export class HomePage extends Page {
   private startW = 0;
   /** 顶上的标题 logo */
   private logo!: Node;
+  /** 中间的主角画面（果车） */
+  private hero!: Node;
+  private heroY = 0;
   /** 每次进主页重新起一轮动画；上一轮还没到点的定时回调看到号变了就不再接着跑 */
   private animGen = 0;
   /** 动态光照：光柱、地面的光斑、空中的亮点（盖在背景上、展示区和入口下面） */
@@ -141,6 +147,13 @@ export class HomePage extends Page {
     const below = zoneTop - 6 - logoH - 16;
     this.step = ENTRY_H + ENTRY_GAP;
     this.row1 = below - ENTRY_TILE / 2;
+    // 主角画面（第 3 版）：水豚推着满篮草莓的果车，站在两列入口中间、logo 和「开始」之间；画在入口下面一层
+    const heroTop = below - 10;
+    const heroBottom = btnY + START_H / 2 + 24;
+    const heroH = Math.min(HERO_MAX_H, heroTop - heroBottom, (2 * (this.colX - LABEL_W / 2) - 16) * HERO_ASPECT);
+    this.hero = img(root, 'board/home_cart', heroH / HERO_ASPECT, heroH, 'hero');
+    this.heroY = (heroTop + heroBottom) / 2;
+    at(this.hero, 0, this.heroY);
     left.forEach((d) => this.entry(root, d, -1));
     right.forEach((d) => this.entry(root, d, 1));
     this.signInKey(root);
@@ -276,6 +289,9 @@ export class HomePage extends Page {
     Tween.stopAllByTarget(this.logo);
     this.logo.setScale(1, 1, 1);
     fx.breathe(this.logo, 0.025, 2.4);
+    Tween.stopAllByTarget(this.hero);
+    this.hero.setPosition(this.hero.position.x, this.heroY, 0);
+    fx.bob(this.hero, 6, 2.2);
     this.startLight();
     this.startParticles();
     // 有红点的入口隔一会晃一下图标，提醒「这里有东西可领」

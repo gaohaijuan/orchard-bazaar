@@ -687,13 +687,13 @@ function stuckPopup(g: GamePage, why: string): void {
   const s = App.save.data;
   const eco = App.config.eco;
   const lvl = g.arg.daily ? s.level : Math.max(s.level, g.arg.level);
-  // 界面第 3 版（art/briefs/ui-remake-v3.md 第 1 批审定第 1 条）：原因一句 → 说明画（光球里一根新绳）→ 黄色道具键（右上角标库存 / 免费）→ 绿色重新开始 → 小字回主页
+  // 界面第 3 版（art/briefs/ui-remake-v3.md 第 1 批审定第 1 条）：原因一句 → 说明画（满绳旁多一根新绳）→ 黄色道具键（右上角标库存 / 免费）→ 绿色重新开始 → 小字回主页
   const p = openPopup({ w: 640, h: 820, title: tr('STUCK_TITLE'), noClose: true, mascot: null });
   const line = text(p.body, tr(why), 36, { width: 560 });
-  at(line.node, 0, 310);
-  const orb = img(p.body, 'kit/orb', 200, 200, 'orb');
-  at(orb, 0, 170);
-  fx.bob(img(orb, g.canUndo ? 'icon/skill_undo' : 'icon/skill_rope', 120, 120, 'hero'), 6, 1.6);
+  at(line.node, 0, 316);
+  // 说明画（board/stuck_guide）：挂满的绳子旁边多出一根新绳
+  const guide = img(p.body, 'board/stuck_guide', 400, 200, 'guide');
+  at(guide, 0, 176);
   const tryUse = (id: string) => {
     g.paused = false;
     // 没步可走的局面先回到进行中；死局（还能走）本来就在进行中
