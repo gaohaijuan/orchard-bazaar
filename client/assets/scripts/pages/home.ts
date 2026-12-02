@@ -182,7 +182,7 @@ export class HomePage extends Page {
     const size = ENTRY_ICON * (def.iconScale ?? 1);
     const ic = img(n, def.icon, size, size, 'icon');
     at(ic, 0, 4);
-    const pl = plate(n, 'skin/f_plate_blue', LABEL_W, LABEL_H, 'plate');
+    const pl = plate(n, 'kit/entry_label', LABEL_W, LABEL_H, 'plate');
     at(pl, 0, -ENTRY_TILE / 2 - LABEL_H / 2 + LABEL_TUCK);
     const label = text(pl, tr(def.name), LABEL_FONT);
     at(label.node, 0, LABEL_H * PLATE_TEXT_LIFT);

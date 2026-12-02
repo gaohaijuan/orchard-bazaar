@@ -199,7 +199,7 @@ class TopBar {
     at(this.heart, -lw / 2 + 38 * k, 0);
     this.lives = text(lifeTap, '5/5', Math.round(36 * k), { align: 'left' });
     at(this.lives.node, -lw / 2 + 76 * k, 0);
-    this.timer = text(lifeTap, '', Math.round(24 * k), { align: 'left', color: hex('#7F4E12') });
+    this.timer = text(lifeTap, '', Math.round(24 * k), { align: 'left', color: hex('#D8FFF4') });
     onTap(lifeTap, actions.lives);
     // 没有生命系统（economy.json 的 lives.enabled）：生命条不显示
     lifeTap.active = Lives.enabled(App.config.eco);

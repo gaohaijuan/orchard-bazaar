@@ -69,20 +69,21 @@ const flatInk = (o: string, accent: Color = COLOR.white): Ink => ({ text: COLOR.
  * 果园「蜂蜜木框」皮肤（2026-11-29 用户选的方案 A，art/raw/orchard/popup/popup_A.png）：按钮、标题木牌、弹窗和行底换了图，
  * 字影跟着换成各自厚度边的颜色；弹窗、行底上的字和单色图标用深棕（原来的深蓝在奶油底上不搭）
  */
-const BTN_GREEN = flatInk('#4A5C0B');
-const BTN_BLUE = flatInk('#235276');
+// 界面第 3 版部件（2026-12-02）：绿键、青绿键、金黄键、红键、灰键，标题缎带果园绿，顶栏胶囊青绿
+const BTN_GREEN = flatInk('#2E6A12');
+const BTN_BLUE = flatInk('#0E5F55');
 const BTN_AMBER = flatInk('#7F4E12');
 const BTN_RED = flatInk('#802918');
 const BTN_GRAY = flatInk('#4D504C');
-const ON_PLATE = flatInk('#4B1A02', COLOR.yellow);
+const ON_PLATE = flatInk('#145340', COLOR.yellow);
 const ON_CREAM: Ink = { text: hex('#5B3416'), accent: hex('#B5650D'), glyph: hex('#8A5527'), outline: null };
 
 /**
  * 页面部件也换成蜂蜜木框 + 黏土（2026-11-30，基线第 51 条总览发现底座亮蓝部件和弹窗两套风格并存；art/raw/orchard/page-parts/）：
  * 卡片、白卡是奶油色 → 深棕字；方键、关卡圆钮、丝带、金卡、胶囊 → 白字压各自厚度边的颜色；顶栏胶囊是深木色 → 白字深棕描边
  */
-const ON_HUD: Ink = { text: COLOR.white, accent: COLOR.yellow, glyph: null, outline: hex('#5A2A0C') };
-const ON_HONEY = flatInk('#7F4E12', hex('#FFF3C4'));
+const ON_HUD: Ink = { text: COLOR.white, accent: COLOR.yellow, glyph: null, outline: hex('#0E5F55') };
+const ON_HONEY = flatInk('#0E5F55', hex('#FFF3C4'));
 
 /** 部件 → 上面放的字用什么颜色 */
 const PART_INK: Record<string, Ink> = {
@@ -105,9 +106,14 @@ const PART_INK: Record<string, Ink> = {
   'skin/f_key_blue': flatInk('#2F5771'),
   'skin/f_key_green': flatInk('#506707'),
   'skin/f_key_red': flatInk('#883218'),
-  'skin/f_ribbon': BTN_RED,
+  'skin/f_ribbon': ON_PLATE,
+  'kit/entry_label': BTN_BLUE,
+  'kit/tag_red': BTN_RED,
+  'kit/tag_amber': BTN_AMBER,
   'skin/f_node_green': flatInk('#4C6505'),
-  'skin/f_node_blue': flatInk('#2E5772'),
+  'skin/f_node_blue': flatInk('#1F5E5A'),
+  'skin/f_node_red': flatInk('#7E1E14'),
+  'skin/f_node_orange': flatInk('#8F5213'),
   'skin/f_node_purple': flatInk('#59357A'),
   'skin/f_node_gray': flatInk('#56584C'),
 };
@@ -316,8 +322,8 @@ const ALIAS: Record<string, [string, 'plate' | 'nine']> = {
   'kit/btn_yellow': ['skin/j_btn_amber', 'plate'],
   'kit/btn_red': ['skin/j_btn_red', 'plate'],
   'kit/btn_gray': ['skin/j_btn_gray', 'plate'],
-  'kit/tag_red': ['skin/j_btn_red', 'plate'],
-  'kit/tag_amber': ['skin/j_btn_amber', 'plate'],
+  'kit/tag_red': ['kit/tag_red', 'plate'],
+  'kit/tag_amber': ['kit/tag_amber', 'plate'],
   'kit/slot': ['skin/f_slot', 'nine'],
   'kit/slot_warn': ['skin/f_slot_warn', 'nine'],
   'kit/bar_track': ['skin/f_bar_track', 'plate'],
