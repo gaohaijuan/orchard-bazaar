@@ -276,7 +276,7 @@ UI_RARITY_RARE,稀有,Rare,稀有,レア,희귀,Selten,Rare,Raro,Raro,Raro,Ре�
 UI_RARITY_UNCOMMON,精良,Uncommon,精良,アンコモン,고급,Besonders,Peu commun,Poco común,Incomum,Non comune,Необычная,Seçkin
 UI_REPLAY_NO_REWARD,今日重玩奖励已领完,No rewards left today,今日重玩獎勵已領完,今日の再挑戦ボーナスは終了,오늘 재도전 보상은 끝났어요,Heute keine Belohnung mehr,Plus de récompense aujourd’hui,Hoy ya no hay premios,Sem prêmios por hoje,Niente premi per oggi,Награды на сегодня кончились,Bugünlük ödül kalmadı
 UI_ROPE_EMPTY,这一关已经加过绳了,Already added a rope this level,這一關已經加過繩了,このステージではもう使ったよ,이 레벨에선 이미 썼어요,In diesem Level schon benutzt,Déjà utilisée ce niveau,Ya la usaste en este nivel,Já usou neste nível,Già usata in questo livello,Уже использовано на уровне,Bu seviyede zaten kullandın
-UI_SETTINGS,设置,Settings,設定,設定,설정,Optionen,Réglages,Ajustes,Ajustes,Opzioni,Опции,Ayarlar
+UI_SETTINGS,设置,Settings,設定,設定,설정,Menü,Options,Ajustes,Ajustes,Opzioni,Опции,Ayarlar
 UI_SIGNIN,签到,Daily Gift,簽到,ログボ,출석,Tagesbonus,Cadeau du jour,Regalo diario,Presente diário,Regalo del giorno,Подарок дня,Günlük hediye
 UI_SIGNIN_DAY,第 %d 天,Day %d,第 %d 天,%d日目,%d일차,Tag %d,Jour %d,Día %d,Dia %d,Giorno %d,День %d,%d. gün
 UI_SKILL_FREE,FREE,FREE,FREE,FREE,FREE,GRATIS,GRATUIT,GRATIS,GRÁTIS,GRATIS,FREE,BEDAVA

@@ -38,8 +38,8 @@ const SHEET_ID: Record<string, string> = { daily: 'daily', tasks: 'tasks', play:
 const LABEL_MIN = 132;
 const LABEL_MAX = 164;
 const LABEL_PAD = 14;
-/** 方键（设置、选关）上的小字最宽：键宽 141 两边各留 8 */
-const KEY_TEXT_PAD = 8;
+/** 方键（设置、选关）上的小字最宽：键宽 141 两边各留 6 */
+const KEY_TEXT_PAD = 6;
 /** 选关键没开放时的锁 */
 const LOCK = 40;
 
