@@ -3,6 +3,8 @@
 // 用法：node tools/cocos/cdp.mjs logs [秒]        收集这么多秒的控制台输出和异常（会先刷新页面）
 //       node tools/cocos/cdp.mjs eval '<表达式>'   在页面里求值，打印 JSON
 //       node tools/cocos/cdp.mjs shot <输出.jpg> [x,y,w,h]  按 2 倍屏截图（可只截一块，比例 0~1）
+//       node tools/cocos/cdp.mjs keepalive            窗口最小化时游戏照跑：页面加载前换掉 requestAnimationFrame，再刷新页面（每次开窗口后先跑它）
+//       node tools/cocos/cdp.mjs snap <输出.jpg>      原样快截一张（不改分辨率，约 0.1 秒；窗口最小化也行）
 //       node tools/cocos/cdp.mjs burst <目录> <张数> <间隔毫秒> '<JS>'  执行 JS 后连拍（看动画）
 //       node tools/cocos/cdp.mjs watch [日志文件]   盯着页面：每 2 秒问一声，超过 4 秒没回应（卡死）就暂停、记下正在执行的调用栈（连记 3 次），再放行；
 //                                                控制台的异常也记下来。一直跑到 Ctrl+C（查偶尔卡死、一直响刺耳声音这类问题用）
@@ -83,6 +85,55 @@ if (cmd === 'watch') {
     while (!(await ping())) await sleep(5000);
     log('页面恢复响应了');
   }
+}
+if (cmd === 'keepalive') {
+  // 窗口最小化 = 页面隐藏，浏览器不再调 requestAnimationFrame，Cocos 主循环停住（Edge 实测每秒 1–2 帧、冷启动卡在加载；
+  // 三个不降速参数救不回来）。在每个新页面加载前换掉它：隐藏时改用 16 毫秒的定时器（启动参数关了后台定时器降速），
+  // 隐藏那一刻排着的那一帧也接过来；显示时照常走浏览器的。注入后刷新页面，等调试接口 gsQA 出来。
+  // 照抄新游戏仓库 tools/cocos/cdp.mjs（狗腿子 12-02，基准 01 第 5.2 节：窗口全程最小化，不再 ShowWindow(4)）
+  const shim = `(() => {
+    const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window);
+    const pending = new Map(), timers = new Map();
+    let seq = 1e9;
+    const viaTimer = (cb) => { const id = ++seq; timers.set(id, setTimeout(() => { timers.delete(id); cb(performance.now()); }, 16)); return id; };
+    window.requestAnimationFrame = (cb) => {
+      if (document.hidden) return viaTimer(cb);
+      const id = raf((t) => { pending.delete(id); cb(t); });
+      pending.set(id, cb);
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => {
+      if (timers.has(id)) { clearTimeout(timers.get(id)); timers.delete(id); return; }
+      pending.delete(id); caf(id);
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      for (const [id, cb] of pending) { caf(id); viaTimer(cb); }
+      pending.clear();
+    });
+  })();`;
+  await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: shim });
+  await send('Page.reload', {});
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60000) {
+    await new Promise((r) => setTimeout(r, 500));
+    const r = await send('Runtime.evaluate', { expression: 'typeof globalThis.gsQA', returnByValue: true }).catch(() => null);
+    if (r?.result?.value === 'object') {
+      console.log(`KEEPALIVE_OK ${Date.now() - t0}ms`);
+      process.exit(0);
+    }
+  }
+  console.error('KEEPALIVE_TIMEOUT：60 秒内没等到 gsQA（要调试构建、网址带 ?debug=1）');
+  process.exit(1);
+}
+if (cmd === 'snap') {
+  // 原生 CDP 截图：jpeg + optimizeForSpeed，不改分辨率（改了 Cocos 会重排界面）
+  const { writeFileSync } = await import('node:fs');
+  const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85, optimizeForSpeed: true });
+  writeFileSync(arg, Buffer.from(r.data, 'base64'));
+  console.log(`SNAP_DONE ${arg}`);
+  process.exit(0);
 }
 if (cmd === 'eval') {
   const r = await send('Runtime.evaluate', { expression: arg, returnByValue: true, awaitPromise: true });
