@@ -75,7 +75,11 @@ const list = dir === 'harder' ? harder : easier;
 // 换种子时只配几组温和的参数：先不动参数，再各方向一小步
 const gentle = rerolls > 0
   ? dir === 'harder'
-    ? strong ? [{ free: -3 }, { free: -2, hidden: 1 }, { hidden: 2 }, { free: -1, hidden: 2 }, { free: -2, hidden: 2 }] : [{}, { free: -1 }, { hidden: 1 }, { free: -1, hidden: 1 }, { free: -2 }]
+    ? strong
+      ? [{ free: -3 }, { free: -2, hidden: 1 }, { hidden: 2 }, { free: -1, hidden: 2 }, { free: -2, hidden: 2 },
+        // 绑果子的关（docs/01 1.10）多一对混色绑结也是收紧的一步；没有 ties 的关 apply 返回 null、自动跳过
+        { ties: 1, tieMixed: 1 }, { free: -1, ties: 1, tieMixed: 1 }, { free: -2, ties: 1, tieMixed: 1 }, { free: -2, hidden: 1, ties: 1, tieMixed: 1 }]
+      : [{}, { free: -1 }, { hidden: 1 }, { free: -1, hidden: 1 }, { free: -2 }, { tieMixed: 1 }, { ties: 1, tieMixed: 1 }]
     : [{}, { hidden: -1 }, { waveHidden: -2 }, { breaks: -2 }]
   : list;
 if (skip0) gentle.splice(0, gentle.findIndex((d) => Object.keys(d).length > 0));
