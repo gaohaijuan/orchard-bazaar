@@ -121,11 +121,10 @@ export class HomePage extends Page {
     // 有胶囊时顶栏在胶囊那一行，内容跟着上移（Screen.headTop）
     const zoneTop = Screen.headTop - TOP_H;
     // 入口：左列每日挑战、任务、玩法，右列商店、收藏、抽奖（第 3 版）；从 logo 下面往下排
-    // 「玩法」的新图标 icon/entry_play 还没出（第 3 版第 2 批），先借挑战的图标
     const left: EntryDef[] = [
       { id: 'daily', features: ['daily'], icon: 'icon/entry_daily', name: 'UI_TAB_DAILY', open: () => ui.go('daily') },
       { id: 'tasks', features: ['tasks'], icon: 'icon/tab_tasks', name: 'UI_TAB_TASKS', open: () => ui.go('tasks') },
-      { id: 'play', features: MODES.map((m) => m.feature), icon: 'icon/entry_challenge', name: 'H_FEAT_PLAY', open: () => this.playPopup() },
+      { id: 'play', features: MODES.map((m) => m.feature), icon: 'icon/entry_play', name: 'H_FEAT_PLAY', open: () => this.playPopup() },
     ];
     const right: EntryDef[] = [
       { id: 'shop', features: [], icon: 'icon/tab_shop', name: 'UI_TAB_SHOP', open: () => ui.go('shop') },
@@ -182,7 +181,7 @@ export class HomePage extends Page {
 
   /** 签到小日历键：头像正下方，签到没开放时不显示；能领时带红点（docs/ux/home.md 第 3 版） */
   private signInKey(root: Node): void {
-    const def: EntryDef = { id: 'signin', features: ['signin'], icon: 'icon/entry_signin', name: 'H_FEAT_SIGNIN', open: () => signInPopup(() => ui.refresh()) };
+    const def: EntryDef = { id: 'signin', features: ['signin'], icon: 'icon/topbar_signin', name: 'H_FEAT_SIGNIN', open: () => signInPopup(() => ui.refresh()) };
     const n = box('signin', root, SIGNIN_KEY, SIGNIN_KEY);
     at(n, -Screen.W / 2 + 20 + 46, Screen.headY - 46 - 14 - SIGNIN_KEY / 2);
     img(n, 'skin/f_card_glass', SIGNIN_KEY, SIGNIN_KEY, 'tile');
@@ -196,7 +195,7 @@ export class HomePage extends Page {
   private playPopup(): void {
     const s = App.save.data;
     const eco = App.config.eco;
-    const p = openPopup({ w: 600, h: 520, title: tr('H_FEAT_PLAY') });
+    const p = openPopup({ w: 600, h: 500, title: tr('H_FEAT_PLAY') });
     MODES.forEach((m, i) => {
       const open = App.featureOpen(m.feature);
       const b = button(p.body, {
@@ -213,7 +212,7 @@ export class HomePage extends Page {
           m.start();
         },
       });
-      at(b.node, 0, 60 - i * 170);
+      at(b.node, 0, 80 - i * 170);
       const row = b.node.getChildByName('row') as Node;
       const ic = img(row, m.icon, 104, 104, 'icon');
       at(ic, -160, 0);
