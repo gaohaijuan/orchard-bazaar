@@ -87,7 +87,7 @@ DAILY_RETRY_HINT,看广告或用金币重试,Retry with an ad or coins,看廣告
 DAILY_RETRY_HINT_COINS,用金币再试一次,Retry with coins,用金幣再試一次,コインでもう一度,코인으로 다시 도전,Nochmal mit Münzen,Rejoue avec des pièces,Reintenta con monedas,Tente de novo com moedas,Riprova con le monete,Ещё раз за монеты,Altınla tekrar dene
 DAILY_START,开始挑战,Play,開始挑戰,スタート,도전,Spielen,Jouer,Jugar,Jogar,Gioca,Играть,Oyna
 DAILY_STREAK,连胜 %d/%d 天,Streak %d/%d,連勝 %d/%d 天,連続 %d/%d日,연속 %d/%d일,Serie %d/%d,Série %d/%d,Racha %d/%d,Sequência %d/%d,Serie %d/%d,Серия %d/%d,Seri %d/%d
-DAILY_TITLE,每日挑战,Daily Puzzle,每日挑戰,デイリーパズル,데일리 퍼즐,Tagesrätsel,Défi du jour,Reto diario,Desafio diário,Sfida del giorno,Задача дня,Günün bulmacası
+DAILY_TITLE,每日挑战,Daily Puzzle,每日挑戰,デイリーパズル,데일리 퍼즐,Tagesrätsel,Défi du jour,Reto diario,Desafio diário,Sfida di oggi,Задача дня,Günün oyunu
 DAILY_TOMORROW,明天再来,Back tomorrow,明天再來,また明日,내일 또 와요,Bis morgen,À demain,Vuelve mañana,Volte amanhã,A domani,До завтра,Yarın gel
 GIFT_LINE,从下一关起，道具要用库存或金币了,"From the next level, boosters use your stock or coins",從下一關起，道具要用庫存或金幣了,次のレベルからアイテムは手持ちかコインで使います,다음 레벨부터 아이템은 보유분이나 코인으로 써요,Ab dem nächsten Level kosten Booster Vorrat oder Münzen,"Dès le prochain niveau, les bonus utilisent ton stock ou des pièces","Desde el próximo nivel, los potenciadores usan tu reserva o monedas","A partir da próxima fase, os bônus usam seu estoque ou moedas",Dal prossimo livello i bonus usano la scorta o le monete,Со следующего уровня бустеры тратят запас или монеты,Sonraki bölümden itibaren güçlendiriciler stoktan veya altından gider
 GIFT_TITLE,道具礼包,Booster Pack,道具禮包,アイテムパック,아이템 선물,Booster-Paket,Pack de bonus,Paquete de potenciadores,Pacote de bônus,Pacchetto bonus,Набор бустеров,Güçlendirici Paketi
@@ -99,7 +99,7 @@ H_FEAT_COLLECTION,收藏,Album,收藏,図鑑,도감,Album,Album,Álbum,Álbum,Al
 H_FEAT_DAILY,每日挑战,Daily,每日挑戰,デイリー,데일리,Täglich,Défi,Diario,Diário,Sfida,Задача,Günlük
 H_FEAT_CHALLENGE,挑战,Challenge,挑戰,挑戦,챌린지,Challenge,Épreuve,Reto,Desafio,Evento,Вызов,Etkinlik
 H_FEAT_ENDLESS,无尽,Endless,無盡,無限,무한,Endlos,Sans fin,Infinito,Infinito,Infinito,Забег,Sonsuz
-H_FEAT_LEVELS,选关,Levels,選關,ステージ,레벨,Level,Niveaux,Niveles,Fases,Livelli,Уровни,Seviyeler
+H_FEAT_LEVELS,选关,Levels,選關,レベル,레벨,Level,Niveaux,Niveles,Fases,Livelli,Уровни,Seviye
 H_FEAT_PLAY,玩法,Modes,玩法,モード,모드,Modi,Modes,Modos,Modos,Modalità,Режимы,Modlar
 H_FEAT_SIGNIN,签到,Check-in,簽到,ログボ,출석,Bonus,Cadeau,Regalo,Presente,Regalo,Подарок,Hediye
 H_FEAT_WHEEL,抽奖,Treasure,抽獎,宝箱,보물상자,Schatz,Trésor,Tesoro,Tesouro,Tesoro,Клад,Hazine
@@ -175,7 +175,7 @@ REVIVE_TITLE,继续闯关？,Continue?,繼續闖關？,つづける？,계속할
 SAVE_FAIL,进度没存上，等下会自动重试,Save failed. Retrying soon,進度沒存上，等下會自動重試,セーブできませんでした。また試すね,저장하지 못했어요. 잠시 후 다시 시도할게요,Speichern fehlgeschlagen. Gleich nochmal,Sauvegarde échouée. On réessaie bientôt,No se pudo guardar. Reintentando pronto,Não deu para salvar. Tentando de novo,Salvataggio non riuscito. Riprovo a breve,Не удалось сохранить. Скоро повторим,Kaydedilemedi. Birazdan tekrar denenecek
 SHOP_AD_DONE,今日已领完,Come back tomorrow,今日已領完,また明日,내일 또 와요,Morgen wieder,Reviens demain,Vuelve mañana,Volte amanhã,Torna domani,Приходи завтра,Yarın gel
 SHOP_AD_LEFT,今日 %d/%d,Today %d/%d,今日 %d/%d,今日 %d/%d,오늘 %d/%d,Heute %d/%d,Auj. %d/%d,Hoy %d/%d,Hoje %d/%d,Oggi %d/%d,Лимит %d/%d,Bugün %d/%d
-SHOP_FREE_COINS,免费金币,Coins,免費金幣,無料コイン,무료 코인,Münzen,Pièces,Monedas,Moedas,Monete,Бонус,Altın
+SHOP_FREE_COINS,免费金币,Coins,免費金幣,コイン,무료 코인,Münzen,Pièces,Monedas,Moedas,Monete,Бонус,Altın
 SIGNIN_BIG_CHEST,大宝箱,Big chest,大寶箱,大きな宝箱,큰 상자,Große Truhe,Gros coffre,Cofre grande,Baú grande,Forziere grande,Большой сундук,Büyük sandık
 SIGNIN_CHEST,宝箱,Chest,寶箱,宝箱,상자,Truhe,Coffre,Cofre,Baú,Forziere,Сундук,Sandık
 SKILL_AD,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d,+%d
@@ -185,8 +185,8 @@ TAP_CONTINUE,继续,Continue,繼續,つづける,계속,Weiter,Continuer,Continu
 TASK_CARD_MIN,%s以上,%s+,%s以上,%s以上,%s 이상,%s+,%s+,%s+,%s+,%s+,%s+,%s+
 TASK_CHEST_DAY,每日宝箱,Daily Chest,每日寶箱,デイリー宝箱,일일 상자,Tagestruhe,Coffre du jour,Cofre diario,Baú diário,Forziere giornaliero,Сундук дня,Günlük sandık
 TASK_CHEST_WEEK,每周宝箱,Weekly Chest,每週寶箱,ウィークリー宝箱,주간 상자,Wochentruhe,Coffre de la semaine,Cofre semanal,Baú semanal,Forziere settimanale,Сундук недели,Haftalık sandık
-TASK_GO,前往,Go,前往,GO,가기,Los,Go,Ir,Ir,Vai,Вперёд,Git
-TASK_NAME_AD,看广告 ×%d,Watch ads ×%d,看廣告 ×%d,広告を見る ×%d,광고 보기 ×%d,Werbung ×%d,Regarder %d pubs,Ver anuncios ×%d,Assista anúncios ×%d,Guarda video ×%d,Реклама ×%d,Reklam izle ×%d
+TASK_GO,前往,Go,前往,GO,가기,Los,Go,Ir,Ir,Vai,Идём,Git
+TASK_NAME_AD,看广告 ×%d,Watch ads ×%d,看廣告 ×%d,広告を見る ×%d,광고 보기 ×%d,Werbung ×%d,Regarder %d pubs,Ver anuncios ×%d,Veja anúncios ×%d,Guarda video ×%d,Реклама ×%d,Reklam izle ×%d
 TASK_NAME_CLEAR,收满 %d 篮,Fill %d baskets,收滿 %d 籃,%dかご収穫,%d바구니 채우기,Fülle %d Körbe,Finis %d paniers,Llena %d cestas,Encha %d cestas,Riempi %d ceste,Собери %d корзин,%d sepet doldur
 TASK_NAME_COMBO,达成 %d 连击,Get a %d combo,達成 %d 連擊,%dコンボ達成,%d 콤보 달성,Combo ×%d schaffen,Faire un combo de %d,Haz un combo de %d,Faça um combo de %d,Fai una combo da %d,Комбо ×%d,%d kombo yap
 TASK_NAME_DAILY,每日挑战 ×%d,Play Daily ×%d,每日挑戰 ×%d,デイリー ×%d,데일리 ×%d,Tagesrätsel ×%d,Défi du jour ×%d,Reto diario ×%d,Desafio diário ×%d,Sfida del giorno ×%d,Задача дня ×%d,Günün bulmacası ×%d
@@ -276,7 +276,7 @@ UI_RARITY_RARE,稀有,Rare,稀有,レア,희귀,Selten,Rare,Raro,Raro,Raro,Ре�
 UI_RARITY_UNCOMMON,精良,Uncommon,精良,アンコモン,고급,Besonders,Peu commun,Poco común,Incomum,Non comune,Необычная,Seçkin
 UI_REPLAY_NO_REWARD,今日重玩奖励已领完,No rewards left today,今日重玩獎勵已領完,今日の再挑戦ボーナスは終了,오늘 재도전 보상은 끝났어요,Heute keine Belohnung mehr,Plus de récompense aujourd’hui,Hoy ya no hay premios,Sem prêmios por hoje,Niente premi per oggi,Награды на сегодня кончились,Bugünlük ödül kalmadı
 UI_ROPE_EMPTY,这一关已经加过绳了,Already added a rope this level,這一關已經加過繩了,このステージではもう使ったよ,이 레벨에선 이미 썼어요,In diesem Level schon benutzt,Déjà utilisée ce niveau,Ya la usaste en este nivel,Já usou neste nível,Già usata in questo livello,Уже использовано на уровне,Bu seviyede zaten kullandın
-UI_SETTINGS,设置,Settings,設定,設定,설정,Optionen,Réglages,Ajustes,Ajustes,Impostazioni,Настройки,Ayarlar
+UI_SETTINGS,设置,Settings,設定,設定,설정,Optionen,Réglages,Ajustes,Ajustes,Opzioni,Опции,Ayarlar
 UI_SIGNIN,签到,Daily Gift,簽到,ログボ,출석,Tagesbonus,Cadeau du jour,Regalo diario,Presente diário,Regalo del giorno,Подарок дня,Günlük hediye
 UI_SIGNIN_DAY,第 %d 天,Day %d,第 %d 天,%d日目,%d일차,Tag %d,Jour %d,Día %d,Dia %d,Giorno %d,День %d,%d. gün
 UI_SKILL_FREE,FREE,FREE,FREE,FREE,FREE,GRATIS,GRATUIT,GRATIS,GRÁTIS,GRATIS,FREE,BEDAVA

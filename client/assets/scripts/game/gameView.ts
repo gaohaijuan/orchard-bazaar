@@ -587,7 +587,8 @@ export class GamePage extends Page {
     at(icon, 0, 11);
     const name = text(node, skillName(id), 22);
     at(name.node, 0, -37);
-    fit(name, S - 8, 22, 15);
+    // 字可以比键宽一点（键间空 SKILL_GAP），两个相邻的字之间还留 12；字号不缩（12-03 西 / 俄 / 葡语被缩到 20）
+    fit(name, S + SKILL_GAP - 12, 22, 15);
     const badge = slice(node, 'kit/tag_red', BADGE_W, BADGE_H, 'badge');
     at(badge, S / 2 - BADGE_W / 2 + 8, S / 2 - 10);
     const count = text(badge, '', 24);

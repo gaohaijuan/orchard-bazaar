@@ -66,10 +66,14 @@ export function pageHead(parent: Node, title: string, o: { onBack?: () => void; 
     const tw = (t.getComponent(UITransform) as UITransform).width;
     at(t, Math.max(lo + tw / 2, Math.min(0, hi - tw / 2)), y);
   } else {
-    // 第 3 版：横幅尽量宽（约 480），夹在返回键和右边金币条之间、居中对称；字长的才往宽里撑
-    const side = Math.min(Screen.W / 2 - 24 - key - 12, o.coins ? Screen.W / 2 - 24 - COINS_W - 12 : Infinity);
-    const maxW = Math.floor(side * 2);
-    at(pageTitle(parent, title, HEAD_TITLE, maxW, Math.min(480, maxW)), 0, y);
+    // 第 3 版：横幅尽量宽（约 480），夹在返回键和右边金币条之间、居中对称；字长的才往宽里撑。
+    // 有金币条的页（商店、抽奖）右边窄：居中放不下时横幅往左挪、用返回键和金币条之间的整段，字号不缩（12-03 法 / 俄 / 土语「商店」被缩到 36）
+    const lo = -Screen.W / 2 + 24 + key + 12;
+    const hi = o.coins ? Screen.W / 2 - 24 - COINS_W - 12 : -lo;
+    const sym = Math.floor(Math.min(-lo, hi) * 2);
+    const t = pageTitle(parent, title, HEAD_TITLE, Math.floor(hi - lo), Math.min(480, sym));
+    const tw = (t.getComponent(UITransform) as UITransform).width;
+    at(t, tw <= sym ? 0 : Math.max(lo + tw / 2, Math.min(0, hi - tw / 2)), y);
   }
   if (!o.coins) return null;
   // 宽度按「9999」定（宽度自适应，右边别空一大截；数字多少条都一样宽，不跳）

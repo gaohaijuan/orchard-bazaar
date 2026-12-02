@@ -18,7 +18,7 @@ import { today } from '../services/clock';
 import * as Flow from '../game/flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, button, fit, hex, img, lazyImg, onTap, opacity, redDot, text } from '../ui/kit';
+import { at, button, fit, hex, img, lazyImg, onTap, opacity, redDot, resizePlate, text, textWidth } from '../ui/kit';
 import { openPopup, popupCount } from '../ui/popup';
 import { agePopup, settingsPopup } from '../ui/popups';
 import { Screen } from '../ui/screen';
@@ -33,8 +33,13 @@ const ENTRY_HIT_W = 140;
 const ENTRY_HIT_H = 200;
 /** 效果图里各入口叫什么（坐标表 game_ui.json home 里的 id 后缀） */
 const SHEET_ID: Record<string, string> = { daily: 'daily', tasks: 'tasks', play: 'play', shop: 'shop', album: 'collect', wheel: 'wheel' };
-/** 入口标签字最宽（标签牌两端圆头里不写字） */
-const LABEL_ROOM = 112;
+/** 入口标签牌：效果图宽 132；字长的语言（德、俄、法……）牌子跟着字往宽里撑，字号不缩（docs/10 第 8 节），
+ * 最宽 164（左右两列标签中心离屏幕边 88，撑到 164 还离边 6）；字两边各留 LABEL_PAD（圆头里不写字） */
+const LABEL_MIN = 132;
+const LABEL_MAX = 164;
+const LABEL_PAD = 14;
+/** 方键（设置、选关）上的小字最宽：键宽 141 两边各留 8 */
+const KEY_TEXT_PAD = 8;
 /** 选关键没开放时的锁 */
 const LOCK = 40;
 
@@ -58,6 +63,8 @@ interface Entry {
   lock: Node | null;
   dot: Node;
   label: ReturnType<typeof text> | null;
+  /** 两侧入口的标签牌和它的柔影（跟着字撑宽） */
+  plates?: { plate: Node; shadow: Node; h: number; sh: number; extra: number };
   /** 两侧入口在哪一列、排第几（没开放的不显示，其余往上排紧） */
   col?: -1 | 1;
 }
@@ -160,8 +167,10 @@ export class HomePage extends Page {
     const n = S.group(root, def.id, b.x, b.y, ENTRY_HIT_W, ENTRY_HIT_H);
     S.put(n, `entry_bubble_shadow_${id}`);
     S.put(n, `entry_bubble_${id}`);
-    S.put(n, `entry_label_shadow_${id}`);
-    S.put(n, `entry_label_${id}`);
+    const lsh = S.put(n, `entry_label_shadow_${id}`);
+    const lpl = S.put(n, `entry_label_${id}`);
+    const lp = S.sprite(`entry_label_${id}`);
+    const ls = S.sprite(`entry_label_shadow_${id}`);
     S.put(n, `entry_${id}_shadow_${id}`);
     const ic = S.put(n, `entry_${id}_${id}`, { name: 'icon' });
     const label = S.label(n, id, tr(def.name));
@@ -170,7 +179,7 @@ export class HomePage extends Page {
     const dot = this.dot(n, dotAt, dotAt === 'red_dot_daily' ? 'entry_bubble_daily' : `entry_bubble_${id}`);
     // 没有底栏了，切页的「嘟嘟」声放在入口上
     onTap(n, () => this.tapEntry(def), { sound: 'tab' });
-    this.entries.set(def.id, { def, labelW: LABEL_ROOM, font: S.L.texts[id].size, node: n, icon: ic, lock: null, dot, label, col });
+    this.entries.set(def.id, { def, labelW: LABEL_MIN, font: S.L.texts[id].size, node: n, icon: ic, lock: null, dot, label, col, plates: { plate: lpl, shadow: lsh, h: lp.h, sh: ls.h, extra: ls.w - lp.w } });
   }
 
   /** 签到小日历键：头像正下方，签到没开放时不显示；能领时带红点（docs/ux/home.md 第 3 版） */
@@ -235,7 +244,8 @@ export class HomePage extends Page {
     S.put(n, 'btn_square_settings');
     S.put(n, 'icon_settings_shadow');
     S.put(n, 'icon_settings');
-    S.label(n, 'settings', tr('UI_SETTINGS'));
+    const l = S.label(n, 'settings', tr('UI_SETTINGS'));
+    fit(l, k.w - 2 * KEY_TEXT_PAD, l.fontSize, 16);
     onTap(n, () => settingsPopup('home'), { press: 0.96 });
   }
 
@@ -256,7 +266,7 @@ export class HomePage extends Page {
     const dot = this.dot(n, 'red_dot_daily', 'red_dot_daily');
     at(dot, k.w / 2 - 10, k.h / 2 - 10);
     onTap(n, () => this.tapEntry(def), { press: 0.96, sound: 'tab' });
-    this.entries.set(def.id, { def, labelW: k.w - 24, font: S.L.texts.levels.size, node: n, icon: ic, lock, dot, label });
+    this.entries.set(def.id, { def, labelW: k.w - 2 * KEY_TEXT_PAD, font: S.L.texts.levels.size, node: n, icon: ic, lock, dot, label });
   }
 
   private tapEntry(def: EntryDef): void {
@@ -358,7 +368,15 @@ export class HomePage extends Page {
         // 字号各入口一样、不缩（文字多了别缩字，放不下就精简文字），fit 只防新文案越界
         const f = e.def.features[0];
         e.label.string = open || !f ? tr(e.def.name) : tr('H_ENTRY_LOCKED', Features.unlockLevel(eco, f));
-        fit(e.label, e.labelW - 16, e.font, 16);
+        if (e.plates) {
+          // 两侧入口：牌子按字宽撑（最窄是效果图的 132），撑到最宽还放不下才缩字
+          const P = e.plates;
+          e.label.fontSize = e.font;
+          const w = Math.max(LABEL_MIN, Math.min(LABEL_MAX, Math.ceil(textWidth(e.label)) + 2 * LABEL_PAD));
+          resizePlate(P.plate, w, P.h);
+          resizePlate(P.shadow, w + P.extra, P.sh);
+          fit(e.label, w - 2 * LABEL_PAD, e.font, 16);
+        } else fit(e.label, e.labelW, e.font, 16);
       }
       e.dot.active = open && this.hasNews(e.def.id);
     }
