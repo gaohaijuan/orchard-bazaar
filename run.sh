@@ -316,7 +316,9 @@ case "$cmd" in
     node tools/cocos/meta.mjs
     ;;
   font-subset)
-    python3 client/tools/font_subset.py "$@"
+    # 系统 Python 没装 fontTools 时（252 就没有）用 uv 临时带上
+    if python3 -c 'import fontTools' 2>/dev/null; then python3 client/tools/font_subset.py "$@"
+    else uv run --quiet --with fonttools --with brotli python3 client/tools/font_subset.py "$@"; fi
     ;;
   -h|--help|help) usage ;;
   *) usage; exit 1 ;;
