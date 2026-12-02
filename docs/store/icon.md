@@ -1,4 +1,9 @@
-# 应用图标（03 第 8 节，第 2 版基准；2026-11-30 定稿）
+# 应用图标（03 第 8 节，第 2 版基准）
+
+## 定稿：商店重做第 2 轮 A1 草莓（主人 2026-12-02 定，0.7.0 装进工程）
+- 照 Sort Parade 的结构（`art/briefs/store-remake-1202.md`）：深蓝饱和底撑满出血，顶上蜂蜜色木梁（0–7%），三根绳排成 3×3；**两边是没排好的混色串**（左青梨 / 葡萄 / 青梨，右葡萄 / 青梨 / 葡萄），**只有中间一串三颗草莓排齐、发金光**，等距不重叠；九颗大小接近（中间 26%、两边 23%），列中心 21 / 50 / 79%，行中心 25 / 48 / 73%；左边一只小蜜蜂。
+- 来源：`art/raw/store-remake-1202/第2轮/比例修订/图标-A1.png`（满版）；自适应前景 / 背景 `第2轮/自适应/icon_fg.png`、`icon_bg.png`（前景主体外接圆 = 画布 61%，和上一版同一规矩）。
+- 下面第 7 轮及更早的记录保留备查，正式图标以本节为准。
 
 ## 第 7 轮进行中（2026-12-01，主人给构图）
 主人看了第 6 轮：质感不错，但给了更好的构图，B 先不定。第 6 轮的 B 曾装进 `art/approved/logo/`（0.5.8），已撤回（0.5.9），正式图标仍是第 5 轮 icon_A，等第 7 轮定。第 6 轮的提示词和图留着（`art/prompts/icon_r6_*`、`icon_fg_r6`、`icon_bg_r6_B`）。
@@ -16,9 +21,9 @@
 ## 文件
 | 文件 | 内容 | 来源 |
 |---|---|---|
-| `art/approved/logo/logo_1024.png` | 满版图标（iOS、旧安卓、商店 512、Windows） | `art/raw/icon_r5_A.png`（提示词 `art/prompts/icon_r5_A.prompt.txt`）缩到 1024 |
-| `art/approved/logo/icon_fg_1024.png` | 安卓自适应前景（透明底，主体外接圆 = 画布 61%） | `art/prompts/icon_fg_r5.prompt.txt` 品红底重画（前景不画光晕，免得和品红混色抠不干净），按颜色混合比例还原边 |
-| `art/approved/logo/icon_bg_1024.png` | 安卓自适应背景（同一蓝色竖向渐变） | `art/prompts/icon_bg_r5_A.prompt.txt` |
+| `art/approved/logo/logo_1024.png` | 满版图标（iOS、旧安卓、商店 512、Windows） | 2026-12-02 起 `art/raw/store-remake-1202/第2轮/比例修订/图标-A1.png`（之前是 `art/raw/icon_r5_A.png`） |
+| `art/approved/logo/icon_fg_1024.png` | 安卓自适应前景（透明底，主体外接圆 = 画布 61%；2026-12-02 起 `第2轮/自适应/icon_fg.png`） | `art/prompts/icon_fg_r5.prompt.txt` 品红底重画（前景不画光晕，免得和品红混色抠不干净），按颜色混合比例还原边 |
+| `art/approved/logo/icon_bg_1024.png` | 安卓自适应背景（深蓝渐变；2026-12-02 起 `第2轮/自适应/icon_bg.png`） | `art/prompts/icon_bg_r5_A.prompt.txt` |
 `./run.sh native-icons`（`tools/native/icons.py`）由这三张出全部尺寸；有前景 / 背景时多出 `mipmap-anydpi-v26/ic_launcher.xml`（前景、背景、单色三层）。圆形、圆角方形、方形遮罩下主体完整。
 
 ## 作废的轮次

@@ -1,6 +1,7 @@
 // 主页：全游戏的总入口，没有底栏（docs/09）。
-// 顶栏下面左右各一列三个入口——左列签到、每日挑战、转盘，右列商店、收藏、任务；上面是 Flower Sort 的标题 logo（docs/ux/home.md）；
-// 最下面是「开始」，旁边一个选关键（微信版左边再多一个设置键）。
+// 界面第 3 版（docs/ux/home.md）：logo 下面左右各一列最多三个泡泡入口——左列每日挑战、任务、玩法（特殊挑战 + 计时无尽，点开二选一），
+// 右列商店、收藏、抽奖；没开放的入口不显示，各列从上往下排紧。签到每天第一次回主页能领时自动弹，平时从头像下面的小日历键进。
+// 最下面是「开始」，左边设置键、右边选关键。
 // 主页一直是活的：logo 呼吸，光点往上冒、光柱慢慢摆；「开始」呼吸；有红点的入口隔一会晃一下；进场依次弹出（≤ 0.8 秒）。
 import { Color, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
 import * as Album from '../core/meta/album';
@@ -25,19 +26,23 @@ import { signInPopup } from './signin';
 import { kindTag, levelKind } from '../game/levelKind';
 
 /**
- * 入口：左右各一列贴着屏幕边，每个入口是同样大的半透明白格子，图标放在格子里，格子下沿压一块蓝色标签牌。
- * 入口和展示区的大小定过：入口再多、展示的东西再多就挤
+ * 入口（界面第 3 版）：左右各一列贴着屏幕边，泡泡（半透明白格子）里放彩色图标，泡泡下面一枚药丸标签牌。
+ * 泡泡约 120、标签离屏幕边至少 24、上下两个入口之间空至少 28（art/briefs/ui-remake-v3.md）
  */
-const ENTRY_TILE = 112;
-const ENTRY_ICON = 90;
-const LABEL_W = 132; // 0.4.0 换粗体字后英、德文「Challenge」差 3 像素放不下，放宽 8
+const ENTRY_TILE = 124;
+const ENTRY_ICON = 104;
+const LABEL_W = 140;
 const LABEL_H = 40;
 const LABEL_FONT = 24;
-/** 一个入口占的高（格子 + 压出去的半块标签牌），两个入口之间再空 ENTRY_GAP */
-const ENTRY_H = ENTRY_TILE + LABEL_H / 2;
-const ENTRY_GAP = 36;
+/** 标签牌往上压进泡泡多少 */
+const LABEL_TUCK = 8;
+/** 一个入口占的高（泡泡 + 标签牌），两个入口之间再空 ENTRY_GAP */
+const ENTRY_H = ENTRY_TILE + LABEL_H - LABEL_TUCK;
+const ENTRY_GAP = 30;
 /** 入口的标签牌离屏幕边多远 */
-const ENTRY_MARGIN = 22;
+const ENTRY_MARGIN = 24;
+/** 头像下面的签到小日历键 */
+const SIGNIN_KEY = 84;
 /** 标题 logo（ui/board/logo）的高宽比 */
 const LOGO_ASPECT = 687 / 900;
 /** 「开始」按钮：上面大字「开始」，下面小字「第 N 关」；按钮底边离屏幕底 START_BOTTOM。左边设置键、右边选关键，三个按钮一共 702 宽、居中对称 */
@@ -49,10 +54,10 @@ const START_GAP = 16;
 /** 顶栏占掉的高 */
 const TOP_H = 144;
 
-/** 一个入口是什么：feature 是按关开放的功能（一开始就有的为 null），name 是标签的文案键，open 是点了以后做什么 */
+/** 一个入口是什么：features 是按关开放的功能（有一样开放就显示；一开始就有的为空），name 是标签的文案键，open 是点了以后做什么 */
 interface EntryDef {
   id: string;
-  feature: string | null;
+  features: string[];
   icon: string;
   name: string;
   open: () => void;
@@ -68,10 +73,22 @@ interface Entry {
   font: number;
   node: Node;
   icon: Node;
-  lock: Node;
+  /** 只有选关键还画锁；两侧入口没开放就不显示 */
+  lock: Node | null;
   dot: Node;
-  label: ReturnType<typeof text>;
+  label: ReturnType<typeof text> | null;
+  /** 两侧入口在哪一列、排第几（没开放的不显示，其余往上排紧） */
+  col?: -1 | 1;
 }
+
+/** 「玩法」入口里的两种玩法（docs/ux/home.md 第 3 版） */
+const MODES: { feature: string; icon: string; name: string; start: () => void }[] = [
+  { feature: 'challenge', icon: 'icon/entry_challenge', name: 'H_FEAT_CHALLENGE', start: () => Flow.startSpecial() },
+  { feature: 'endless', icon: 'icon/entry_endless', name: 'H_FEAT_ENDLESS', start: () => Flow.startEndless() },
+];
+
+/** 今天自动弹过签到窗没有（同一次运行里一天只自动弹一次；领过了 canClaim 就是假，重开 App 也不会再弹） */
+let autoSignInDay = -1;
 
 export class HomePage extends Page {
   override readonly topBar = true;
@@ -88,6 +105,10 @@ export class HomePage extends Page {
   /** 动态光照：光柱、地面的光斑、空中的亮点（盖在背景上、展示区和入口下面） */
   private light!: Node;
   private particles!: Node;
+  /** 两侧入口第一排的中心高度、两排之间的距离、两列的横坐标 */
+  private row1 = 0;
+  private step = 0;
+  private colX = 0;
 
   build(root: Node): void {
     // 背景：一整张卡通花田（bg/home，Codex 出图），中间留空给标题和吉祥物
@@ -99,30 +120,31 @@ export class HomePage extends Page {
     const btnY = -Screen.H / 2 + Math.max(START_BOTTOM, Screen.safeBottom + 24) + START_H / 2;
     // 有胶囊时顶栏在胶囊那一行，内容跟着上移（Screen.headTop）
     const zoneTop = Screen.headTop - TOP_H;
-    // 入口：左列是「每天来点一下」的活动，右列是常驻的系统；从顶栏下面往下排
+    // 入口：左列每日挑战、任务、玩法，右列商店、收藏、抽奖（第 3 版）；从 logo 下面往下排
+    // 「玩法」的新图标 icon/entry_play 还没出（第 3 版第 2 批），先借挑战的图标
     const left: EntryDef[] = [
-      { id: 'signin', feature: 'signin', icon: 'icon/entry_signin', name: 'H_FEAT_SIGNIN', open: () => signInPopup(() => ui.refresh()) },
-      { id: 'daily', feature: 'daily', icon: 'icon/entry_daily', name: 'UI_TAB_DAILY', open: () => ui.go('daily') },
-      { id: 'wheel', feature: 'wheel', icon: 'icon/entry_wheel', name: 'H_FEAT_WHEEL', open: () => ui.go('wheel') },
-      { id: 'challenge', feature: 'challenge', icon: 'icon/entry_challenge', name: 'H_FEAT_CHALLENGE', open: () => Flow.startSpecial() },
+      { id: 'daily', features: ['daily'], icon: 'icon/entry_daily', name: 'UI_TAB_DAILY', open: () => ui.go('daily') },
+      { id: 'tasks', features: ['tasks'], icon: 'icon/tab_tasks', name: 'UI_TAB_TASKS', open: () => ui.go('tasks') },
+      { id: 'play', features: MODES.map((m) => m.feature), icon: 'icon/entry_challenge', name: 'H_FEAT_PLAY', open: () => this.playPopup() },
     ];
     const right: EntryDef[] = [
-      { id: 'shop', feature: null, icon: 'icon/tab_shop', name: 'UI_TAB_SHOP', open: () => ui.go('shop') },
-      { id: 'album', feature: 'album', icon: 'icon/tab_collect', name: 'H_FEAT_COLLECTION', open: () => ui.go('collect') },
-      { id: 'tasks', feature: 'tasks', icon: 'icon/tab_tasks', name: 'UI_TAB_TASKS', open: () => ui.go('tasks') },
-      { id: 'endless', feature: 'endless', icon: 'icon/entry_endless', name: 'H_FEAT_ENDLESS', open: () => Flow.startEndless() },
+      { id: 'shop', features: [], icon: 'icon/tab_shop', name: 'UI_TAB_SHOP', open: () => ui.go('shop') },
+      { id: 'album', features: ['album'], icon: 'icon/tab_collect', name: 'H_FEAT_COLLECTION', open: () => ui.go('collect') },
+      { id: 'wheel', features: ['wheel'], icon: 'icon/entry_wheel', name: 'H_FEAT_WHEEL', open: () => ui.go('wheel') },
     ];
     const x0 = Screen.W / 2 - ENTRY_MARGIN - LABEL_W / 2;
+    this.colX = x0;
     // 中间（docs/ux/home.md）：顶上游戏 logo「Orchard Bazaar」（宽 400）；两列入口挪到 logo 下面；中间留给背景画面
     const logoW = Math.min(400, Screen.W - 2 * (ENTRY_MARGIN + LABEL_W) - 20);
     const logoH = logoW * LOGO_ASPECT;
     this.logo = img(root, 'board/logo', logoW, logoH, 'logo');
     at(this.logo, 0, zoneTop - 6 - logoH / 2);
     const below = zoneTop - 6 - logoH - 16;
-    const step = ENTRY_H + ENTRY_GAP * 0.6;
-    const row1 = below - ENTRY_TILE / 2;
-    left.forEach((d, i) => this.entry(root, d, -x0, row1 - i * step));
-    right.forEach((d, i) => this.entry(root, d, x0, row1 - i * step));
+    this.step = ENTRY_H + ENTRY_GAP;
+    this.row1 = below - ENTRY_TILE / 2;
+    left.forEach((d) => this.entry(root, d, -1));
+    right.forEach((d) => this.entry(root, d, 1));
+    this.signInKey(root);
     // 「开始」：全屏唯一的主按钮，平面绿色大按钮，两行字。
     // 「设置 · 开始 · 选关」三个对称排，开始窄一点（原来只有微信小游戏这样；2026-11-30 用户说主页底部不对称，App 也改成这样，顶栏不再放设置键）
     const startW = START_W_WITH_SETTINGS;
@@ -141,24 +163,71 @@ export class HomePage extends Page {
     this.startW = startW;
   }
 
-  private entry(root: Node, def: EntryDef, x: number, y: number): void {
-    const n = box(def.id, root, LABEL_W, ENTRY_TILE + LABEL_H);
-    at(n, x, y);
+  /** 两侧的一个入口：节点原点在泡泡中心，标签牌挂在泡泡下面；位置在 refresh 里按开放了几个排 */
+  private entry(root: Node, def: EntryDef, col: -1 | 1): void {
+    const n = box(def.id, root, LABEL_W, ENTRY_TILE);
     img(n, 'skin/f_card_glass', ENTRY_TILE, ENTRY_TILE, 'tile');
     const size = ENTRY_ICON * (def.iconScale ?? 1);
     const ic = img(n, def.icon, size, size, 'icon');
-    at(ic, 0, 7);
-    // 标签牌骑在格子的下沿上
+    at(ic, 0, 4);
     const pl = plate(n, 'skin/f_plate_blue', LABEL_W, LABEL_H, 'plate');
-    at(pl, 0, -ENTRY_TILE / 2 - 2);
+    at(pl, 0, -ENTRY_TILE / 2 - LABEL_H / 2 + LABEL_TUCK);
     const label = text(pl, tr(def.name), LABEL_FONT);
     at(label.node, 0, LABEL_H * PLATE_TEXT_LIFT);
-    const lock = img(n, 'kit/ic_lock', 40, 40, 'lock');
-    at(lock, ENTRY_TILE / 2 - 20, -ENTRY_TILE / 2 + 40);
-    const dot = redDot(n, ENTRY_TILE / 2 - 6, ENTRY_TILE / 2 - 6, 28);
+    const dot = redDot(n, ENTRY_TILE / 2 - 8, ENTRY_TILE / 2 - 8, 30);
     // 没有底栏了，切页的「嘟嘟」声放在入口上
     onTap(n, () => this.tapEntry(def), { sound: 'tab' });
-    this.entries.set(def.id, { def, labelW: LABEL_W, font: LABEL_FONT, node: n, icon: ic, lock, dot, label });
+    this.entries.set(def.id, { def, labelW: LABEL_W, font: LABEL_FONT, node: n, icon: ic, lock: null, dot, label, col });
+  }
+
+  /** 签到小日历键：头像正下方，签到没开放时不显示；能领时带红点（docs/ux/home.md 第 3 版） */
+  private signInKey(root: Node): void {
+    const def: EntryDef = { id: 'signin', features: ['signin'], icon: 'icon/entry_signin', name: 'H_FEAT_SIGNIN', open: () => signInPopup(() => ui.refresh()) };
+    const n = box('signin', root, SIGNIN_KEY, SIGNIN_KEY);
+    at(n, -Screen.W / 2 + 20 + 46, Screen.headY - 46 - 14 - SIGNIN_KEY / 2);
+    img(n, 'skin/f_card_glass', SIGNIN_KEY, SIGNIN_KEY, 'tile');
+    const ic = img(n, def.icon, SIGNIN_KEY - 14, SIGNIN_KEY - 14, 'icon');
+    const dot = redDot(n, SIGNIN_KEY / 2 - 6, SIGNIN_KEY / 2 - 6, 26);
+    onTap(n, () => this.tapEntry(def), { sound: 'tab' });
+    this.entries.set(def.id, { def, labelW: SIGNIN_KEY, font: 0, node: n, icon: ic, lock: null, dot, label: null });
+  }
+
+  /** 「玩法」：特殊挑战、计时无尽二选一；没开放的那项灰着、写「Lv.N」，点了去锁页 */
+  private playPopup(): void {
+    const s = App.save.data;
+    const eco = App.config.eco;
+    const p = openPopup({ w: 600, h: 520, title: tr('H_FEAT_PLAY') });
+    MODES.forEach((m, i) => {
+      const open = App.featureOpen(m.feature);
+      const b = button(p.body, {
+        color: 'blue',
+        w: 480,
+        h: 140,
+        onTap: () => {
+          if (!open) {
+            p.close();
+            ui.go('lock', { feature: m.feature });
+            return;
+          }
+          p.close();
+          m.start();
+        },
+      });
+      at(b.node, 0, 60 - i * 170);
+      const row = b.node.getChildByName('row') as Node;
+      const ic = img(row, m.icon, 104, 104, 'icon');
+      at(ic, -160, 0);
+      const name = text(row, tr(m.name), 40, { align: 'left' });
+      at(name.node, -90, open ? 0 : 18);
+      fit(name, 300, 40, 28);
+      if (!open) {
+        const lv = text(row, tr('H_ENTRY_LOCKED', Features.unlockLevel(eco, m.feature)), 28, { align: 'left', color: hex('#E3EEFF') });
+        at(lv.node, -90, -26);
+        b.setEnabled(false);
+        (ic.getComponent(Sprite) as Sprite).grayscale = true;
+      }
+      if (open && m.feature === 'challenge' && Special.available(s, eco) > 0) redDot(b.node, 240 - 10, 70 - 10, 30);
+    });
   }
 
   /** 设置键（「开始」左边，和右边的选关键对称）：和选关键一样的蓝色高按钮，齿轮 + 小字 */
@@ -172,7 +241,7 @@ export class HomePage extends Page {
 
   /** 选关键：和「开始」一样高的蓝色按钮，图标 + 小字；红点、锁、解锁引导和别的入口一样 */
   private levelsKey(root: Node, x: number, y: number): void {
-    const def: EntryDef = { id: 'levelSelect', feature: 'levelSelect', icon: 'icon/entry_levels', name: 'H_FEAT_LEVELS', open: () => ui.go('map') };
+    const def: EntryDef = { id: 'levelSelect', features: ['levelSelect'], icon: 'icon/entry_levels', name: 'H_FEAT_LEVELS', open: () => ui.go('map') };
     const b = button(root, { color: 'blue', w: LEVELS_W, h: START_H });
     at(b.node, x, y);
     const row = b.node.getChildByName('row') as Node;
@@ -188,14 +257,16 @@ export class HomePage extends Page {
   }
 
   private tapEntry(def: EntryDef): void {
-    // 未开放：点进去是锁页（docs/01）
-    if (def.feature && !App.featureOpen(def.feature)) ui.go('lock', { feature: def.feature });
+    // 未开放：点进去是锁页（docs/01）；现在只有选关键会在没开放时显示
+    if (!isOpen(def)) ui.go('lock', { feature: def.features[0] });
     else def.open();
   }
 
   override show(): void {
     this.refresh();
-    const nodes = Array.from(this.entries.values()).map((e) => e.node);
+    const nodes = Array.from(this.entries.values())
+      .map((e) => e.node)
+      .filter((n) => n.active);
     enterStagger([...nodes.filter((n) => n !== this.entries.get('levelSelect')?.node), this.start.node, (this.entries.get('levelSelect') as Entry).node], 0.06);
     Tween.stopAllByTarget(this.start.node);
     fx.delay(this.node, 0.6, () => {
@@ -222,8 +293,25 @@ export class HomePage extends Page {
     // 上次 App 被关掉时有一局没打完：先问接着打吗（docs/01 4.2）
     if (Flow.offerResume()) return;
     // 过关新开放的功能（点「下一关」时攒着的也在里面）；技能这类主页上没有入口的不播
-    const visible = Flow.takeUnlocks().filter((f) => this.entries.has(f));
-    if (visible.length) fx.delay(this.node, App.config.ui.unlockGuide.delay, () => this.unlockGuide(visible));
+    const visible = Flow.takeUnlocks().filter((f) => this.entryOf(f));
+    if (visible.length) {
+      fx.delay(this.node, App.config.ui.unlockGuide.delay, () => this.unlockGuide(visible));
+      return;
+    }
+    // 签到：每天第一次回主页、能领时自动弹一次（排在年龄题、接着打、新功能引导后面；docs/ux/home.md 第 3 版）
+    const day = today();
+    if (autoSignInDay !== day && App.featureOpen('signin') && SignIn.canClaim(App.save.data, day) && popupCount() === 0) {
+      autoSignInDay = day;
+      fx.delay(this.node, 0.5, () => {
+        if (this.node.active && popupCount() === 0) signInPopup(() => ui.refresh());
+      });
+    }
+  }
+
+  /** 开放某个功能后该引导点哪个入口（特殊挑战、计时无尽都在「玩法」里） */
+  private entryOf(feature: string): Entry | undefined {
+    for (const e of this.entries.values()) if (e.def.features.includes(feature)) return e;
+    return undefined;
   }
 
   override hide(): void {
@@ -369,16 +457,25 @@ export class HomePage extends Page {
       at(t, this.startW / 2 - 22 - tw / 2, START_H / 2 - 6);
       this.tag = t;
     }
+    const rows = { [-1]: 0, [1]: 0 } as Record<number, number>;
     for (const e of this.entries.values()) {
-      const f = e.def.feature;
-      const open = f === null || App.featureOpen(f);
-      e.lock.active = !open;
-      (e.icon.getComponent(Sprite) as Sprite).grayscale = !open;
-      opacity(e.icon).opacity = open ? 255 : 120;
-      // 没开放时标签写「等级 N」/「Level N」。字号各入口一样、不缩（文字多了别缩字，放不下就精简文字），
-      // fit 只防新文案越界，正常情况下字号不缩
-      e.label.string = f === null || open ? tr(e.def.name) : tr('H_ENTRY_LOCKED', Features.unlockLevel(eco, f));
-      fit(e.label, e.labelW - 16, e.font, 16);
+      const open = isOpen(e.def);
+      if (e.lock) {
+        // 选关键：没开放时灰着、带锁、标签写「Lv.N」
+        e.lock.active = !open;
+        (e.icon.getComponent(Sprite) as Sprite).grayscale = !open;
+        opacity(e.icon).opacity = open ? 255 : 120;
+      } else {
+        // 两侧入口和签到键：没开放就不显示，其余在各自那一列往上排紧
+        e.node.active = open;
+        if (open && e.col) at(e.node, e.col * this.colX, this.row1 - rows[e.col]++ * this.step);
+      }
+      if (e.label) {
+        // 字号各入口一样、不缩（文字多了别缩字，放不下就精简文字），fit 只防新文案越界
+        const f = e.def.features[0];
+        e.label.string = open || !f ? tr(e.def.name) : tr('H_ENTRY_LOCKED', Features.unlockLevel(eco, f));
+        fit(e.label, e.labelW - 16, e.font, 16);
+      }
       e.dot.active = open && this.hasNews(e.def.id);
     }
   }
@@ -399,17 +496,19 @@ export class HomePage extends Page {
         return Album.claimable(s, eco) > 0;
       case 'tasks':
         return Tasks.claimable(s, eco, day) > 0;
-      case 'challenge':
-        return Special.available(s, eco) > 0;
+      case 'play':
+        return App.featureOpen('challenge') && Special.available(s, eco) > 0;
       default:
         return false;
     }
   }
 
-  /** 功能开放的当关过关后，主页播一次解锁动画并引导点进去（docs/01） */
+  /** 功能开放的当关过关后，主页播一次解锁动画并引导点进去（docs/01）；特殊挑战、计时无尽讲自己的名字和图标，点「去看看」直接开打 */
   private unlockGuide(features: string[]): void {
     const [f, ...rest] = features;
-    const e = this.entries.get(f) as Entry;
+    const entry = this.entryOf(f) as Entry;
+    const mode = MODES.find((m) => m.feature === f);
+    const e = { node: entry.node, def: mode ? { ...entry.def, icon: mode.icon, name: mode.name, open: mode.start } : entry.def };
     const p = openPopup({ w: 600, h: 560, title: tr('H_UNLOCK_TITLE'), onClose: () => rest.length && this.unlockGuide(rest) });
     const icon = img(p.body, e.def.icon, 200, 200, 'icon');
     at(icon, 0, 90);
@@ -433,3 +532,6 @@ export class HomePage extends Page {
   }
 }
 
+function isOpen(def: EntryDef): boolean {
+  return def.features.length === 0 || def.features.some((f) => App.featureOpen(f));
+}

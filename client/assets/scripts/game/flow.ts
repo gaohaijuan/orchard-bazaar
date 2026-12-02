@@ -29,7 +29,7 @@ import { playMusic, sfx } from '../services/audio';
 import { adNow, now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { COLOR, at, button, img, text } from '../ui/kit';
+import { COLOR, at, button, img, onTap, resizeSlice, slice, text, textWidth } from '../ui/kit';
 import { closeAllPopups, openPopup, popupCount } from '../ui/popup';
 import { agePopup, confirmLeave, giftPopup, livesPopup, offerAd, prizeItems, revealCards, rewardGranted, rewardPopup, settingsPopup, skillName, spend, watchAd } from '../ui/popups';
 import { ui } from '../ui/shell';
@@ -687,9 +687,13 @@ function stuckPopup(g: GamePage, why: string): void {
   const s = App.save.data;
   const eco = App.config.eco;
   const lvl = g.arg.daily ? s.level : Math.max(s.level, g.arg.level);
-  const p = openPopup({ w: 640, h: 760, title: tr('STUCK_TITLE'), noClose: true, mascot: null });
-  const line = text(p.body, tr(why), 38, { width: 560 });
-  at(line.node, 0, 250);
+  // 界面第 3 版（art/briefs/ui-remake-v3.md 第 1 批审定第 1 条）：原因一句 → 说明画（光球里一根新绳）→ 黄色道具键（右上角标库存 / 免费）→ 绿色重新开始 → 小字回主页
+  const p = openPopup({ w: 640, h: 820, title: tr('STUCK_TITLE'), noClose: true, mascot: null });
+  const line = text(p.body, tr(why), 36, { width: 560 });
+  at(line.node, 0, 310);
+  const orb = img(p.body, 'kit/orb', 200, 200, 'orb');
+  at(orb, 0, 170);
+  fx.bob(img(orb, g.canUndo ? 'icon/skill_undo' : 'icon/skill_rope', 120, 120, 'hero'), 6, 1.6);
   const tryUse = (id: string) => {
     g.paused = false;
     // 没步可走的局面先回到进行中；死局（还能走）本来就在进行中
@@ -727,11 +731,21 @@ function stuckPopup(g: GamePage, why: string): void {
     if (costs) confirmLeave(go);
     else go();
   };
-  let y = 120;
+  let y = 10;
   const skill = (id: string, ok: boolean) => {
     if (!Skills.isUnlocked(eco, id, App.unlockLevel(lvl)) || !ok) return;
     const b = button(p.body, { color: 'yellow', w: 480, h: 104, icon: `icon/skill_${id}`, label: skillName(id), onTap: () => tryUse(id) });
     at(b.node, 0, y);
+    // 右上角：免费写「免费」，有库存写数量；都没有就不标（点了走道具的正常购买流程）
+    const n = Skills.count(s, id);
+    const free = g.skillFree(id);
+    if (free || n > 0) {
+      const tag = slice(b.node, 'kit/tag_red', 64, 40, 'badge');
+      const t = text(tag, free ? tr('UI_SKILL_FREE') : `×${Math.min(n, App.config.ui.badgeCap)}`, 24);
+      const tw = Math.max(64, Math.round(textWidth(t) + 24));
+      resizeSlice(tag, tw, 40);
+      at(tag, 240 - tw / 2 + 6, 52 - 8);
+    }
     y -= 124;
   };
   skill('undo', g.canUndo);
@@ -739,15 +753,10 @@ function stuckPopup(g: GamePage, why: string): void {
   const retry = button(p.body, { color: 'green', w: 480, h: 104, label: tr('H_RETRY'), onTap: () => giveUp(() => restart(g)) });
   at(retry.node, 0, y);
   y -= 118;
-  const home = button(p.body, {
-    color: 'blue',
-    w: 420,
-    h: 88,
-    fontSize: 34,
-    label: tr('H_TO_HOME'),
-    onTap: () => giveUp(() => ui.go(g.arg.daily ? 'daily' : 'home')),
-  });
-  at(home.node, 0, y);
+  // 回主页：小字（不是按钮），离重新开始远一点免得误点
+  const home = text(p.body, tr('H_TO_HOME'), 30);
+  at(home.node, 0, y - 6);
+  onTap(home.node, () => giveUp(() => ui.go(g.arg.daily ? 'daily' : 'home')));
 }
 
 /** 复活：按失败原因写效果，每关一次，看广告 */
