@@ -13,6 +13,8 @@ export class Scroller {
   private vel = 0;
   private last = 0;
   private anim = { v: 0 };
+  /** 每次滚动（含惯性、回弹）后调，参数是滚了多少；视口外还要跟着滚的东西（选关的整章长图）用 */
+  onScroll: ((offset: number) => void) | null = null;
 
   constructor(parent: Node, readonly w: number, readonly h: number) {
     this.node = box('scroll', parent, w, h);
@@ -63,6 +65,7 @@ export class Scroller {
       return;
     }
     this.content.setPosition(0, this.h / 2 + this.offset, 0);
+    this.onScroll?.(this.offset);
   }
 
   private down(): void {

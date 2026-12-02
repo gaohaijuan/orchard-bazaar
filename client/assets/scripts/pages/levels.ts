@@ -34,6 +34,8 @@ const DOTS = 4;
 /** 章名、「当前」最多多宽（缎带、小牌两端卷边里不写字） */
 const TITLE_ROOM = 280;
 const CURRENT_ROOM = 84;
+/** 关卡牌显示在效果图的哪一段（y 从上到下）：页头下沿到底部上沿 */
+const NODE_BAND = [108, 1232];
 /** 手指横着划过这么远就翻页 */
 const SWIPE = 70;
 
@@ -51,6 +53,8 @@ export class LevelsPage extends Page {
   private view: Node | null = null;
   private replay: Label | null = null;
   private coins: Label | null = null;
+  /** 整章长图（跟着滚动区滚，翻页滑入时一起滑） */
+  private map: Node | null = null;
   private pageNo = 0;
   private downX = 0;
   private downY = 0;
@@ -133,18 +137,28 @@ export class LevelsPage extends Page {
       }
     }
     const navY = S.y(cfg.sprites.pill_page.y);
+    this.map = null;
     let sc: Scroller;
     let contentH: number;
     let viewH: number;
     let pos: (i: number) => [number, number];
     if (art) {
-      // 长图铺满整屏、页头和底部压在上面；宽屏按宽放大（关卡牌大小不变，只放大间距）
+      // 长图铺满整屏、页头和底部压在上面，跟着滚；关卡牌只在页头下沿和底部上沿之间显示（效果图第 2 稿的取景），
+      // 不从缎带、页码后面露出来。宽屏按宽放大（关卡牌大小不变，只放大间距）
       const k = Math.max(1, Screen.W / 750);
-      viewH = Screen.H;
+      const bandTop = S.y(NODE_BAND[0]);
+      const bandBot = S.y(NODE_BAND[1]);
+      const tg = Screen.H / 2 - bandTop;
+      const bg = bandBot + Screen.H / 2;
+      viewH = bandTop - bandBot;
+      const map = box('map', v);
+      for (const st of art.strips) at(lazyImg(map, st.k, 750 * k, st.h * k), 0, -(st.y + st.h / 2) * k);
       sc = new Scroller(v, Screen.W, viewH);
-      contentH = art.h * k;
-      for (const st of art.strips) at(lazyImg(sc.content, st.k, 750 * k, st.h * k), 0, -(st.y + st.h / 2) * k);
-      pos = (i) => [(art.levels[i][0] - 375) * k, -art.levels[i][1] * k];
+      at(sc.node, 0, (bandTop + bandBot) / 2);
+      sc.onScroll = (off) => map.isValid && at(map, 0, Screen.H / 2 + off);
+      contentH = art.h * k - tg - bg;
+      pos = (i) => [(art.levels[i][0] - 375) * k, -(art.levels[i][1] * k - tg)];
+      this.map = map;
     } else {
       const top = S.y(cfg.sprites.pill_replay.y + cfg.sprites.pill_replay.h / 2) - 8;
       const bottom = navY + 60;
@@ -187,6 +201,7 @@ export class LevelsPage extends Page {
       panel.setPosition(dir * 90, panel.position.y, 0);
       tween(panel).to(0.18, { position: new Vec3(0, panel.position.y, 0) }, { easing: 'quadOut' }).start();
       fx.fadeIn(panel, 0.18);
+      if (art && this.map) fx.fadeIn(this.map, 0.18);
     } else {
       fx.popIn(panel, 0, 0.25);
     }
@@ -256,6 +271,8 @@ export class LevelsPage extends Page {
       putParts(holder, N.parts.tag_current);
       const t = N.currentLabel;
       const l = sheetText(holder, t, tr('LV_CURRENT'));
+      // 效果图里「当前」是深棕实心字，描边和字同色会糊成一团
+      l.enableOutline = false;
       at(l.node, t.x, -t.y);
       fit(l, CURRENT_ROOM, t.size, 18);
     } else if (!open) {
