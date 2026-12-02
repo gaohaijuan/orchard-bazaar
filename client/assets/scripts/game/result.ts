@@ -120,9 +120,11 @@ export class ResultPage extends Page {
 
     // 结算广告：配了 finishAd只在难关有，看广告前先抽好奖励写在按钮上；没配就是底座的每关「领双倍」
     // 先抽（这一关有没有结算广告，难关才有），有了再问广告拉没拉到：offerAd 只在入口本该出现时记 ad_offer（docs/05 第 7 节）
-    const draw = eco.finishAd && r.rewarded && !quiet ? Settle.drawFinishAd(eco, levelKind(d.level), Skills.unlockedIds(eco, s.level), new Rng(Date.now() >>> 0)) : null;
+    // 普通关（finishAd.doubleNormal）：看广告金币翻倍；难关、超难关：看广告领抽好的奖（Settle.finishAdMode）
+    const adMode = r.rewarded && !quiet ? Settle.finishAdMode(eco, levelKind(d.level)) : null;
+    const draw = adMode === 'prize' ? Settle.drawFinishAd(eco, levelKind(d.level), Skills.unlockedIds(eco, s.level), new Rng(Date.now() >>> 0)) : null;
     const prize = draw && offerAd('rv_finish') ? draw : null;
-    const hasAd = eco.finishAd ? prize !== null : r.rewarded && !quiet && r.coins > 0 && offerAd('rv_double_coin');
+    const hasAd = adMode === 'prize' ? prize !== null : adMode === 'double' && r.coins > 0 && offerAd('rv_double_coin');
     const extraCoins = prize ? (prize.kind === 'coins' ? prize.amount : 0) : hasAd ? r.coins : 0;
 
     // ---- 版式（从下往上量）：按钮一排 → 下一关 → 奖励条；从上往下：木牌 → 星星 → 一行小字；中间剩下的都给花环
@@ -130,14 +132,14 @@ export class ResultPage extends Page {
     const bottom = Screen.bottom + (quiet || !App.platform.hasCapability('banner') ? 0 : BANNER_H);
     const rowY = bottom + 70;
     const nextY = rowY + 128;
-    const pillY = nextY + 150;
+    const pillY = nextY + 176;
     const plaqueW = 600;
     const plaqueH = (plaqueW * 288) / 900;
     const plaqueY = Screen.top - 40 - plaqueH / 2;
     const starY = plaqueY - plaqueH / 2 - 26;
     const noteY = starY - 86;
     const roomTop = noteY - 30;
-    const roomBot = pillY + 80;
+    const roomBot = pillY + 112;
     const ws = Math.max(320, Math.min(600, Screen.W - 80, roomTop - roomBot));
     const wreathY = (roomTop + roomBot) / 2;
     const ringY = (0.5 - WREATH.cy) * ws; // 叶带圆心相对花环节点
@@ -182,6 +184,33 @@ export class ResultPage extends Page {
     const got = d.stars ? d.stars.stars : 3;
     const starPos: [number, number][] = [0, 1, 2].map((i) => [(i - 1) * 118, starY - (i === 1 ? 10 : 0)]);
     const starSize = (i: number) => (i === 1 ? 116 : 94);
+    // 点亮的星后面一团呼吸的金光 + 一圈慢转的小光芒（主人 2026-12-02：三颗星点亮没有特效）
+    const halos = starPos.map(([x, y], i) => {
+      const h = box(`halo${i}`, c, 10, 10);
+      at(h, x, y);
+      const r = img(h, 'kit/fx_rays', starSize(i) * 2.1, starSize(i) * 2.1, 'rays');
+      (r.getComponent(Sprite) as Sprite).color = hex('#FFE27A');
+      const g = img(h, 'kit/fx_glow', starSize(i) * 2, starSize(i) * 2, 'glow');
+      (g.getComponent(Sprite) as Sprite).color = hex('#FFD84A');
+      opacity(h).opacity = 0;
+      return h;
+    });
+    const lightHalo = (i: number, instant: boolean) => {
+      const h = halos[i];
+      const r = h.getChildByName('rays') as Node;
+      const g = h.getChildByName('glow') as Node;
+      Tween.stopAllByTarget(opacity(h));
+      Tween.stopAllByTarget(r);
+      Tween.stopAllByTarget(opacity(g));
+      if (instant) opacity(h).opacity = 255;
+      else tween(opacity(h)).to(0.25, { opacity: 255 }).start();
+      tween(r).repeatForever(tween(r).by(7 + i, { angle: 360 })).start();
+      opacity(g).opacity = 230;
+      tween(opacity(g))
+        .delay(i * 0.3)
+        .repeatForever(tween(opacity(g)).to(0.9, { opacity: 130 }, { easing: 'sineInOut' }).to(0.9, { opacity: 240 }, { easing: 'sineInOut' }))
+        .start();
+    };
     const stars = starPos.map(([x, y], i) => {
       const slot = img(c, 'icon/star', starSize(i), starSize(i), 'slot');
       at(slot, x, y);
@@ -199,76 +228,88 @@ export class ResultPage extends Page {
     fit(note, 640, 28, 18);
     opacity(note.node).opacity = 0;
 
-    // 奖励条：金币、宝箱开出的、首次三星、卡（图标 + 数字）
-    const pill = slice(c, 'kit/round_white', 640, 140, 'rewards');
-    for (const sp of pill.getComponentsInChildren(Sprite)) sp.color = hex('#FFF8E8');
+    // 奖励条（主人 2026-12-02：原来的白条 + 小图标「看着 low」）：奶油面板里一排奖励格，
+    // 每格 = 浅色格子 + 一团金光托着的图标 + 底部一枚青绿胶囊写数量；金币格和别的格一样大
+    const CELL_W = 136;
+    const CELL_H = 160;
+    const CELL_GAP = 14;
+    const pill = slice(c, 'kit/panel_glass', 660, 200, 'rewards');
     at(pill, 0, pillY);
-    const coinCell = box('coins', pill, 260, 130);
-    const coinLabel = text(coinCell, `+${r.coins + extraCoins}`, 48, { align: 'left', color: BROWN, outline: null });
-    const coinW = 84 + 12 + Math.max(60, textWidth(coinLabel)) + 12;
+    const cell = (name: string, icon: string | null, amount: string): { node: Node; label: Label } => {
+      const n = slice(pill, 'kit/row', CELL_W, CELL_H, name);
+      const glow = img(n, 'kit/fx_glow', 130, 130, 'glow');
+      (glow.getComponent(Sprite) as Sprite).color = hex('#FFE7A0');
+      opacity(glow).opacity = 200;
+      at(glow, 0, 20);
+      if (icon) at(img(n, icon, 84, 84, 'icon'), 0, 20);
+      const cap = slice(n, 'kit/capsule', CELL_W - 20, 44, 'amount');
+      at(cap, 0, -CELL_H / 2 + 30);
+      const l = text(cap, amount, 30);
+      fit(l, CELL_W - 44, 30, 18);
+      return { node: n, label: l };
+    };
+    const coin = cell('coins', 'icon/coin', `+${r.coins + extraCoins}`);
+    const coinCell = coin.node;
+    const coinLabel = coin.label;
     coinLabel.string = '+0';
-    (coinCell.getComponent(UITransform) as UITransform).setContentSize(coinW, 130);
-    const coinIcon = img(coinCell, 'icon/coin', 84, 84, 'icon');
-    at(coinIcon, -coinW / 2 + 42, 0);
-    at(coinLabel.node, -coinW / 2 + 84 + 12, 0);
+    const coinW = CELL_W;
     const kind = levelKind(d.level);
     if (kind !== 'normal' && r.rewarded) {
       const t = kindTag(coinCell, kind, 30);
       const tw = (t.getComponent(UITransform) as UITransform).width;
-      at(t, -coinW / 2 + tw / 2 - 4, 58);
+      at(t, -CELL_W / 2 + tw / 2 - 6, CELL_H / 2 - 4);
     }
-    // 双倍金币（docs/01 4.14）：金币右上角贴一枚「×2」
+    // 双倍金币（docs/01 4.14）：金币格右上角贴一枚「×2」
     if (r.doubled) {
       const x2 = slice(coinCell, 'kit/tag_red', 64, 38, 'x2');
       at(text(x2, '×2', 26).node, 0, 2);
-      at(x2, coinW / 2 - 20, 50);
+      at(x2, CELL_W / 2 - 22, CELL_H / 2 - 8);
     }
     const extras: Node[] = [];
     // 存钱罐奖励关收满了：一格存钱罐 + 奖励金币
-    if (r.coins_piggy > 0) extras.push(prizeCell(pill, { icon: 'pot/full_coin', amount: `+${r.coins_piggy}` }, 88));
+    if (r.coins_piggy > 0) extras.push(cell('piggy', 'pot/full_coin', `+${r.coins_piggy}`).node);
     const chest = d.chest;
-    if (chest && chest.kind === 'skill' && chest.skill) extras.push(prizeCell(pill, { icon: `icon/skill_${chest.skill}`, amount: '×1' }, 88));
-    if (chest && chest.kind === 'coins') extras.push(prizeCell(pill, { icon: 'icon/gift', amount: `+${chest.coins}` }, 88));
+    if (chest && chest.kind === 'skill' && chest.skill) extras.push(cell('chestSkill', `icon/skill_${chest.skill}`, '×1').node);
+    if (chest && chest.kind === 'coins') extras.push(cell('chestCoins', 'icon/gift', `+${chest.coins}`).node);
     const f3 = d.stars?.first3;
     if (f3) {
-      const cell = prizeCell(pill, { icon: 'icon/first3', amount: `+${f3.coins}` }, 88);
-      const cap = text(cell, tr('RESULT_FIRST_3STAR'), 18, { color: COLOR.yellow, outline: BROWN, outlineWidth: 4 });
-      at(cap.node, 0, 64);
-      fit(cap, 120, 18, 13);
-      extras.push(cell);
-      for (const id of f3.skills) extras.push(prizeCell(pill, { icon: `icon/skill_${id}`, amount: '×1' }, 88));
+      const c3 = cell('first3', 'icon/first3', `+${f3.coins}`).node;
+      const tag = slice(c3, 'kit/tag_amber', 124, 36, 'cap');
+      at(tag, 0, CELL_H / 2 - 4);
+      const cap = text(tag, tr('RESULT_FIRST_3STAR'), 20);
+      fit(cap, 108, 20, 13);
+      at(cap.node, 0, 1);
+      extras.push(c3);
+      for (const id of f3.skills) extras.push(cell('first3Skill', `icon/skill_${id}`, '×1').node);
     }
-    for (const card of d.cards) extras.push(prizeCell(pill, cardItem(card), 88));
+    for (const card of d.cards) {
+      const it = cardItem(card);
+      const cc = cell('card', null, it.amount);
+      const pc = prizeCell(cc.node, { ...it, amount: '' }, 80);
+      at(pc, 0, 26);
+      extras.push(cc.node);
+    }
     // 今天重玩的奖励领完了：金币那一格换成一句话
     let first: Node = coinCell;
-    let firstW = coinW + 16;
+    let firstW = coinW;
     if (!r.rewarded) {
       coinCell.active = false;
       const noReward = box('note', pill, 10, 130);
-      const maxW = extras.length > 0 ? 600 - extras.length * 116 : 580;
-      const l = text(noReward, tr('UI_REPLAY_NO_REWARD'), 30, { color: BROWN, outline: null });
+      const maxW = extras.length > 0 ? 600 - extras.length * (CELL_W + CELL_GAP) : 580;
+      const l = text(noReward, tr('UI_REPLAY_NO_REWARD'), 30);
       fit(l, maxW, 30, 20);
       firstW = Math.min(maxW, textWidth(l)) + 20;
       first = noReward;
     }
-    // 奖励格里的数字：奶白底上用深棕字（prizeCell 默认是白字描边，看不清）；首次三星那行小金字保留
-    for (const e of extras) {
-      for (const l of e.getComponentsInChildren(Label)) {
-        if (l.color.equals(COLOR.yellow)) continue;
-        l.color = BROWN;
-        l.enableOutline = false;
-        l.enableShadow = false;
-      }
-    }
     const cells = [first, ...extras];
-    const widths = cells.map((_n, i) => (i === 0 ? firstW : 116));
-    const total = widths.reduce((a, b) => a + b, 0);
-    const rowK = Math.min(1, 610 / total);
+    const widths = cells.map((_n, i) => (i === 0 ? firstW : CELL_W));
+    const total = widths.reduce((a, b) => a + b, 0) + CELL_GAP * (cells.length - 1);
+    const rowK = Math.min(1, 620 / total);
     let x = -total / 2;
-    cells.forEach((cell, i) => {
-      at(cell, (x + widths[i] / 2) * rowK, 0);
-      cell.setScale(rowK, rowK, 1);
-      x += widths[i];
+    cells.forEach((cl, i) => {
+      at(cl, (x + widths[i] / 2) * rowK, 0);
+      cl.setScale(rowK, rowK, 1);
+      x += widths[i] + CELL_GAP;
     });
 
     // 按钮：下一关（绿，大）；下面一排主页（蓝）+ 看广告领奖（黄，难关才有）
@@ -362,6 +403,7 @@ export class ResultPage extends Page {
         st.setScale(1, 1, 1);
         st.angle = 0;
         opacity(st).opacity = i < got ? 255 : 0;
+        if (i < got) lightHalo(i, true);
       });
       opacity(note.node).opacity = 255;
       at(pill, 0, pillY);
@@ -493,7 +535,8 @@ export class ResultPage extends Page {
           .call(() => {
             if (!live()) return;
             fx.ring(c, sx, sy, 40, 200, COLOR.yellow);
-            fx.sparkle(c, sx, sy, 10, 110, COLOR.yellow, 30);
+            fx.sparkle(c, sx, sy, 14, 130, COLOR.yellow, 34);
+            lightHalo(i, false);
             sfx('star');
             sfx('hit', [0, 2, 4][i] ?? 4, 0.8);
             buzz('light');

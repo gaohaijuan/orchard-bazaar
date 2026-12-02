@@ -104,13 +104,14 @@ function run(seed: number): Tally {
       earn('结算广告', () => {
         // 结算广告：配了 finishAd 只在难关、超难关有（抽一项）；没配就是每关领双倍
         if (ADS && res.rewarded) {
-          if (eco.finishAd) {
+          const mode = Settle.finishAdMode(eco, kind);
+          if (mode === 'prize') {
             const prize = Settle.drawFinishAd(eco, kind, Skills.unlockedIds(eco, save.level), rng);
             if (prize) {
               Settle.grantFinishAd(save, prize);
               t.ads++;
             }
-          } else {
+          } else if (mode === 'double') {
             Settle.doubleCoins(save, eco, res);
             t.ads++;
           }

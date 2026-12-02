@@ -133,6 +133,17 @@ export function baseCoins(eco: EconomyConfig, kind: 'normal' | 'hard' | 'boss', 
 }
 
 /** 结算看广告的奖励（economy.json 的 finishAd）：这种关没有返回 null；技能只抽已经开放的（unlocked） */
+/**
+ * 这一关结算的看广告键是哪一种：prize = 抽好的奖（finishAd.kinds 里的难关、超难关、无尽），double = 过关金币翻倍，null = 没有。
+ * 没配 finishAd 的游戏每关都翻倍；配了的，普通关看 doubleNormal
+ */
+export function finishAdMode(eco: EconomyConfig, kind: 'normal' | 'hard' | 'boss' | 'endless'): 'prize' | 'double' | null {
+  const fa = eco.finishAd;
+  if (!fa) return 'double';
+  if (fa.kinds.includes(kind)) return 'prize';
+  return fa.doubleNormal ? 'double' : null;
+}
+
 export function drawFinishAd(eco: EconomyConfig, kind: 'normal' | 'hard' | 'boss' | 'endless', unlocked: readonly string[], rng: Rng): FinishAdEntry | null {
   const fa = eco.finishAd;
   if (!fa || !fa.kinds.includes(kind)) return null;

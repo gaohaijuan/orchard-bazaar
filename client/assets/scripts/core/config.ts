@@ -233,7 +233,8 @@ export interface EconomyConfig {
   /**
    * 结算看广告抽奖励（只在 kinds 这几种关有；endless = 计时无尽结束时，看广告前就抽好写在按钮上，看完发）。给了就不再有每关的「领双倍」
    */
-  finishAd?: { kinds: ('normal' | 'hard' | 'boss' | 'endless')[]; entries: FinishAdEntry[] };
+  /** doubleNormal：不在 kinds 里的关（普通关）结算也能看广告，金币 × adCoinMultiplier（主人 2026-12-02 要每关都有看广告双倍） */
+  finishAd?: { kinds: ('normal' | 'hard' | 'boss' | 'endless')[]; entries: FinishAdEntry[]; doubleNormal?: boolean };
   /** 技能没库存时看一次广告给几个（按各道具配置发放）；不给 = 1 个 */
   toolAdGrant?: Record<string, number>;
   toolStart: Record<string, number>;
