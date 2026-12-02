@@ -419,7 +419,7 @@ export function useSkill(g: GamePage, id: string, tutorial = false): boolean {
   Daily.roll(s, today());
   const why = Skills.canUse(s, eco, id, g.used[id] ?? 0, g.freeLevelId, g.usedAll);
   if (why === 'limit') ui.toast(tr('UI_TOOL_LIMIT'));
-  else if (why === 'empty') buySkill(g, id);
+  else if (why === 'empty') skillByAd(g, id);
   if (why) return false;
   const pay = payFor(g, id, tutorial);
   // 玩法：各技能的效果
@@ -442,6 +442,27 @@ export function useSkill(g: GamePage, id: string, tutorial = false): boolean {
     return true;
   }
   return false;
+}
+
+/**
+ * 没库存时点技能键（键上是看广告小牌，主人 2026-12-02）：拉得到广告就直接看，看完得 toolAdGrant 个、马上用掉一个；
+ * 这一版没广告或现在拉不到：弹金币购买窗
+ */
+function skillByAd(g: GamePage, id: string): void {
+  if (!offerAd('rv_tool')) {
+    buySkill(g, id);
+    return;
+  }
+  g.paused = true;
+  void watchAd('rv_tool').then((ok) => {
+    g.paused = false;
+    if (!ok) return;
+    Skills.add(App.save.data, id, Skills.adGrant(App.config.eco, id));
+    App.save.write();
+    rewardGranted('rv_tool');
+    g.refreshSkills();
+    useSkill(g, id);
+  });
 }
 
 /** 数量为 0：金币买，金币不够则看广告得 1 个（docs/01）；这一版没有广告时只有金币买，弹窗矮一截 */
@@ -694,7 +715,14 @@ function stuckPopup(g: GamePage, why: string): void {
   // 说明画（board/stuck_guide）：挂满的绳子旁边多出一根新绳
   const guide = img(p.body, 'board/stuck_guide', 400, 200, 'guide');
   at(guide, 0, 176);
-  const tryUse = (id: string) => {
+  const tryUse = async (id: string): Promise<void> => {
+    // 没库存、也没有免费次：先看广告领（键上贴的就是看广告小牌），领到了再照常用；拉不到广告走下面的正常流程（弹金币购买）
+    if (Skills.count(s, id) <= 0 && !g.skillFree(id) && offerAd('rv_tool')) {
+      if (!(await watchAd('rv_tool'))) return;
+      Skills.add(s, id, Skills.adGrant(eco, id));
+      App.save.write();
+      rewardGranted('rv_tool');
+    }
     g.paused = false;
     // 没步可走的局面先回到进行中；死局（还能走）本来就在进行中
     const wasLost = Rules.resume(g.s);
@@ -734,17 +762,20 @@ function stuckPopup(g: GamePage, why: string): void {
   let y = 10;
   const skill = (id: string, ok: boolean) => {
     if (!Skills.isUnlocked(eco, id, App.unlockLevel(lvl)) || !ok) return;
-    const b = button(p.body, { color: 'yellow', w: 480, h: 104, icon: `icon/skill_${id}`, label: skillName(id), onTap: () => tryUse(id) });
+    const b = button(p.body, { color: 'yellow', w: 480, h: 104, icon: `icon/skill_${id}`, label: skillName(id), onTap: () => void tryUse(id) });
     at(b.node, 0, y);
-    // 右上角：免费写「免费」，有库存写数量；都没有就不标（点了走道具的正常购买流程）
+    // 右上角：有库存写数量；没库存贴看广告小牌（和局内技能键一样，不写「免费」）
     const n = Skills.count(s, id);
-    const free = g.skillFree(id);
-    if (free || n > 0) {
+    if (n > 0) {
       const tag = slice(b.node, 'kit/tag_red', 64, 40, 'badge');
-      const t = text(tag, free ? tr('UI_SKILL_FREE') : `×${Math.min(n, App.config.ui.badgeCap)}`, 24);
+      const t = text(tag, `×${Math.min(n, App.config.ui.badgeCap)}`, 24);
       const tw = Math.max(64, Math.round(textWidth(t) + 24));
       resizeSlice(tag, tw, 40);
       at(tag, 240 - tw / 2 + 6, 52 - 8);
+    } else if (App.platform.hasCapability('ads') && App.platform.adsAvailable()) {
+      const tag = slice(b.node, 'kit/tag_amber', 64, 40, 'badge');
+      at(img(tag, 'kit/ic_video', 34, 30, 'icon'), 0, 2);
+      at(tag, 240 - 32 + 6, 52 - 8);
     }
     y -= 124;
   };

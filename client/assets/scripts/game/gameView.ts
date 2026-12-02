@@ -592,8 +592,13 @@ export class GamePage extends Page {
     at(badge, S / 2 - BADGE_W / 2 + 8, S / 2 - 10);
     const count = text(badge, '', 24);
     at(count.node, 0, 2);
-    const plus = keyButton(node, 'green', 'kit/ic_plus', 42, null, 0.56);
-    at(plus, S / 2 - 12, S / 2 - 10);
+    // 没库存：右上角一枚金黄小牌 + 视频图标 = 点了看广告领（主人 2026-12-02：不再写 FREE）；这一版没广告时是绿色加号（点了金币买）
+    const plus = box('more', node, 52, 40);
+    at(plus, S / 2 - 14, S / 2 - 10);
+    const adTag = slice(plus, 'kit/tag_amber', 52, 40, 'ad');
+    at(img(adTag, 'kit/ic_video', 30, 26, 'icon'), 0, 2);
+    const buyKey = keyButton(plus, 'green', 'kit/ic_plus', 42, null, 0.56);
+    buyKey.name = 'buy';
     const lock = box('lock', node, S, S);
     at(img(lock, 'kit/ic_lock', 38, 38, 'icon'), 0, 12);
     const lockLabel = text(lock, tr('H_ENTRY_LOCKED', Skills.unlockLevel(App.config.eco, id)), 20);
@@ -603,7 +608,8 @@ export class GamePage extends Page {
     this.skillNodes.set(id, { node, icon, count, lock, plus, name: name.node, badge });
   }
 
-  /** 技能键：没解锁灰 + 锁；有库存写数量，免费写「免费」，没有了换绿色加号（点了去买） */
+  /** 技能键：没解锁灰 + 锁；有库存写数量；没库存换看广告小牌（没广告的版本是绿色加号，点了去买）。
+   * 前几关的免费次（Skills.levelFree / freeDaily）照旧生效，只是不再在键上写 FREE（主人 2026-12-02：写着 FREE 却点不动——那是本关次数用满了） */
   refreshSkills(): void {
     const save = App.save.data;
     const eco = App.config.eco;
@@ -615,10 +621,12 @@ export class GamePage extends Page {
       opacity(v.icon).opacity = unlocked ? 255 : 110;
       v.name.active = unlocked;
       const n = Skills.count(save, id);
-      const free = this.skillFree(id);
-      v.badge.active = unlocked && (n > 0 || free);
-      v.plus.active = unlocked && n <= 0 && !free;
-      v.count.string = free ? tr('UI_SKILL_FREE') : String(Math.min(n, App.config.ui.badgeCap));
+      v.badge.active = unlocked && n > 0;
+      v.plus.active = unlocked && n <= 0;
+      const ads = App.platform.hasCapability('ads') && App.platform.adsAvailable();
+      (v.plus.getChildByName('ad') as Node).active = ads;
+      (v.plus.getChildByName('buy') as Node).active = !ads;
+      v.count.string = String(Math.min(n, App.config.ui.badgeCap));
       fit(v.count, SKILL_S - 26, 24, 16);
       const bw = Math.max(BADGE_W, Math.round(textWidth(v.count) + 20));
       resizeSlice(v.badge, bw, BADGE_H);
