@@ -28,6 +28,8 @@ export interface Popup {
   /** 面板，内容往这里加；原点在面板中心 */
   body: Node;
   close(): void;
+  /** 返回键能不能关它（noClose 的弹窗要点按钮离开） */
+  closable: boolean;
 }
 
 let layer: Node | null = null;
@@ -39,6 +41,11 @@ export function initPopups(l: Node): void {
 
 export function popupCount(): number {
   return stack.length;
+}
+
+/** 最上面那个弹窗（没有弹窗时 null） */
+export function topPopup(): Popup | null {
+  return stack.length ? stack[stack.length - 1] : null;
 }
 
 export function closeAllPopups(): void {
@@ -75,6 +82,7 @@ export function openPopup(o: PopupOpts): Popup {
   const p: Popup = {
     root,
     body,
+    closable: !o.noClose,
     close() {
       if (closed) return;
       closed = true;

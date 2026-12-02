@@ -1,6 +1,6 @@
 // 界面外壳：分层、页面切换、顶栏、提示条。
 // 没有底栏：主页是总入口，别的页面都从主页点进去、左上角返回（docs/01）；顶栏按需显示：主页、商店。
-import { Label, Node, UITransform, Vec3, tween } from 'cc';
+import { EventKeyboard, Input, KeyCode, Label, Node, UITransform, Vec3, input, tween } from 'cc';
 import * as Album from '../core/meta/album';
 import * as PlayerData from '../core/meta/playerData';
 import * as Lives from '../core/meta/lives';
@@ -8,7 +8,7 @@ import { App } from '../services/app';
 import { now } from '../services/clock';
 import { fadeIn, popIn } from './fx';
 import { COINS_SHOWN_MAX, COLOR, Capsule, at, fmtCoins, hex, blockInput, box, capsule, fit, img, keyButton, onTap, opacity, pageTitle, plate, setImg, size, slice, text, tint, resizePlate, textWidth } from './kit';
-import { closeAllPopups, initPopups, relayoutPopups } from './popup';
+import { closeAllPopups, initPopups, relayoutPopups, topPopup } from './popup';
 import { Screen } from './screen';
 
 /** 根页面：回到这里返回历史就清空 */
@@ -287,6 +287,28 @@ export class Shell {
     this.toasts = box('toasts', this.root, Screen.W, Screen.H);
     initPopups(this.popups);
     this.topbar = new TopBar(this.bars, topActions);
+    input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => this.onBackKey(e));
+  }
+
+  private lastBackKey = 0;
+  /**
+   * 安卓返回键（电脑上退格键）：挡操作时不理 → 关最上面的弹窗 → 当前页 back() 再按历史回上一页 → 主页上什么都不做（docs/09 第 3 节）。
+   * Cocos 3.8 安卓上返回键可能是原始键码 4，不一定映射成 MOBILE_BACK（基准 01 第 2c 节）
+   */
+  private onBackKey(e: EventKeyboard): void {
+    const code = e.keyCode as number;
+    if (code !== KeyCode.MOBILE_BACK && code !== KeyCode.BACKSPACE && code !== 4) return;
+    const t = Date.now();
+    if (t - this.lastBackKey < 300) return;
+    this.lastBackKey = t;
+    if (this.toasts.getChildByName('busy')) return;
+    const top = topPopup();
+    if (top) {
+      if (top.closable) top.close();
+      return;
+    }
+    if (!this.current || this.current.name === HOME) return;
+    this.back();
   }
 
   register(name: string, make: () => Page): void {
