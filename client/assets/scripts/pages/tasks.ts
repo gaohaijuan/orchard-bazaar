@@ -21,9 +21,9 @@ import { HEAD_BOTTOM, PAGE_BOTTOM, Page, enterStagger, pageHead, ui } from '../u
 const PANEL_W = 690;
 const PANEL_H = 250;
 const CHEST = 96;
-/** 任务卡片：两列，卡片之间的空，最高多高 */
+/** 任务卡片（界面第 3 版）：一行一张宽卡，卡片之间的空，最高多高 */
 const CARD_GAP = 16;
-const CARD_MAX_H = 280;
+const CARD_MAX_H = 150;
 /** 每项任务的图标、「前往」去哪 */
 const TASK_ICON: Record<string, string> = {
   win: 'icon/task_win',
@@ -73,16 +73,15 @@ export class TasksPage extends Page {
     const panel = this.track(v);
     at(panel, 0, panelTop - PANEL_H / 2);
 
-    // 任务卡片：两列，占满面板下面的地方；没做完的排前面
+    // 任务卡片：一行一张（第 3 版），占满面板下面的地方；没做完的排前面
     const y0 = panelTop - PANEL_H - CARD_GAP;
     const y1 = Screen.bottom + PAGE_BOTTOM;
     const sorted = tasks.slice().sort((a, b) => Number(Tasks.isDone(s, eco, a.id, day)) - Number(Tasks.isDone(s, eco, b.id, day)));
-    const rows = Math.max(1, Math.ceil(sorted.length / 2));
-    const cw = (PANEL_W - CARD_GAP) / 2;
+    const rows = Math.max(1, sorted.length);
     const ch = Math.min(CARD_MAX_H, (y0 - y1 - CARD_GAP * (rows - 1)) / rows);
     const cards = sorted.map((t, i) => {
-      const c = this.card(v, t, cw, ch);
-      at(c, (i % 2 === 0 ? -1 : 1) * (cw + CARD_GAP) / 2, y0 - ch / 2 - Math.floor(i / 2) * (ch + CARD_GAP));
+      const c = this.card(v, t, PANEL_W, ch);
+      at(c, 0, y0 - ch / 2 - i * (ch + CARD_GAP));
       return c;
     });
     if (enter) {
@@ -173,8 +172,8 @@ export class TasksPage extends Page {
   }
 
   /**
-   * 任务卡片，从上到下：图标（右上角一块琥珀色小标签写积分）→ 任务名 → 进度条（数字写在条上）→「前往」。
-   * 做完的换成白色卡片，下面是一个对勾，不再有进度条和按钮
+   * 任务卡片（界面第 3 版，一行一张）：左边图标 → 中间任务名和一条粗进度条（数字写在条上）→ 右边「前往」；
+   * 右上角一块琥珀色奖励角标写积分（第 1 批审定第 4 条）。做完的换成浅色卡片，右边一个对勾、不再有按钮
    */
   private card(parent: Node, t: TaskDef, w: number, h: number): Node {
     const s = App.save.data;
@@ -184,26 +183,29 @@ export class TasksPage extends Page {
     const prog = Tasks.progress(s, eco, t.id, day);
     const card = slice(parent, done ? 'kit/panel_glass' : 'kit/panel_blue', w, h, t.id);
     // 卡片矮的时候（屏幕矮、任务多）图标跟着缩
-    const iconS = Math.min(92, h * 0.33);
+    const iconS = Math.min(96, h - 32);
     const icon = img(card, TASK_ICON[t.id] ?? 'icon/gift', iconS, iconS, 'icon');
-    at(icon, 0, h / 2 - 14 - iconS / 2);
+    at(icon, -w / 2 + 24 + iconS / 2, 0);
+    const btnW = 150;
+    const midL = -w / 2 + 24 + iconS + 20;
+    const midR = w / 2 - 24 - btnW - 20;
+    const midW = midR - midL;
+    const name = text(card, tr(`TASK_NAME_${t.id.toUpperCase()}`, t.goal), 30, { align: 'left' });
+    at(name.node, midL, done ? 0 : 22);
+    fit(name, midW - 70, 30, 24);
     const tag = slice(card, 'kit/tag_amber', 84, 40, 'points');
-    at(tag, w / 2 - 54, h / 2 - 32);
+    at(tag, w / 2 - 54, h / 2 - 8);
     at(text(tag, `+${t.points}`, 24).node, 0, 2);
-    const name = text(card, tr(`TASK_NAME_${t.id.toUpperCase()}`, t.goal), 30);
-    at(name.node, 0, h / 2 - 14 - iconS - 22);
-    fit(name, w - 36, 30, 20);
     if (done) {
-      at(img(card, 'kit/ic_check', 64, 64, 'done'), 0, -h / 2 + 58);
+      at(img(card, 'kit/ic_check', 64, 64, 'done'), w / 2 - 24 - btnW / 2, -4);
       return card;
     }
-    const barW = w - 80;
-    const bar = progressBar(card, barW, 28, 'green');
-    at(bar.node, 0, -h / 2 + 104);
+    const bar = progressBar(card, midW, 34, 'green');
+    at(bar.node, midL + midW / 2, -24);
     bar.set(prog / t.goal);
-    at(text(bar.node, `${prog}/${t.goal}`, 22).node, 0, 1);
-    const go = button(card, { color: 'green', w: barW, h: 64, label: tr('TASK_GO'), fontSize: 30, onTap: () => this.go(t.id) });
-    at(go.node, 0, -h / 2 + 48);
+    at(text(bar.node, `${prog}/${t.goal}`, 24).node, 0, 1);
+    const go = button(card, { color: 'green', w: btnW, h: 76, label: tr('TASK_GO'), fontSize: 32, onTap: () => this.go(t.id) });
+    at(go.node, w / 2 - 24 - btnW / 2, -6);
     return card;
   }
 

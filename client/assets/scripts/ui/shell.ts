@@ -23,7 +23,10 @@ export const HEAD_Y = 76;
 const HEAD_KEY = 88;
 /** 微信小游戏里的返回键（页头在胶囊那一行，比平常小一点） */
 const HEAD_KEY_CAP = 76;
-const HEAD_TITLE = 76;
+/** 页标题横幅高（界面第 3 版：约 480×88、字 44–48，art/briefs/ui-remake-v3.md） */
+const HEAD_TITLE = 88;
+/** 微信小游戏里标题在胶囊那一行，保持原来的 76 */
+const HEAD_TITLE_CAP = 76;
 /** 页头下面的内容从这里开始（离屏幕顶） */
 export const HEAD_BOTTOM = 136;
 
@@ -58,11 +61,14 @@ export function pageHead(parent: Node, title: string, o: { onBack?: () => void; 
     // 返回键和圆按钮之间也放不下（很长的英文）才缩字
     const lo = -Screen.W / 2 + 24 + key + 12;
     const hi = Screen.headRight - 8;
-    const t = pageTitle(parent, title, HEAD_TITLE, Math.floor(hi - lo), 150, 0.8);
+    const t = pageTitle(parent, title, HEAD_TITLE_CAP, Math.floor(hi - lo), 150, 0.8);
     const tw = (t.getComponent(UITransform) as UITransform).width;
     at(t, Math.max(lo + tw / 2, Math.min(0, hi - tw / 2)), y);
   } else {
-    at(pageTitle(parent, title, HEAD_TITLE), 0, y);
+    // 第 3 版：横幅尽量宽（约 480），夹在返回键和右边金币条之间、居中对称；字长的才往宽里撑
+    const side = Math.min(Screen.W / 2 - 24 - key - 12, o.coins ? Screen.W / 2 - 24 - COINS_W - 12 : Infinity);
+    const maxW = Math.floor(side * 2);
+    at(pageTitle(parent, title, HEAD_TITLE, maxW, Math.min(480, maxW)), 0, y);
   }
   if (!o.coins) return null;
   // 宽度按「9999」定（宽度自适应，右边别空一大截；数字多少条都一样宽，不跳）
