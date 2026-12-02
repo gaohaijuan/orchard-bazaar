@@ -13,7 +13,7 @@ param(
     [switch]$Stop
 )
 $ErrorActionPreference = 'Stop'
-Add-Type -Namespace QaWin -Name U32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);'
+Add-Type -Namespace QaWin -Name U32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n); [DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);'
 # 这个项目的测试窗口（按固定用户目录找 Edge 主进程的窗口）
 function Find-QaWindow {
     Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*\_qa-profile\orchard*' -and $_.CommandLine -notlike '*--type=*' } |
@@ -51,10 +51,12 @@ $url = "http://127.0.0.1:$HttpPort/$q"
 $profileDir = 'C:\work\_qa-profile\orchard'
 New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
 $edgeArgs = "--app=$url --mute-audio --remote-debugging-port=$CdpPort --user-data-dir=`"$profileDir`" --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --window-size=430,932 --no-first-run --no-default-browser-check --disable-sync --disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent"
+$prevFg = [QaWin.U32]::GetForegroundWindow()
 $ed = Start-Process -FilePath $edge -ArgumentList $edgeArgs -WindowStyle Minimized -PassThru
 $recorded += $ed.Id
 
-# 3. 等窗口出来；保险起见再 ShowWindow(句柄, 7)（最小化且不激活）
+# 3. 等窗口出来，ShowWindow(句柄, 6)：SW_MINIMIZE 最小化并把前台交给下一个窗口（7 只最小化、前台仍是 Edge，披萨 12-02 实测抢了焦点）；
+#    前台还是 Edge 就交回启动前的窗口（照抄披萨 tools/qa/pizza_qa_start.ps1，基准 01）
 $hwnd = [IntPtr]::Zero
 $deadline = (Get-Date).AddSeconds(15)
 while ($hwnd -eq [IntPtr]::Zero -and (Get-Date) -lt $deadline) {
@@ -63,7 +65,10 @@ while ($hwnd -eq [IntPtr]::Zero -and (Get-Date) -lt $deadline) {
     if ($w) { $hwnd = $w.MainWindowHandle; $title = $w.MainWindowTitle }
 }
 if ($hwnd -eq [IntPtr]::Zero) { throw 'Edge 窗口 15 秒内没出来' }
-[QaWin.U32]::ShowWindow($hwnd, 7) | Out-Null
+[QaWin.U32]::ShowWindow($hwnd, 6) | Out-Null
+Start-Sleep -Milliseconds 200
+if ([QaWin.U32]::GetForegroundWindow() -eq $hwnd -and $prevFg -ne [IntPtr]::Zero) { [QaWin.U32]::SetForegroundWindow($prevFg) | Out-Null }
+$fgEdge = [QaWin.U32]::GetForegroundWindow() -eq $hwnd
 
 # 4. 调试端口转到 252
 $ssh = Start-Process -FilePath ssh.exe -ArgumentList "-N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -i C:/Users/Administrator/.ssh/orca_claude_251 -p 2222 -R ${CdpPort}:127.0.0.1:${CdpPort} dev@192.168.1.252" -WindowStyle Hidden -PassThru
@@ -71,4 +76,4 @@ $recorded += $ssh.Id
 Set-Content -LiteralPath $pids -Value $recorded -Encoding ASCII
 Start-Sleep -Seconds 2
 if ($ssh.HasExited) { throw "端口转发失败（252 上 $CdpPort 可能被占着）" }
-Write-Output "QA_WINDOW READY url=$url cdp=$CdpPort title=$title hwnd=$hwnd minimized=1"
+Write-Output "QA_WINDOW READY url=$url cdp=$CdpPort title=$title hwnd=$hwnd minimized=1 foreground_is_edge=$fgEdge"

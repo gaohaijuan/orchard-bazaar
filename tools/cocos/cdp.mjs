@@ -87,30 +87,20 @@ if (cmd === 'watch') {
   }
 }
 if (cmd === 'keepalive') {
-  // 窗口最小化 = 页面隐藏，浏览器不再调 requestAnimationFrame，Cocos 主循环停住（Edge 实测每秒 1–2 帧、冷启动卡在加载；
-  // 三个不降速参数救不回来）。在每个新页面加载前换掉它：隐藏时改用 16 毫秒的定时器（启动参数关了后台定时器降速），
-  // 隐藏那一刻排着的那一帧也接过来；显示时照常走浏览器的。注入后刷新页面，等调试接口 gsQA 出来。
-  // 照抄新游戏仓库 tools/cocos/cdp.mjs（狗腿子 12-02，基准 01 第 5.2 节：窗口全程最小化，不再 ShowWindow(4)）
+  // 窗口最小化时浏览器几乎不调 requestAnimationFrame，Cocos 主循环停住（Edge 实测每秒 1–2 帧、冷启动卡在加载；
+  // 三个不降速参数救不回来）。在每个新页面加载前换掉它：每帧同时排一个浏览器帧和一个 16 毫秒定时器，谁先到用谁。
+  // win-orca 上最小化时 document.hidden 可能仍是 false，所以不按 hidden 判断。注入后刷新页面，等调试接口 gsQA 出来。
+  // 照抄披萨 tools/qa/drive.js（狗腿子 12-02，基准 01 第 5.2 节：窗口全程最小化）
   const shim = `(() => {
     const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window);
-    const pending = new Map(), timers = new Map();
-    let seq = 1e9;
-    const viaTimer = (cb) => { const id = ++seq; timers.set(id, setTimeout(() => { timers.delete(id); cb(performance.now()); }, 16)); return id; };
+    const live = new Map(); let seq = 0;
     window.requestAnimationFrame = (cb) => {
-      if (document.hidden) return viaTimer(cb);
-      const id = raf((t) => { pending.delete(id); cb(t); });
-      pending.set(id, cb);
+      const id = ++seq;
+      const fire = (t) => { const e = live.get(id); if (!e) return; live.delete(id); caf(e.r); clearTimeout(e.t); cb(t ?? performance.now()); };
+      live.set(id, { r: raf(fire), t: setTimeout(() => fire(performance.now()), 16) });
       return id;
     };
-    window.cancelAnimationFrame = (id) => {
-      if (timers.has(id)) { clearTimeout(timers.get(id)); timers.delete(id); return; }
-      pending.delete(id); caf(id);
-    };
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) return;
-      for (const [id, cb] of pending) { caf(id); viaTimer(cb); }
-      pending.clear();
-    });
+    window.cancelAnimationFrame = (id) => { const e = live.get(id); if (!e) return; live.delete(id); caf(e.r); clearTimeout(e.t); };
   })();`;
   await send('Page.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: shim });
