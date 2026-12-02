@@ -13,7 +13,35 @@ param(
     [switch]$Stop
 )
 $ErrorActionPreference = 'Stop'
-Add-Type -Namespace QaWin -Name U32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n); [DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);'
+Add-Type -Namespace QaWin -Name U32 -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);
+[DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h);
+[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, System.IntPtr pid);
+[DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
+[DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct STARTUPINFO {
+  public int cb; public string lpReserved; public string lpDesktop; public string lpTitle;
+  public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+  public short wShowWindow, cbReserved2; public System.IntPtr lpReserved2, hStdInput, hStdOutput, hStdError; }
+[StructLayout(LayoutKind.Sequential)] public struct PROCESS_INFORMATION { public System.IntPtr hProcess, hThread; public int dwProcessId, dwThreadId; }
+[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool CreateProcess(string app, System.Text.StringBuilder cmd,
+  System.IntPtr pa, System.IntPtr ta, bool inherit, uint flags, System.IntPtr env, string dir, ref STARTUPINFO si, out PROCESS_INFORMATION pi);
+[DllImport("kernel32.dll")] public static extern bool CloseHandle(System.IntPtr h);
+/// <summary>按 SW_SHOWMINNOACTIVE（7）起进程：第一个窗口就是最小化、不激活（.NET 的 WindowStyle Minimized 是 SW_SHOWMINIMIZED，会激活、抢键盘焦点）</summary>
+public static int StartMinNoActivate(string exe, string args) {
+  var si = new STARTUPINFO(); si.cb = Marshal.SizeOf(si); si.dwFlags = 1; si.wShowWindow = 7;
+  PROCESS_INFORMATION pi;
+  if (!CreateProcess(exe, new System.Text.StringBuilder("\"" + exe + "\" " + args), System.IntPtr.Zero, System.IntPtr.Zero, false, 0, System.IntPtr.Zero, null, ref si, out pi))
+    throw new System.ComponentModel.Win32Exception();
+  CloseHandle(pi.hThread); CloseHandle(pi.hProcess); return pi.dwProcessId; }
+/// <summary>前台交回 prev：挂到当前前台窗口的输入线程上再 SetForegroundWindow（后台进程直接调会被前台锁拒掉）</summary>
+public static bool GiveBack(System.IntPtr prev) {
+  var fg = GetForegroundWindow(); uint me = GetCurrentThreadId(); uint other = GetWindowThreadProcessId(fg, System.IntPtr.Zero);
+  bool att = other != 0 && other != me && AttachThreadInput(me, other, true);
+  try { return SetForegroundWindow(prev); } finally { if (att) AttachThreadInput(me, other, false); } }
+'@
 # 这个项目的测试窗口（按固定用户目录找 Edge 主进程的窗口）
 function Find-QaWindow {
     Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*\_qa-profile\orchard*' -and $_.CommandLine -notlike '*--type=*' } |
@@ -52,8 +80,8 @@ $profileDir = 'C:\work\_qa-profile\orchard'
 New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
 $edgeArgs = "--app=$url --mute-audio --remote-debugging-port=$CdpPort --user-data-dir=`"$profileDir`" --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --window-size=430,932 --no-first-run --no-default-browser-check --disable-sync --disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent"
 $prevFg = [QaWin.U32]::GetForegroundWindow()
-$ed = Start-Process -FilePath $edge -ArgumentList $edgeArgs -WindowStyle Minimized -PassThru
-$recorded += $ed.Id
+# 用 CreateProcess + SW_SHOWMINNOACTIVE 起：第一帧就是最小化、不激活（12-02 冒烟测试：Start-Process -WindowStyle Minimized 起完前台还是 Edge）
+$recorded += [QaWin.U32]::StartMinNoActivate($edge, $edgeArgs)
 
 # 3. 等窗口出来，ShowWindow(句柄, 6)：SW_MINIMIZE 最小化并把前台交给下一个窗口（7 只最小化、前台仍是 Edge，披萨 12-02 实测抢了焦点）；
 #    前台还是 Edge 就交回启动前的窗口（照抄披萨 tools/qa/pizza_qa_start.ps1，基准 01）
@@ -65,10 +93,18 @@ while ($hwnd -eq [IntPtr]::Zero -and (Get-Date) -lt $deadline) {
     if ($w) { $hwnd = $w.MainWindowHandle; $title = $w.MainWindowTitle }
 }
 if ($hwnd -eq [IntPtr]::Zero) { throw 'Edge 窗口 15 秒内没出来' }
-[QaWin.U32]::ShowWindow($hwnd, 6) | Out-Null
-Start-Sleep -Milliseconds 200
-if ([QaWin.U32]::GetForegroundWindow() -eq $hwnd -and $prevFg -ne [IntPtr]::Zero) { [QaWin.U32]::SetForegroundWindow($prevFg) | Out-Null }
+# Edge 窗口刚出来时还会自己再显示一次（标题从网址变成游戏名前后），所以等标题换好或最多 5 秒，期间每 250 毫秒看一次：
+# 没最小化就 ShowWindow(6)，前台是 Edge 就交回启动前的窗口
+$deadline = (Get-Date).AddSeconds(5)
+do {
+    if (![QaWin.U32]::IsIconic($hwnd)) { [QaWin.U32]::ShowWindow($hwnd, 6) | Out-Null }
+    if ([QaWin.U32]::GetForegroundWindow() -eq $hwnd -and $prevFg -ne [IntPtr]::Zero -and $prevFg -ne $hwnd) { [QaWin.U32]::GiveBack($prevFg) | Out-Null }
+    Start-Sleep -Milliseconds 250
+    $w = Find-QaWindow
+    if ($w) { $title = $w.MainWindowTitle }
+} while ((Get-Date) -lt $deadline -and ($title -like '127.0.0.1*' -or !$title))
 $fgEdge = [QaWin.U32]::GetForegroundWindow() -eq $hwnd
+$iconic = [QaWin.U32]::IsIconic($hwnd)
 
 # 4. 调试端口转到 252
 $ssh = Start-Process -FilePath ssh.exe -ArgumentList "-N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -i C:/Users/Administrator/.ssh/orca_claude_251 -p 2222 -R ${CdpPort}:127.0.0.1:${CdpPort} dev@192.168.1.252" -WindowStyle Hidden -PassThru
@@ -76,4 +112,4 @@ $recorded += $ssh.Id
 Set-Content -LiteralPath $pids -Value $recorded -Encoding ASCII
 Start-Sleep -Seconds 2
 if ($ssh.HasExited) { throw "端口转发失败（252 上 $CdpPort 可能被占着）" }
-Write-Output "QA_WINDOW READY url=$url cdp=$CdpPort title=$title hwnd=$hwnd minimized=1 foreground_is_edge=$fgEdge"
+Write-Output "QA_WINDOW READY url=$url cdp=$CdpPort title=$title hwnd=$hwnd minimized=$iconic foreground_is_edge=$fgEdge"
