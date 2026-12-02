@@ -94,7 +94,7 @@ node client/tools/i18n.mjs     # strings.csv → strings.json
 - **代码同步只走 git**：Linux 上提交并推送，Mac 上 `git checkout -- client && git pull --ff-only`（`./run.sh` 会自动做）。Mac 上除 git 同步、`./run.sh`、`./package.sh` 外不改文件、不装软件、不碰别的项目。
 - **交给用户测试**：Mac 上 `./run.sh lan`，把打印的内网地址发给用户；服务留着，用户说测完再关。测完关掉自己开的终端和试玩进程。
 - **win-orca（Windows）上的规矩**（主人 2026-11-30 定，同晚解除排队）：
-  - 打包不用排队拿锁；`tools/windows/heavy-lock.ps1` 现在只把打包进程降到 BelowNormal，不再拿 `buildlock`。
+  - 打包前先拿公用打包锁（2026-12-02 狗腿子恢复）：`powershell -NoProfile -ExecutionPolicy Bypass -File C:\work\_tools\buildlock.ps1 acquire orchard`，打完 `release orchard`，拿不到就等别人打完；`tools/windows/heavy-lock.ps1` 只负责把打包进程降到 BelowNormal。
   - 不抢主人桌面：能命令行构建就不开编辑器；模拟器、浏览器优先无窗口，要开窗口就最小化或放后台（主人 2026-12-01 放宽）；用完的浏览器、模拟器、后台进程都关掉，不留计划任务。
 - **252 上的重活限量**（主人 2026-12-01 定，基准 01；当天 26 个并行调关进程把 252 的 32GB 内存吃满、主人电脑瘫痪）：整个 252 同一时间只跑 1 个重活（game-tuner 体检 / 调关 `--parallel` 最多 4、无窗口浏览器批量截图或试玩、Cocos 网页导出、大批量出图后处理）；开跑前看可用内存 `awk '/MemAvailable/{print $2/1048576}' /proc/meminfo`，低于 8GB 就等别人跑完；跑完马上关浏览器、node 服务等子进程，不留常驻；内存每分钟记在 `/home/dev/memlog/`，卡了先看这里。不在 252 用无头 Chrome（软件渲染）长时间跑游戏。
 - **汇报**（主人 2026-12-02 定，基准 01 第 2b 节）：项目由主人自己跟进，**直接找主人，不再给狗腿子发消息**。进度、结果、要拍板的事（选图、花钱、主人或公司身份、送审、用红米）都在本会话里直接报给主人；狗腿子之前派的活和批过的方案照常继续，后面有变化听主人的。每段工作最后一条固定三块：做了什么 / 结论（带实测数字）/ 下一步（基准 01 第 2c 节）。修 bug、数值、排期、测试结论、送审前自查自己定；不回“收到”。win-orca 上测试窗口全程最小化、不抢主人焦点。
