@@ -93,18 +93,21 @@ while ($hwnd -eq [IntPtr]::Zero -and (Get-Date) -lt $deadline) {
     if ($w) { $hwnd = $w.MainWindowHandle; $title = $w.MainWindowTitle }
 }
 if ($hwnd -eq [IntPtr]::Zero) { throw 'Edge 窗口 15 秒内没出来' }
-# Edge 窗口刚出来时还会自己再显示一次（标题从网址变成游戏名前后），所以等标题换好或最多 5 秒，期间每 250 毫秒看一次：
-# 没最小化就 ShowWindow(6)，前台是 Edge 就交回启动前的窗口
-$deadline = (Get-Date).AddSeconds(5)
-do {
+# Edge 窗口出来后几秒内还会自己再要一次前台（页面加载完前后；12-02 复测 3 轮里 1 轮在标题换好之后才抢），
+# 所以至少盯 8 秒（标题没换好就盯到 15 秒），每 250 毫秒看一次：没最小化就 ShowWindow(6)，前台是 Edge 就交回启动前的窗口
+$script:giveBacks = 0
+function Keep-Quiet {
     if (![QaWin.U32]::IsIconic($hwnd)) { [QaWin.U32]::ShowWindow($hwnd, 6) | Out-Null }
-    if ([QaWin.U32]::GetForegroundWindow() -eq $hwnd -and $prevFg -ne [IntPtr]::Zero -and $prevFg -ne $hwnd) { [QaWin.U32]::GiveBack($prevFg) | Out-Null }
+    if ([QaWin.U32]::GetForegroundWindow() -eq $hwnd -and $prevFg -ne [IntPtr]::Zero -and $prevFg -ne $hwnd) { [QaWin.U32]::GiveBack($prevFg) | Out-Null; $script:giveBacks++ }
+}
+$t0 = Get-Date
+do {
+    Keep-Quiet
     Start-Sleep -Milliseconds 250
     $w = Find-QaWindow
     if ($w) { $title = $w.MainWindowTitle }
-} while ((Get-Date) -lt $deadline -and ($title -like '127.0.0.1*' -or !$title))
-$fgEdge = [QaWin.U32]::GetForegroundWindow() -eq $hwnd
-$iconic = [QaWin.U32]::IsIconic($hwnd)
+    $age = ((Get-Date) - $t0).TotalSeconds
+} while ($age -lt 8 -or ($age -lt 15 -and ($title -like '127.0.0.1*' -or !$title)))
 
 # 4. 调试端口转到 252
 $ssh = Start-Process -FilePath ssh.exe -ArgumentList "-N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -i C:/Users/Administrator/.ssh/orca_claude_251 -p 2222 -R ${CdpPort}:127.0.0.1:${CdpPort} dev@192.168.1.252" -WindowStyle Hidden -PassThru
@@ -112,4 +115,8 @@ $recorded += $ssh.Id
 Set-Content -LiteralPath $pids -Value $recorded -Encoding ASCII
 Start-Sleep -Seconds 2
 if ($ssh.HasExited) { throw "端口转发失败（252 上 $CdpPort 可能被占着）" }
-Write-Output "QA_WINDOW READY url=$url cdp=$CdpPort title=$title hwnd=$hwnd minimized=$iconic foreground_is_edge=$fgEdge"
+Keep-Quiet
+Start-Sleep -Milliseconds 300
+$fgEdge = [QaWin.U32]::GetForegroundWindow() -eq $hwnd
+$iconic = [QaWin.U32]::IsIconic($hwnd)
+Write-Output "QA_WINDOW READY url=$url cdp=$CdpPort title=$title hwnd=$hwnd minimized=$iconic foreground_is_edge=$fgEdge give_backs=$script:giveBacks"
