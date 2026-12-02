@@ -94,6 +94,9 @@ export function keysIn(dir: string): string[] {
  */
 const LATER = /^(skin\/j_(?!btn_|orb$)|skin\/f_card_(common|uncommon|rare|epic|legend)$|icon\/(chest|card_back)|result\/|theme\/|board\/(?!logo$|home_cart$)|pot\/)/;
 
+/** 选关的整章长图（ui/levels/chN_bg_*）：大，只在选关页用到时读（lazyImg） */
+const STRIP = /^levels\/ch\d+_bg_/;
+
 /** 包里有、代码里没用到的图：哪批都不读（只占内存） */
 const UNUSED = /^kit\/(hint_ring|bowl_glow)$/;
 /** 只有简体中文才显示的艺术字（夸奖、「连击」）：别的语言不读 */
@@ -104,7 +107,7 @@ function uiFrames(): string[] {
 }
 
 function allFrames(): string[] {
-  return [...keysIn('ui/kit'), ...keysIn('ui/skin'), ...keysIn('ui/icon'), ...keysIn('ui/flower'), ...keysIn('ui/pot'), ...keysIn('ui/board'), ...keysIn('ui/home'), ...keysIn('ui/result'), ...keysIn('ui/theme')];
+  return [...keysIn('ui/kit'), ...keysIn('ui/skin'), ...keysIn('ui/icon'), ...keysIn('ui/flower'), ...keysIn('ui/pot'), ...keysIn('ui/board'), ...keysIn('ui/home'), ...keysIn('ui/levels').filter((k) => !STRIP.test(k)), ...keysIn('ui/result'), ...keysIn('ui/theme')];
 }
 
 /**

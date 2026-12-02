@@ -78,7 +78,7 @@ export class Sheet {
   put(parent: Node, id: string, o: { w?: number; name?: string; rel?: string } = {}): Node {
     const s = this.sprite(id);
     const w = o.w ?? s.w;
-    const n = STRETCH.test(s.k) ? plate(parent, s.k, w, s.h, o.name ?? id) : img(parent, s.k, w, s.h, o.name ?? id);
+    const n = STRETCH.test(s.k) || s.s ? plate(parent, s.k, w, s.h, o.name ?? id) : img(parent, s.k, w, s.h, o.name ?? id);
     // rel：按另一张图的位置算相对坐标（同一套东西摆到别处时用，比如没有画红点的入口借每日挑战的红点）
     const r = o.rel ? this.sprite(o.rel) : null;
     const g = r ? { ex: r.x, ey: r.y } : origin(parent);
@@ -90,17 +90,28 @@ export class Sheet {
   label(parent: Node, id: string, s: string, o: { color?: Color } = {}): Label {
     const t = this.L.texts[id];
     if (!t) throw new Error(`效果图坐标表里没有文字 ${id}`);
-    const l = text(parent, s, t.size, { color: o.color ?? hex(t.color), outline: hex(t.outline), outlineWidth: Math.max(1, Math.round(t.ow * OUTLINE_K)), shadow: false });
-    if (t.sy > 0) {
-      l.enableShadow = true;
-      l.shadowColor = hex(t.sc);
-      l.shadowOffset.set(0, -Math.max(1, Math.round(t.sy)));
-      l.shadowBlur = 0;
-    }
+    const l = sheetText(parent, t, s, o.color);
     const g = origin(parent);
     at(l.node, t.x - g.ex, -(t.y - g.ey));
     return l;
   }
+}
+
+/** 按效果图的字样写一段字（字号、颜色、描边、投影），不摆位置 */
+export function sheetText(parent: Node, t: SheetText, s: string, color?: Color): Label {
+  const l = text(parent, s, t.size, { color: color ?? hex(t.color), outline: hex(t.outline), outlineWidth: Math.max(1, Math.round(t.ow * OUTLINE_K)), shadow: false });
+  if (t.sy > 0) {
+    l.enableShadow = true;
+    l.shadowColor = hex(t.sc);
+    l.shadowOffset.set(0, -Math.max(1, Math.round(t.sy)));
+    l.shadowBlur = 0;
+  }
+  return l;
+}
+
+/** 按效果图摆一组图（坐标相对 parent 的原点、y 向下，比如关卡牌上的小件） */
+export function putParts(parent: Node, parts: SheetSprite[]): Node[] {
+  return parts.map((p) => at(img(parent, p.k, p.w, p.h, p.k), p.x, -p.y));
 }
 
 type SheetNode = Node & { __sheet?: { ex: number; ey: number } };

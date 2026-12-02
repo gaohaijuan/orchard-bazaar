@@ -807,5 +807,604 @@
     "sy": 1.4
    }
   }
+ },
+ "levels": {
+  "_comment": "选关第 4 版（art/raw/ui-v4-levels/选关效果图-第2稿.png；切图 art/raw/ui-v4-levels/切图/layout.json 转来）：sprites / texts 是页头和底部，坐标同 home（s=1 的能横向拉伸）；node 是关卡牌各状态和小件，相对牌子中心、y 向下，按顺序画；chapters 是画了整章长图的章节（按章节号）：长图高、分片（上沿 y、高）、每关中心 [x, y]",
+  "sprites": {
+   "btn_back_shadow": {
+    "k": "levels/l_btn_back_sh",
+    "x": 64.0,
+    "y": 68.0,
+    "w": 87.0,
+    "h": 87.0
+   },
+   "btn_page_prev_off_shadow": {
+    "k": "levels/l_btn_page_prev_off_sh",
+    "x": 194.0,
+    "y": 1284.0,
+    "w": 83.0,
+    "h": 83.0
+   },
+   "btn_page_next_shadow": {
+    "k": "levels/l_btn_page_next_sh",
+    "x": 558.0,
+    "y": 1284.0,
+    "w": 83.0,
+    "h": 83.0
+   },
+   "pill_replay_shadow": {
+    "k": "levels/l_pill_replay_sh",
+    "x": 375.5,
+    "y": 139.25,
+    "w": 234.0,
+    "h": 45.5,
+    "s": 1
+   },
+   "pill_page_shadow": {
+    "k": "levels/l_pill_page_sh",
+    "x": 375.75,
+    "y": 1282.25,
+    "w": 235.5,
+    "h": 64.5,
+    "s": 1
+   },
+   "title_ribbon_shadow": {
+    "k": "levels/l_title_ribbon_sh",
+    "x": 336.0,
+    "y": 75.0,
+    "w": 406.0,
+    "h": 103.0,
+    "s": 1
+   },
+   "title_ribbon": {
+    "k": "levels/l_title_ribbon",
+    "x": 335.75,
+    "y": 70.0,
+    "w": 396.5,
+    "h": 94.0,
+    "s": 1
+   },
+   "btn_back": {
+    "k": "levels/l_btn_back",
+    "x": 63.0,
+    "y": 65.0,
+    "w": 78.0,
+    "h": 78.0
+   },
+   "btn_page_prev_off": {
+    "k": "levels/l_btn_page_prev_off",
+    "x": 193.0,
+    "y": 1281.0,
+    "w": 74.0,
+    "h": 74.0
+   },
+   "btn_page_next": {
+    "k": "levels/l_btn_page_next",
+    "x": 557.0,
+    "y": 1281.0,
+    "w": 74.0,
+    "h": 74.0
+   },
+   "pill_replay": {
+    "k": "levels/l_pill_replay",
+    "x": 375.0,
+    "y": 137.25,
+    "w": 229.0,
+    "h": 40.5,
+    "s": 1
+   },
+   "pill_page": {
+    "k": "levels/l_pill_page",
+    "x": 375.0,
+    "y": 1280.0,
+    "w": 228.0,
+    "h": 57.0,
+    "s": 1
+   },
+   "hud_topbar_pill_shadow": {
+    "k": "home/h_topbar_pill_sh",
+    "x": 647.5,
+    "y": 65.0,
+    "w": 175.0,
+    "h": 56.0,
+    "s": 1
+   },
+   "hud_topbar_pill": {
+    "k": "home/h_topbar_pill",
+    "x": 647.0,
+    "y": 63.0,
+    "w": 168.0,
+    "h": 47.0,
+    "s": 1
+   },
+   "hud_icon_coin": {
+    "k": "home/h_icon_coin",
+    "x": 561.25,
+    "y": 62.25,
+    "w": 55.5,
+    "h": 55.5
+   },
+   "hud_topbar_plus": {
+    "k": "home/h_topbar_plus",
+    "x": 709.0,
+    "y": 62.0,
+    "w": 40.0,
+    "h": 40.0
+   },
+   "btn_page_prev_shadow": {
+    "k": "levels/l_btn_page_prev_sh",
+    "x": 194.0,
+    "y": 1284.0,
+    "w": 83.0,
+    "h": 83.0
+   },
+   "btn_page_prev": {
+    "k": "levels/l_btn_page_prev",
+    "x": 193.0,
+    "y": 1281.0,
+    "w": 74.0,
+    "h": 74.0
+   }
+  },
+  "texts": {
+   "chapter_title": {
+    "x": 335,
+    "y": 60.5,
+    "size": 39,
+    "color": "#fff8dc",
+    "outline": "#15593f",
+    "ow": 2.0,
+    "sc": "#104a36",
+    "sy": 2
+   },
+   "replay_left": {
+    "x": 375,
+    "y": 134.8,
+    "size": 22,
+    "color": "#fffbe0",
+    "outline": "#1a5740",
+    "ow": 1.1,
+    "sc": "#20583f",
+    "sy": 1.1
+   },
+   "page_range": {
+    "x": 375,
+    "y": 1276,
+    "size": 30,
+    "color": "#fffae3",
+    "outline": "#184734",
+    "ow": 1.6,
+    "sc": "#164c37",
+    "sy": 1.3
+   },
+   "coin_balance": {
+    "x": 638.5,
+    "y": 62,
+    "size": 27,
+    "color": "#54341d",
+    "outline": "#54341d",
+    "ow": 0.3,
+    "sc": "#fff5cf",
+    "sy": 0.8
+   }
+  },
+  "node": {
+   "states": {
+    "done": [
+     {
+      "k": "levels/l_node_done_sh",
+      "x": 1.5,
+      "y": 0.25,
+      "w": 143.0,
+      "h": 143.5
+     },
+     {
+      "k": "levels/l_node_done",
+      "x": 0.0,
+      "y": -4.0,
+      "w": 133.0,
+      "h": 134.0
+     }
+    ],
+    "current": [
+     {
+      "k": "levels/l_node_current",
+      "x": 0.0,
+      "y": -4.0,
+      "w": 168.0,
+      "h": 168.0
+     },
+     {
+      "k": "levels/l_node_current_sh",
+      "x": 1.5,
+      "y": 0.0,
+      "w": 149.0,
+      "h": 149.0
+     }
+    ],
+    "locked": [
+     {
+      "k": "levels/l_node_locked_sh",
+      "x": 1.5,
+      "y": 0.0,
+      "w": 143.0,
+      "h": 143.0
+     },
+     {
+      "k": "levels/l_node_locked",
+      "x": 0.0,
+      "y": -4.0,
+      "w": 133.0,
+      "h": 133.0
+     }
+    ],
+    "hard": [
+     {
+      "k": "levels/l_node_hard_sh",
+      "x": 1.5,
+      "y": 0.0,
+      "w": 143.0,
+      "h": 143.0
+     },
+     {
+      "k": "levels/l_node_hard",
+      "x": 0.0,
+      "y": -4.0,
+      "w": 133.0,
+      "h": 133.0
+     }
+    ],
+    "boss": [
+     {
+      "k": "levels/l_node_boss_sh",
+      "x": 1.5,
+      "y": 0.0,
+      "w": 143.0,
+      "h": 143.0
+     },
+     {
+      "k": "levels/l_node_boss",
+      "x": 0.0,
+      "y": -4.0,
+      "w": 133.0,
+      "h": 133.0
+     }
+    ]
+   },
+   "parts": {
+    "check": [
+     {
+      "k": "levels/l_badge_check_sh",
+      "x": 54.5,
+      "y": -36.0,
+      "w": 31.0,
+      "h": 31.0
+     },
+     {
+      "k": "levels/l_badge_check",
+      "x": 54.0,
+      "y": -38.0,
+      "w": 29.0,
+      "h": 29.0
+     }
+    ],
+    "flame": [
+     {
+      "k": "levels/l_badge_flame_sh",
+      "x": -58.5,
+      "y": -17.5,
+      "w": 29.0,
+      "h": 31.0
+     },
+     {
+      "k": "levels/l_badge_flame",
+      "x": -58.75,
+      "y": -18.75,
+      "w": 29.5,
+      "h": 31.5
+     }
+    ],
+    "flame_gray": [
+     {
+      "k": "levels/l_badge_flame_gray_sh",
+      "x": -56.5,
+      "y": -15.5,
+      "w": 29.0,
+      "h": 31.0
+     },
+     {
+      "k": "levels/l_badge_flame_gray",
+      "x": -56.75,
+      "y": -16.75,
+      "w": 29.5,
+      "h": 31.5
+     }
+    ],
+    "lock": [
+     {
+      "k": "levels/l_badge_lock_sh",
+      "x": 52.75,
+      "y": -34.0,
+      "w": 35.5,
+      "h": 41.0
+     },
+     {
+      "k": "levels/l_badge_lock",
+      "x": 52.25,
+      "y": -35.0,
+      "w": 34.5,
+      "h": 40.0
+     }
+    ],
+    "bolt": [
+     {
+      "k": "levels/l_badge_bolt_sh",
+      "x": -58.5,
+      "y": -18.25,
+      "w": 29.0,
+      "h": 35.5
+     },
+     {
+      "k": "levels/l_badge_bolt",
+      "x": -58.75,
+      "y": -19.0,
+      "w": 27.5,
+      "h": 35.0
+     }
+    ],
+    "bolt_gray": [
+     {
+      "k": "levels/l_badge_bolt_gray_sh",
+      "x": -56.5,
+      "y": -16.25,
+      "w": 29.0,
+      "h": 35.5
+     },
+     {
+      "k": "levels/l_badge_bolt_gray",
+      "x": -56.75,
+      "y": -17.0,
+      "w": 27.5,
+      "h": 35.0
+     }
+    ],
+    "star_full": [
+     {
+      "k": "levels/l_star_full_sh",
+      "x": 0.5,
+      "y": 1.0,
+      "w": 35.0,
+      "h": 34.0
+     },
+     {
+      "k": "levels/l_star_full",
+      "x": 0.0,
+      "y": 0.0,
+      "w": 34.0,
+      "h": 33.0
+     }
+    ],
+    "star_empty": [
+     {
+      "k": "levels/l_star_empty_sh",
+      "x": 0.5,
+      "y": 1.0,
+      "w": 35.0,
+      "h": 34.0
+     },
+     {
+      "k": "levels/l_star_empty",
+      "x": 0.0,
+      "y": 0.0,
+      "w": 34.0,
+      "h": 33.0
+     }
+    ],
+    "tag_current": [
+     {
+      "k": "levels/l_tag_current_sh",
+      "x": 0.5,
+      "y": 59.0,
+      "w": 104.0,
+      "h": 40.0
+     },
+     {
+      "k": "levels/l_tag_current",
+      "x": 0.0,
+      "y": 58.0,
+      "w": 103.0,
+      "h": 40.0
+     }
+    ]
+   },
+   "starSlots": [
+    {
+     "x": -31,
+     "y": 53,
+     "r": 10
+    },
+    {
+     "x": 0,
+     "y": 57,
+     "r": 0
+    },
+    {
+     "x": 31,
+     "y": 53,
+     "r": -10
+    }
+   ],
+   "numbers": {
+    "done": {
+     "x": 0,
+     "y": 3,
+     "size": 52,
+     "color": "#fff9df",
+     "outline": "#164d3e",
+     "ow": 2.6,
+     "sc": "#234333",
+     "sy": 1.6
+    },
+    "hard": {
+     "x": 0,
+     "y": 3,
+     "size": 52,
+     "color": "#fff9df",
+     "outline": "#8b3424",
+     "ow": 2.6,
+     "sc": "#692b21",
+     "sy": 1.6
+    },
+    "current": {
+     "x": 0,
+     "y": 4,
+     "size": 54,
+     "color": "#fffbd8",
+     "outline": "#417022",
+     "ow": 2.6,
+     "sc": "#335820",
+     "sy": 1.6
+    },
+    "locked": {
+     "x": -1,
+     "y": 4,
+     "size": 52,
+     "color": "#faf3db",
+     "outline": "#6b6250",
+     "ow": 2.5,
+     "sc": "#766951",
+     "sy": 1.6
+    },
+    "boss": {
+     "x": 0,
+     "y": 3,
+     "size": 52,
+     "color": "#fff6df",
+     "outline": "#552a70",
+     "ow": 2.6,
+     "sc": "#46265a",
+     "sy": 1.6
+    }
+   },
+   "currentLabel": {
+    "x": 0,
+    "y": 57,
+    "size": 26,
+    "color": "#4e321b",
+    "outline": "#4e321b",
+    "ow": 0.3,
+    "sc": "#000000",
+    "sy": 0
+   }
+  },
+  "chapters": {
+   "1": {
+    "h": 3940,
+    "strips": [
+     {
+      "k": "levels/ch1_bg_0",
+      "y": 0,
+      "h": 985
+     },
+     {
+      "k": "levels/ch1_bg_1",
+      "y": 985,
+      "h": 985
+     },
+     {
+      "k": "levels/ch1_bg_2",
+      "y": 1970,
+      "h": 985
+     },
+     {
+      "k": "levels/ch1_bg_3",
+      "y": 2955,
+      "h": 985
+     }
+    ],
+    "levels": [
+     [
+      132,
+      3490
+     ],
+     [
+      244,
+      3330
+     ],
+     [
+      596,
+      3170
+     ],
+     [
+      418,
+      3010
+     ],
+     [
+      148,
+      2850
+     ],
+     [
+      289,
+      2690
+     ],
+     [
+      472,
+      2530
+     ],
+     [
+      467,
+      2370
+     ],
+     [
+      200,
+      2210
+     ],
+     [
+      301,
+      2050
+     ],
+     [
+      553,
+      1890
+     ],
+     [
+      375,
+      1730
+     ],
+     [
+      147,
+      1570
+     ],
+     [
+      400,
+      1410
+     ],
+     [
+      557,
+      1250
+     ],
+     [
+      383,
+      1090
+     ],
+     [
+      566,
+      930
+     ],
+     [
+      504,
+      770
+     ],
+     [
+      144,
+      610
+     ],
+     [
+      187,
+      450
+     ]
+    ]
+   }
+  }
  }
 }

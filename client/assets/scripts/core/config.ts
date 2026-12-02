@@ -500,6 +500,8 @@ export interface SheetSprite {
   y: number;
   w: number;
   h: number;
+  /** 1 = 能横向拉伸（中段拉、两端不动，边距在 tools/art/slices_skin.json） */
+  s?: number;
 }
 
 /** 按效果图复原的一段字：中心、字号、字色、描边色和粗细、投影色和下移 */
@@ -546,6 +548,24 @@ export interface GameUiConfig {
   review: { minLevel: number; cooldownDays: number };
   /** 主页第 4 版的版式（docs/ux/home.md）：定稿效果图的切图怎么摆、字怎么写（ui/sheet.ts） */
   home: { sprites: Record<string, SheetSprite>; texts: Record<string, SheetText> };
+  /** 选关第 4 版（docs/ux/levels.md、docs/09）：页头和底部（同 home）、关卡牌各状态和小件、画了整章长图的章节 */
+  levels: {
+    sprites: Record<string, SheetSprite>;
+    texts: Record<string, SheetText>;
+    node: {
+      /** 牌身（含投影），按顺序画；坐标相对牌子中心、y 向下 */
+      states: Record<'done' | 'current' | 'locked' | 'hard' | 'boss', SheetSprite[]>;
+      /** 勾、锁、火苗、闪电（含灰的）、星、「当前」小牌 */
+      parts: Record<string, SheetSprite[]>;
+      /** 三个星槽：中心和旋转（度，逆时针） */
+      starSlots: { x: number; y: number; r: number }[];
+      /** 关卡数字（按牌身状态）、「当前」两个字 */
+      numbers: Record<string, SheetText>;
+      currentLabel: SheetText;
+    };
+    /** 章节号（从 1 起）→ 整章长图：高、分片（上沿 y、高）、第 1–20 关中心 [x, y]（750 宽设计坐标、原点左上） */
+    chapters: Record<string, { h: number; strips: { k: string; y: number; h: number }[]; levels: [number, number][] }>;
+  };
   /** 场地布局和手感（game/board.ts） */
   board: {
     maxColW: number;
