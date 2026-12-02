@@ -52,6 +52,8 @@ export interface Ink {
   outline: Color | null;
   /** 不描边的字下面压的一道实色（平面按钮：白字 + 一道按钮下边的深色，不描边） */
   depth?: Color;
+  /** 描边宽 = 字号 / outlineDiv（不给按 OUTLINE_DIV）；按钮上的白字要粗一点的描边才和亮底分得开 */
+  outlineDiv?: number;
 }
 
 export const INK = {
@@ -70,9 +72,10 @@ const flatInk = (o: string, accent: Color = COLOR.white): Ink => ({ text: COLOR.
  * 字影跟着换成各自厚度边的颜色；弹窗、行底上的字和单色图标用深棕（原来的深蓝在奶油底上不搭）
  */
 // 界面第 3 版部件（2026-12-02）：绿键、青绿键、金黄键、红键、灰键，标题缎带果园绿，顶栏胶囊青绿
-const BTN_GREEN = flatInk('#2E6A12');
+// 主人 2026-12-02：绿键白字要压深绿描边才清楚；金黄键改深棕字（白字在金黄上看不清）
+const BTN_GREEN: Ink = { text: COLOR.white, accent: COLOR.white, glyph: null, outline: hex('#235A0E'), depth: hex('#1C4A0B'), outlineDiv: 10 };
 const BTN_BLUE = flatInk('#0E5F55');
-const BTN_AMBER = flatInk('#7F4E12');
+const BTN_AMBER: Ink = { text: hex('#6B3300'), accent: hex('#6B3300'), glyph: null, outline: null };
 const BTN_RED = flatInk('#802918');
 const BTN_GRAY = flatInk('#4D504C');
 const ON_PLATE = flatInk('#145340', COLOR.yellow);
@@ -101,8 +104,9 @@ const PART_INK: Record<string, Ink> = {
   'skin/f_inset': ON_CREAM,
   'skin/f_block': ON_CREAM,
   'skin/f_block_s': ON_CREAM,
-  'skin/f_block_gold': flatInk('#8A4A06'),
-  'skin/f_block_gold_s': flatInk('#8A4A06'),
+  // 今天的签到格等：和别的奶油格一样用深棕字（主人 2026-12-02：第 1 天进来是白字、重进是黑字，不统一）
+  'skin/f_block_gold': ON_CREAM,
+  'skin/f_block_gold_s': ON_CREAM,
   'skin/f_key_blue': flatInk('#2F5771'),
   'skin/f_key_green': flatInk('#506707'),
   'skin/f_key_red': flatInk('#883218'),
@@ -498,7 +502,7 @@ export function text(parent: Node | null, s: string, fontSize: number, o: TextOp
     l.enableOutline = true;
     l.outlineColor = outline;
     // 描边约字号的 1/18（原来 1/12，字看着太粗太重）；字体本身已经是最粗的一档，描边只负责和底色分开
-    l.outlineWidth = o.outlineWidth !== undefined ? Math.round(o.outlineWidth * k) : Math.max(2, Math.round(fontSize / OUTLINE_DIV));
+    l.outlineWidth = o.outlineWidth !== undefined ? Math.round(o.outlineWidth * k) : Math.max(2, Math.round(fontSize / (o.outline === undefined && ink.outlineDiv ? ink.outlineDiv : OUTLINE_DIV)));
   }
   // 描边字下面压一道更深的硬投影，字像有厚度一样立起来；小字不加，免得糊
   if (o.shadow ?? (!!outline && design >= 28)) {
@@ -598,7 +602,11 @@ export function reink(n: Node): void {
       l.enableOutline = !!ink.outline;
       if (ink.outline) {
         l.outlineColor = ink.outline;
+        l.outlineWidth = Math.max(2, Math.round(l.fontSize / (ink.outlineDiv ?? OUTLINE_DIV)));
         if (l.enableShadow) l.shadowColor = depthColor(ink.outline);
+      } else if (!ink.depth) {
+        // 深色字（金黄键）：不要描边也不要投影
+        l.enableShadow = false;
       } else if (ink.depth && l.enableShadow) {
         l.shadowColor = ink.depth;
       }

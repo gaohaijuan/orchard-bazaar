@@ -13,7 +13,7 @@ import { now } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
 import { at, box, button, COLOR, fit, hex, img, lazyImg, onTap, opacity, progressBar, redDot, setInk, slice, text, textWidth, WHITE_INK } from '../ui/kit';
-import { RARITY_GLOW, oddsPopup, prizeItems, rewardPopup, cardName } from '../ui/popups';
+import { RARITY_GLOW, prizeItems, rewardPopup, cardName } from '../ui/popups';
 import { Scroller } from '../ui/scroll';
 import { Screen } from '../ui/screen';
 import { PAGE_BOTTOM, Page, enterStagger, pageHead, ui } from '../ui/shell';
@@ -101,11 +101,9 @@ export class CollectPage extends Page {
     at(ic, -270, 0);
     const n = text(head, `${got}/${total}`, 46, { align: 'left' });
     at(n.node, -190, 22);
-    // 进度条让出右边一截给「概率」按钮（工作室基线第 30 条：开卡、宝箱的概率公示；打开概率说明第 2 页：过关宝箱和卡的稀有度）
-    const bar = progressBar(head, 200, 28, 'green');
-    at(bar.node, -90, -28);
-    const odds = button(head, { color: 'blue', w: 150, h: 56, label: tr('UI_ODDS'), fontSize: 24, onTap: () => oddsPopup(1) });
-    at(odds.node, 100, -24);
+    // 概率说明挪到设置 → 隐私与条款（主人 2026-12-02 让这里的「概率」按钮去掉），进度条占满
+    const bar = progressBar(head, 340, 28, 'green');
+    at(bar.node, -20, -28);
     bar.set(got / total);
     const final = Album.canClaimFinal(s, eco);
     const chest = img(head, s.album.final ? 'icon/chest_open' : 'icon/chest', 130, 130, 'chest');

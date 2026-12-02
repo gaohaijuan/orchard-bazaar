@@ -43,7 +43,7 @@ const ENTRY_GAP = 30;
 const ENTRY_MARGIN = 24;
 /** 主页中间的果车（board/home_cart）：高宽比、最高多高 */
 const HERO_ASPECT = 788 / 720;
-const HERO_MAX_H = 420;
+const HERO_MAX_H = 600;
 /** 头像下面的签到小日历键 */
 const SIGNIN_KEY = 84;
 /** 标题 logo（ui/board/logo）的高宽比 */
@@ -150,7 +150,8 @@ export class HomePage extends Page {
     // 主角画面（第 3 版）：水豚推着满篮草莓的果车，站在两列入口中间、logo 和「开始」之间；画在入口下面一层
     const heroTop = below - 10;
     const heroBottom = btnY + START_H / 2 + 24;
-    const heroH = Math.min(HERO_MAX_H, heroTop - heroBottom, (2 * (this.colX - LABEL_W / 2) - 16) * HERO_ASPECT);
+    // 主人 2026-12-02：果车太小。放大到屏宽约 68%，两侧可以压到入口下面（入口画在它上面）
+    const heroH = Math.min(HERO_MAX_H, heroTop - heroBottom, Screen.W * 0.68 * HERO_ASPECT);
     this.hero = img(root, 'board/home_cart', heroH / HERO_ASPECT, heroH, 'hero');
     this.heroY = (heroTop + heroBottom) / 2;
     at(this.hero, 0, this.heroY);

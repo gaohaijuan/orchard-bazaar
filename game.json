@@ -36,11 +36,11 @@
       "en"
     ]
   },
-  "version": "0.7.6",
-  "build": 67,
+  "version": "0.7.7",
+  "build": 68,
   "ios": {
     "bundleId": "com.example.starringcharge",
-    "build": 67,
+    "build": 68,
     "team": "",
     "minVersion": "15.0",
     "appStoreId": "",

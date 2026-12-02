@@ -697,6 +697,8 @@ export function privacyPopup(): void {
         if (!(await pf.openPrivacyOptions())) ui.toast(tr('BOOT_FAIL'));
       },
     ]);
+  // 概率说明（工作室基线第 30 条）：主人 2026-12-02 让抽奖页、收藏页上的「概率」按钮去掉，入口挪到这里
+  btns.push(['UI_ODDS', () => oddsPopup(0)]);
   // 一行（开关行 96、按钮 88）占 112；下面联系方式：邮箱一行 40，统计 ID 和删除说明各按两行留 60
   const ROW = 112;
   const rowsH = ((st.eligible ? 1 : 0) + btns.length) * ROW - 16;
