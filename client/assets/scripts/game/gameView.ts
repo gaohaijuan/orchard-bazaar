@@ -621,8 +621,11 @@ export class GamePage extends Page {
       opacity(v.icon).opacity = unlocked ? 255 : 110;
       v.name.active = unlocked;
       const n = Skills.count(save, id);
+      // 没库存时看能不能用：'' = 有免费次（不贴牌，点了直接用）；'limit' = 本关次数用满（不贴牌、键变淡）；'empty' = 贴看广告小牌
+      const why = n > 0 ? '' : Skills.canUse(save, eco, id, this.used[id] ?? 0, this.freeLevelId, this.usedAll);
       v.badge.active = unlocked && n > 0;
-      v.plus.active = unlocked && n <= 0;
+      v.plus.active = unlocked && n <= 0 && why === 'empty';
+      if (unlocked && why === 'limit') opacity(v.icon).opacity = 110;
       const ads = App.platform.hasCapability('ads') && App.platform.adsAvailable();
       (v.plus.getChildByName('ad') as Node).active = ads;
       (v.plus.getChildByName('buy') as Node).active = !ads;

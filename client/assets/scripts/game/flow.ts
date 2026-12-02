@@ -764,7 +764,7 @@ function stuckPopup(g: GamePage, why: string): void {
     if (!Skills.isUnlocked(eco, id, App.unlockLevel(lvl)) || !ok) return;
     const b = button(p.body, { color: 'yellow', w: 480, h: 104, icon: `icon/skill_${id}`, label: skillName(id), onTap: () => void tryUse(id) });
     at(b.node, 0, y);
-    // 右上角：有库存写数量；没库存贴看广告小牌（和局内技能键一样，不写「免费」）
+    // 右上角：有库存写数量；有免费次不贴牌；都没有贴看广告小牌（和局内技能键一样，不写「免费」）
     const n = Skills.count(s, id);
     if (n > 0) {
       const tag = slice(b.node, 'kit/tag_red', 64, 40, 'badge');
@@ -772,7 +772,7 @@ function stuckPopup(g: GamePage, why: string): void {
       const tw = Math.max(64, Math.round(textWidth(t) + 24));
       resizeSlice(tag, tw, 40);
       at(tag, 240 - tw / 2 + 6, 52 - 8);
-    } else if (App.platform.hasCapability('ads') && App.platform.adsAvailable()) {
+    } else if (!g.skillFree(id) && App.platform.hasCapability('ads') && App.platform.adsAvailable()) {
       const tag = slice(b.node, 'kit/tag_amber', 64, 40, 'badge');
       at(img(tag, 'kit/ic_video', 34, 30, 'icon'), 0, 2);
       at(tag, 240 - 32 + 6, 52 - 8);
