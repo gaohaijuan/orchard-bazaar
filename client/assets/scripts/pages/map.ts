@@ -2,6 +2,7 @@
 // 每个章节一张竖版卡（两列）：这片章节的整张局内背景当画面，上面章节名，下面「第 N–M 关」和进度条（过了几关 / 20）；
 // 还没到的章节是灰的、中间一把锁，写「第 N 关解锁」；现在所在的章节贴一面「当前」、轻轻呼吸。点开了的章节进它那一页的选关格子。
 import { Color, Mask, Node, Sprite } from 'cc';
+import * as Album from '../core/meta/album';
 import * as Meta from '../core/meta/meta';
 import * as Chapters from '../core/meta/chapters';
 import { App } from '../services/app';
@@ -88,6 +89,15 @@ export class MapPage extends Page {
         sp.grayscale = true;
         sp.color = DIM;
       }
+    }
+    // 中：这一章收藏册的封面卡（界面第 3 版的背景中间虚化了，卡里只剩一片柔光，放上这一章的代表水果）
+    const book = Album.books(App.config.eco).find((b, k) => String(b.chapter ?? k + 1) === String(i + 1));
+    const coverId = book?.cards[book.cards.length - 1];
+    if (coverId && open) {
+      const glow = img(n, 'kit/fx_glow', 260, 260, 'coverGlow');
+      at(glow, 0, 40);
+      opacity(glow).opacity = 200;
+      at(img(n, `card/${coverId}`, 170, 170, 'cover'), 0, 40);
     }
     // 上：章节名
     // 章节名牌 300 宽、字能放 270（0.4.0 换粗体字后英文「Applewood Dawn」等要 262，原来 240 放不下）
