@@ -195,7 +195,9 @@ export class LevelsPage extends Page {
     }
     sc.setContentHeight(contentH);
     // 当前关在这一页就把它滚到视口中间；不在（翻到别的章）就停在最下面（这一章的第一关）
-    sc.scrollTo(curY ? curY - viewH / 2 : contentH - viewH);
+    // 有长图时当前关滚到整屏正中（效果图的取景：滚动区上沿到屏幕中线的距离），没有时滚到滚动区正中
+    const mid = art ? S.y(NODE_BAND[0]) : viewH / 2;
+    sc.scrollTo(curY ? curY - mid : contentH - viewH);
     this.head(v, S, tr(`CHAPTER_${seaIdx + 1}`), first, last);
     if (dir !== 0) {
       panel.setPosition(dir * 90, panel.position.y, 0);
