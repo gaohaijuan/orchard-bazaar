@@ -63,6 +63,8 @@ function imageMeta(abs, rel) {
   const [w, h] = imageSize(abs);
   const name = rel.split('/').pop().replace(/\.[^.]+$/, '');
   const [bt, bb, bl, br] = SLICES[name] ?? [0, 0, 0, 0];
+  // 边距比图还宽（换了图忘了改 slices_skin.json）：Cocos 照样画，但拉伸区是空的、显示成一截灰条（2026-12-02「困难」牌）
+  if (bl + br >= w || (bt + bb > 0 && bt + bb >= h)) throw new Error(`九宫格边距比图大：${rel}（${w}×${h}，边距 上${bt} 下${bb} 左${bl} 右${br}），改 client/tools/art/slices_skin.json`);
   const hasAlpha = extname(abs) === '.png';
   return {
     ver: '1.0.27',
