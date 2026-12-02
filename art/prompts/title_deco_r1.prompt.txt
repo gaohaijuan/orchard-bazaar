@@ -1,0 +1,6 @@
+A sprite sheet of four separate decorative game UI parts for our own casual mobile game "Orchard Bazaar", in exactly the glossy soft-3D casual style of the logo (second reference image), top-left warm light, crisp white highlights, rim light, each part fully separated from the others by wide empty space, on a perfectly flat solid magenta #FF00FF background, image 1536x1024, front view, no perspective.
+Part 1 (top left): a corner cluster for the LEFT end of a wooden signboard: two or three glossy fresh green leaves #5BA83A with clear veins fanning up and to the left, and one big glossy red apple #E33B2E with a brown stem and a small leaf in front of them, about 260 pixels wide.
+Part 2 (top right): the mirrored cluster for the RIGHT end: the same leaves fanning up and to the right, with one big glossy orange #F28A1E with a small leaf, same size as part 1.
+Part 3 (bottom left): a small braided green vine knot exactly like the twisted vine knot at the bottom of the logo, a short horizontal braided vine with a round knot in the middle and a small leaf at each end, about 300 pixels wide.
+Part 4 (bottom right): two short identical vertical twisted jute ropes side by side, light tan #C9A06A, about 120 pixels tall each.
+No text, no letters, no numbers, no watermark, no shadows on the background, do not reference or imitate any existing game.
