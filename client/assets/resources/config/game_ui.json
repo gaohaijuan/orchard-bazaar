@@ -176,5 +176,636 @@
   "_comment": "应用内评价（docs/01 4.20）：主线第 minLevel 关起、没复活的过关，结算页翻完卡后请求一次；距上次请求不满 cooldownDays 天不再请求",
   "minLevel": 9,
   "cooldownDays": 30
+ },
+ "home": {
+  "_comment": "主页第 4 版（主人 2026-12-02 定稿第 6 稿 art/raw/ui-v4-home/首页效果图-第6稿.png；切图 art/raw/ui-v4-home/切图/layout.json 转来）：坐标按 750×1334 设计稿、原点左上、图的中心；k 是 ui/ 下的图。顶栏按屏幕顶、底部三键按屏幕底，中间（logo、入口、果车）在两者之间按高度比例摊开",
+  "sprites": {
+   "bg_home": {
+    "k": "home/bg",
+    "x": 375,
+    "y": 667,
+    "w": 750,
+    "h": 1875
+   },
+   "cart_shadow": {
+    "k": "home/h_cart_sh",
+    "x": 383.0,
+    "y": 1130.5,
+    "w": 482.0,
+    "h": 98.0
+   },
+   "logo": {
+    "k": "board/logo",
+    "x": 375.23,
+    "y": 286.96,
+    "w": 409.77,
+    "h": 313.21
+   },
+   "home_cart": {
+    "k": "board/home_cart",
+    "x": 372.51,
+    "y": 796.39,
+    "w": 704.19,
+    "h": 771.11
+   },
+   "topbar_pill_shadow_coins": {
+    "k": "home/h_topbar_pill_sh",
+    "x": 305.0,
+    "y": 84.5,
+    "w": 247.0,
+    "h": 76.0
+   },
+   "topbar_pill_shadow_energy": {
+    "k": "home/h_topbar_pill_sh",
+    "x": 601.0,
+    "y": 84.5,
+    "w": 216.0,
+    "h": 76.0
+   },
+   "avatar_frame_shadow": {
+    "k": "home/h_avatar_frame_sh",
+    "x": 77.5,
+    "y": 86.0,
+    "w": 108.0,
+    "h": 110.0
+   },
+   "calendar_btn_shadow_calendar": {
+    "k": "home/h_calendar_btn_sh",
+    "x": 77.0,
+    "y": 190.5,
+    "w": 94.0,
+    "h": 94.0
+   },
+   "topbar_pill_coins": {
+    "k": "home/h_topbar_pill",
+    "x": 304.0,
+    "y": 82.0,
+    "w": 238.0,
+    "h": 67.0
+   },
+   "topbar_pill_energy": {
+    "k": "home/h_topbar_pill",
+    "x": 600.0,
+    "y": 82.0,
+    "w": 207.0,
+    "h": 67.0
+   },
+   "avatar_capy": {
+    "k": "home/h_avatar_capy",
+    "x": 76.0,
+    "y": 80.0,
+    "w": 81.0,
+    "h": 81.0
+   },
+   "calendar_btn_calendar": {
+    "k": "home/h_calendar_btn",
+    "x": 76.0,
+    "y": 188.0,
+    "w": 85.0,
+    "h": 85.0
+   },
+   "avatar_frame": {
+    "k": "home/h_avatar_frame",
+    "x": 76.0,
+    "y": 83.0,
+    "w": 96.0,
+    "h": 98.0
+   },
+   "calendar_icon_shadow_calendar": {
+    "k": "home/h_calendar_icon_sh",
+    "x": 76.75,
+    "y": 187.0,
+    "w": 69.5,
+    "h": 70.0
+   },
+   "calendar_icon_calendar": {
+    "k": "home/h_calendar_icon",
+    "x": 76.25,
+    "y": 185.0,
+    "w": 62.5,
+    "h": 63.0
+   },
+   "topbar_plus": {
+    "k": "home/h_topbar_plus",
+    "x": 393.0,
+    "y": 80.0,
+    "w": 55.0,
+    "h": 55.0
+   },
+   "icon_coin": {
+    "k": "home/h_icon_coin",
+    "x": 194.0,
+    "y": 78.5,
+    "w": 74.0,
+    "h": 74.0
+   },
+   "icon_heart": {
+    "k": "home/h_icon_heart",
+    "x": 508.0,
+    "y": 79.0,
+    "w": 72.0,
+    "h": 69.0
+   },
+   "red_dot_shadow_calendar": {
+    "k": "home/h_red_dot_sh",
+    "x": 112.0,
+    "y": 154.0,
+    "w": 32.0,
+    "h": 33.0
+   },
+   "red_dot_calendar": {
+    "k": "home/h_red_dot",
+    "x": 111.0,
+    "y": 152.0,
+    "w": 25.0,
+    "h": 26.0
+   },
+   "entry_bubble_shadow_daily": {
+    "k": "home/h_entry_bubble_sh",
+    "x": 89.25,
+    "y": 474.5,
+    "w": 132.5,
+    "h": 133.0
+   },
+   "entry_bubble_shadow_tasks": {
+    "k": "home/h_entry_bubble_sh",
+    "x": 89.25,
+    "y": 653.5,
+    "w": 132.5,
+    "h": 132.0
+   },
+   "entry_bubble_shadow_play": {
+    "k": "home/h_entry_bubble_sh",
+    "x": 89.25,
+    "y": 835.0,
+    "w": 132.5,
+    "h": 133.0
+   },
+   "entry_bubble_shadow_shop": {
+    "k": "home/h_entry_bubble_sh",
+    "x": 663.75,
+    "y": 474.5,
+    "w": 132.5,
+    "h": 133.0
+   },
+   "entry_bubble_shadow_collect": {
+    "k": "home/h_entry_bubble_sh",
+    "x": 663.75,
+    "y": 653.5,
+    "w": 132.5,
+    "h": 132.0
+   },
+   "entry_bubble_shadow_wheel": {
+    "k": "home/h_entry_bubble_sh",
+    "x": 663.75,
+    "y": 835.0,
+    "w": 132.5,
+    "h": 133.0
+   },
+   "entry_bubble_daily": {
+    "k": "home/h_entry_bubble",
+    "x": 88.0,
+    "y": 470.25,
+    "w": 122.0,
+    "h": 122.5
+   },
+   "entry_bubble_tasks": {
+    "k": "home/h_entry_bubble",
+    "x": 88.0,
+    "y": 650.0,
+    "w": 122.0,
+    "h": 122.0
+   },
+   "entry_bubble_play": {
+    "k": "home/h_entry_bubble",
+    "x": 88.0,
+    "y": 831.25,
+    "w": 122.0,
+    "h": 122.5
+   },
+   "entry_bubble_shop": {
+    "k": "home/h_entry_bubble",
+    "x": 662.0,
+    "y": 470.25,
+    "w": 122.0,
+    "h": 122.5
+   },
+   "entry_bubble_collect": {
+    "k": "home/h_entry_bubble",
+    "x": 662.0,
+    "y": 650.0,
+    "w": 122.0,
+    "h": 122.0
+   },
+   "entry_bubble_wheel": {
+    "k": "home/h_entry_bubble",
+    "x": 662.0,
+    "y": 831.25,
+    "w": 122.0,
+    "h": 122.5
+   },
+   "entry_label_shadow_daily": {
+    "k": "home/h_entry_label_sh",
+    "x": 88.75,
+    "y": 544.25,
+    "w": 137.5,
+    "h": 47.5
+   },
+   "entry_label_shadow_tasks": {
+    "k": "home/h_entry_label_sh",
+    "x": 88.75,
+    "y": 723.25,
+    "w": 137.5,
+    "h": 47.5
+   },
+   "entry_label_shadow_play": {
+    "k": "home/h_entry_label_sh",
+    "x": 88.75,
+    "y": 904.75,
+    "w": 137.5,
+    "h": 47.5
+   },
+   "entry_label_shadow_shop": {
+    "k": "home/h_entry_label_sh",
+    "x": 663.25,
+    "y": 544.25,
+    "w": 137.5,
+    "h": 47.5
+   },
+   "entry_label_shadow_collect": {
+    "k": "home/h_entry_label_sh",
+    "x": 663.25,
+    "y": 723.25,
+    "w": 137.5,
+    "h": 47.5
+   },
+   "entry_label_shadow_wheel": {
+    "k": "home/h_entry_label_sh",
+    "x": 663.25,
+    "y": 904.75,
+    "w": 137.5,
+    "h": 47.5
+   },
+   "entry_label_daily": {
+    "k": "home/h_entry_label",
+    "x": 88.0,
+    "y": 541.5,
+    "w": 132.0,
+    "h": 42.0
+   },
+   "entry_label_tasks": {
+    "k": "home/h_entry_label",
+    "x": 88.0,
+    "y": 720.5,
+    "w": 132.0,
+    "h": 42.0
+   },
+   "entry_label_play": {
+    "k": "home/h_entry_label",
+    "x": 88.0,
+    "y": 902.0,
+    "w": 132.0,
+    "h": 42.0
+   },
+   "entry_label_shop": {
+    "k": "home/h_entry_label",
+    "x": 662.0,
+    "y": 541.5,
+    "w": 132.0,
+    "h": 42.0
+   },
+   "entry_label_collect": {
+    "k": "home/h_entry_label",
+    "x": 662.0,
+    "y": 720.5,
+    "w": 132.0,
+    "h": 42.0
+   },
+   "entry_label_wheel": {
+    "k": "home/h_entry_label",
+    "x": 662.0,
+    "y": 902.0,
+    "w": 132.0,
+    "h": 42.0
+   },
+   "btn_square_shadow_settings": {
+    "k": "home/h_btn_square_sh",
+    "x": 95.0,
+    "y": 1232.0,
+    "w": 162.0,
+    "h": 174.0
+   },
+   "btn_square_shadow_levels": {
+    "k": "home/h_btn_square_sh",
+    "x": 657.0,
+    "y": 1232.0,
+    "w": 162.0,
+    "h": 174.0
+   },
+   "btn_start_shadow": {
+    "k": "home/h_btn_start_sh",
+    "x": 376.0,
+    "y": 1232.0,
+    "w": 414.0,
+    "h": 180.0
+   },
+   "btn_square_settings": {
+    "k": "home/h_btn_square",
+    "x": 94.0,
+    "y": 1226.0,
+    "w": 141.0,
+    "h": 153.0
+   },
+   "btn_square_levels": {
+    "k": "home/h_btn_square",
+    "x": 656.0,
+    "y": 1226.0,
+    "w": 141.0,
+    "h": 153.0
+   },
+   "btn_start": {
+    "k": "home/h_btn_start",
+    "x": 375.0,
+    "y": 1226.0,
+    "w": 391.0,
+    "h": 157.0
+   },
+   "entry_daily_shadow_daily": {
+    "k": "home/h_entry_daily_sh",
+    "x": 88.25,
+    "y": 470.5,
+    "w": 99.5,
+    "h": 104.0
+   },
+   "entry_tasks_shadow_tasks": {
+    "k": "home/h_entry_tasks_sh",
+    "x": 88.5,
+    "y": 649.75,
+    "w": 87.0,
+    "h": 103.5
+   },
+   "entry_play_shadow_play": {
+    "k": "home/h_entry_play_sh",
+    "x": 88.25,
+    "y": 831.25,
+    "w": 102.5,
+    "h": 95.5
+   },
+   "entry_shop_shadow_shop": {
+    "k": "home/h_entry_shop_sh",
+    "x": 662.5,
+    "y": 470.75,
+    "w": 103.0,
+    "h": 102.5
+   },
+   "entry_collect_shadow_collect": {
+    "k": "home/h_entry_collect_sh",
+    "x": 662.5,
+    "y": 649.5,
+    "w": 100.0,
+    "h": 103.0
+   },
+   "entry_wheel_shadow_wheel": {
+    "k": "home/h_entry_wheel_sh",
+    "x": 663.0,
+    "y": 831.0,
+    "w": 87.0,
+    "h": 104.0
+   },
+   "icon_settings_shadow": {
+    "k": "home/h_icon_settings_sh",
+    "x": 94.5,
+    "y": 1203.0,
+    "w": 71.0,
+    "h": 72.0
+   },
+   "icon_levels_shadow": {
+    "k": "home/h_icon_levels_sh",
+    "x": 656.75,
+    "y": 1202.25,
+    "w": 64.5,
+    "h": 73.5
+   },
+   "entry_daily_daily": {
+    "k": "home/h_entry_daily",
+    "x": 87.5,
+    "y": 468.75,
+    "w": 96.0,
+    "h": 100.5
+   },
+   "entry_tasks_tasks": {
+    "k": "home/h_entry_tasks",
+    "x": 88.25,
+    "y": 648.0,
+    "w": 83.5,
+    "h": 100.0
+   },
+   "entry_play_play": {
+    "k": "home/h_entry_play",
+    "x": 87.5,
+    "y": 829.0,
+    "w": 99.0,
+    "h": 92.0
+   },
+   "entry_shop_shop": {
+    "k": "home/h_entry_shop",
+    "x": 662.0,
+    "y": 469.0,
+    "w": 99.0,
+    "h": 99.0
+   },
+   "entry_collect_collect": {
+    "k": "home/h_entry_collect",
+    "x": 662.25,
+    "y": 647.75,
+    "w": 96.5,
+    "h": 99.5
+   },
+   "entry_wheel_wheel": {
+    "k": "home/h_entry_wheel",
+    "x": 662.25,
+    "y": 829.0,
+    "w": 82.5,
+    "h": 100.0
+   },
+   "icon_settings": {
+    "k": "home/h_icon_settings",
+    "x": 94.0,
+    "y": 1201.0,
+    "w": 64.0,
+    "h": 65.0
+   },
+   "icon_levels": {
+    "k": "home/h_icon_levels",
+    "x": 656.25,
+    "y": 1200.0,
+    "w": 58.5,
+    "h": 67.0
+   },
+   "red_dot_shadow_daily": {
+    "k": "home/h_red_dot_sh",
+    "x": 132.75,
+    "y": 428.25,
+    "w": 30.5,
+    "h": 31.5
+   },
+   "red_dot_shadow_tasks": {
+    "k": "home/h_red_dot_sh",
+    "x": 132.75,
+    "y": 607.75,
+    "w": 30.5,
+    "h": 31.5
+   },
+   "red_dot_shadow_wheel": {
+    "k": "home/h_red_dot_sh",
+    "x": 706.75,
+    "y": 788.75,
+    "w": 30.5,
+    "h": 31.5
+   },
+   "red_dot_daily": {
+    "k": "home/h_red_dot",
+    "x": 132.0,
+    "y": 426.5,
+    "w": 24.0,
+    "h": 25.0
+   },
+   "red_dot_tasks": {
+    "k": "home/h_red_dot",
+    "x": 132.0,
+    "y": 606.0,
+    "w": 24.0,
+    "h": 25.0
+   },
+   "red_dot_wheel": {
+    "k": "home/h_red_dot",
+    "x": 706.0,
+    "y": 787.0,
+    "w": 24.0,
+    "h": 25.0
+   }
+  },
+  "texts": {
+   "daily": {
+    "x": 87.905,
+    "y": 539.341,
+    "size": 24,
+    "color": "#ffffec",
+    "outline": "#174832",
+    "ow": 1.4,
+    "sc": "#134333",
+    "sy": 1.0
+   },
+   "tasks": {
+    "x": 87.905,
+    "y": 718.389,
+    "size": 24,
+    "color": "#ffffec",
+    "outline": "#174832",
+    "ow": 1.4,
+    "sc": "#134333",
+    "sy": 1.0
+   },
+   "play": {
+    "x": 87.905,
+    "y": 899.846,
+    "size": 24,
+    "color": "#ffffec",
+    "outline": "#174832",
+    "ow": 1.4,
+    "sc": "#134333",
+    "sy": 1.0
+   },
+   "shop": {
+    "x": 662.095,
+    "y": 539.341,
+    "size": 24,
+    "color": "#ffffec",
+    "outline": "#174832",
+    "ow": 1.4,
+    "sc": "#134333",
+    "sy": 1.0
+   },
+   "collect": {
+    "x": 662.095,
+    "y": 718.389,
+    "size": 24,
+    "color": "#ffffec",
+    "outline": "#174832",
+    "ow": 1.4,
+    "sc": "#134333",
+    "sy": 1.0
+   },
+   "wheel": {
+    "x": 662.095,
+    "y": 899.846,
+    "size": 24,
+    "color": "#ffffec",
+    "outline": "#174832",
+    "ow": 1.4,
+    "sc": "#134333",
+    "sy": 1.0
+   },
+   "settings": {
+    "x": 94.0,
+    "y": 1261.0,
+    "size": 30,
+    "color": "#fff9dc",
+    "outline": "#174838",
+    "ow": 2.0,
+    "sc": "#193f34",
+    "sy": 1.8
+   },
+   "levels": {
+    "x": 656.0,
+    "y": 1261.0,
+    "size": 30,
+    "color": "#fff9dc",
+    "outline": "#174838",
+    "ow": 2.0,
+    "sc": "#193f34",
+    "sy": 1.8
+   },
+   "start": {
+    "x": 375.0,
+    "y": 1200.0,
+    "size": 64,
+    "color": "#fffee8",
+    "outline": "#1e5223",
+    "ow": 3.8,
+    "sc": "#16411f",
+    "sy": 3.0
+   },
+   "level": {
+    "x": 375.0,
+    "y": 1255.0,
+    "size": 31,
+    "color": "#fff8cd",
+    "outline": "#225921",
+    "ow": 2.1,
+    "sc": "#1d5425",
+    "sy": 1.2
+   },
+   "coin_count": {
+    "x": 296,
+    "y": 79,
+    "size": 37,
+    "color": "#54341d",
+    "outline": "#54341d",
+    "ow": 0.3,
+    "sc": "#fff5cf",
+    "sy": 1.4
+   },
+   "energy_count": {
+    "x": 610,
+    "y": 80,
+    "size": 37,
+    "color": "#54341d",
+    "outline": "#54341d",
+    "ow": 0.3,
+    "sc": "#fff5cf",
+    "sy": 1.4
+   }
+  }
  }
 }

@@ -7,9 +7,10 @@ import * as Lives from '../core/meta/lives';
 import { App } from '../services/app';
 import { now } from '../services/clock';
 import { fadeIn, popIn } from './fx';
-import { COINS_SHOWN_MAX, COLOR, Capsule, at, fmtCoins, hex, blockInput, box, capsule, fit, img, keyButton, onTap, opacity, pageTitle, plate, setImg, size, slice, text, tint, resizePlate, textWidth } from './kit';
+import { COINS_SHOWN_MAX, COLOR, Capsule, at, fmtCoins, blockInput, box, capsule, fit, keyButton, onTap, opacity, pageTitle, setImg, size, slice, text, tint } from './kit';
 import { closeAllPopups, initPopups, relayoutPopups, topPopup } from './popup';
 import { Screen } from './screen';
+import { Sheet } from './sheet';
 
 /** 根页面：回到这里返回历史就清空 */
 const HOME = 'home';
@@ -110,8 +111,9 @@ export abstract class Page {
 }
 
 /**
- * 主页顶栏：一整条宝蓝亮面条——左端头像框压在条上，中间一道深色凹槽里放金币（带绿色加号）和生命，右端设置键。
- * 顶上垫一层淡渐变压住背景图
+ * 主页顶栏（界面第 4 版，docs/ux/home.md）：照定稿效果图摆切图——左上头像金框，右边两枚奶油胶囊：
+ * 金币（金币压在左端、深棕数字、右端绿色加号）和生命（红心、5/5，回满前写数量 + 倒计时）。
+ * 位置、字号、颜色都在 game_ui.json 的 home（ui/sheet.ts），贴屏幕顶（安全区下面）
  */
 class TopBar {
   node: Node;
@@ -120,86 +122,44 @@ class TopBar {
   readonly coinIcon: Node;
   private lives: Label;
   private timer: Label;
-  private lifeRoom = 0;
-  private coinRoom = 0;
   private heart: Node;
   private avatar: Node;
   private frame: Node;
+  private lifeTap: Node;
   private shownCoins = -1;
   private shownAvatar = '';
-  /** 尺寸倍数：平常 1；微信小游戏里缩一点放进胶囊那一行 */
-  private k = 1;
-  /** 头像框边长 */
-  private AV = 92;
-  /**
-   * 微信小游戏里两条小条按内容定宽、从左往右挨着排（宽度自适应）：金币条按「9999」定宽（不随数字跳），
-   * 生命条随内容（回满前多一截倒计时）。平常（App、浏览器）两条平分头像和设置键之间的宽
-   */
-  private fitWidth = false;
-  private lifeTap!: Node;
-  private lifeX0 = 0;
-  private PH = 72;
+  private sheet: Sheet;
 
   constructor(parent: Node, actions: { coins: () => void; lives: () => void; settings: () => void; profile: () => void }) {
-    // 平面顶栏（新设计）：不再有一整条底板，四块东西各自浮在场景上——
-    // 头像方块 | 金币小条（带绿色加号）| 生命小条（回满前带倒计时）| 设置键。两条小条是不凸起的白色圆角块，字深蓝不描边（容器一律是白的）。
-    // 微信小游戏（有胶囊按钮）：整条挪到胶囊那一行、和胶囊一样高，右边停在胶囊左边（上面太空）；
-    // 那一行放上设置键太挤，设置键挪到主页底部「开始」的左边（HomePage），这里只放头像、金币、生命。
-    // 2026-11-30 起 App 和浏览器也这样（用户：「主页底部不对称，建议把设置按钮放在开始左边」），顶栏不再放设置键
-    const withKey = false;
-    // 微信版：条和字按 0.84 倍（原来缩到胶囊高 0.73 倍，太小），头像单独放大到 84；整排宽按字体量过放得下
-    const k = Screen.cap ? 0.84 : 1;
-    this.k = k;
-    const left = -Screen.W / 2 + 20;
-    const right = Screen.cap ? Screen.headRight : Screen.W / 2 - 20;
-    const BW = right - left;
-    this.node = box('topbar', parent, Screen.W, 120 * k);
-    at(this.node, 0, Screen.headY);
-    const L = left;
-    const G = Math.round(14 * k);
-    const AV = Screen.cap ? 84 : 92;
-    this.AV = AV;
-    const KEY = withKey ? 84 * k : 0;
-    const PH = 72 * k;
-    // 头像
-    this.frame = img(this.node, 'skin/f_avatar', AV, AV, 'avatarFrame');
-    at(this.frame, L + AV / 2, 0);
-    this.avatar = img(this.frame, 'icon/avatar', (70 * AV) / 92, (70 * AV) / 92, 'avatar');
-    at(this.avatar, 0, (5 * AV) / 92);
-    onTap(this.frame, actions.profile);
-    // 设置
-    if (withKey) at(keyButton(this.node, 'blue', 'kit/ic_gear', KEY, actions.settings), right - KEY / 2, 0);
-    // 两条小条平分头像和设置键之间的宽：金币略宽（最多 7 位数 + 加号）
-    const room = BW - AV - KEY - G * (withKey ? 3 : 2);
-    const CW = Math.round(room * 0.54);
-    const lw = room - CW;
-    this.fitWidth = !!Screen.cap;
-    this.PH = PH;
-    const coinTap = plate(this.node, 'skin/f_dock', CW, PH, 'coins');
-    // 数字放在条的正中线上（按字体量过：数字的字形中心就在节点中心，字没上下居中）
-    this.coins = text(coinTap, String(COINS_SHOWN_MAX), Math.round(36 * k), { align: 'left' });
-    // 按内容定宽：图标区 76 + 「9999」的宽 + 10 + 加号区 61
-    // +2：留一点余量，免得「9999」差零点几像素被缩一号字
-    const cw = this.fitWidth ? Math.round((76 + 10 + 61) * k + textWidth(this.coins) + 2) : CW;
-    if (this.fitWidth) resizePlate(coinTap, cw, PH);
-    at(coinTap, L + AV + G + cw / 2, 0);
-    this.coinIcon = img(coinTap, 'icon/coin', 58 * k, 58 * k, 'icon');
-    at(this.coinIcon, -cw / 2 + 38 * k, 0);
-    at(this.coins.node, -cw / 2 + 76 * k, 0);
-    at(keyButton(coinTap, 'green', 'kit/ic_plus', 50 * k, null, 0.5), cw / 2 - 36 * k, 0);
-    this.coinRoom = cw - (76 + 36 + 25 + 10) * k;
+    const S = new Sheet(App.config.ui.home);
+    this.sheet = S;
+    this.node = box('topbar', parent, Screen.W, Screen.H);
+    // 头像：金框下面压一层柔影，框里是水豚头像（换成收藏生物时换图）
+    const av = S.sprite('avatar_frame');
+    const ag = S.group(this.node, 'avatar', av.x, av.y, av.w, av.h);
+    S.put(ag, 'avatar_frame_shadow');
+    this.avatar = S.put(ag, 'avatar_capy', { name: 'avatar' });
+    this.frame = S.put(ag, 'avatar_frame', { name: 'avatarFrame' });
+    onTap(ag, actions.profile);
+    // 金币胶囊
+    const cp = S.sprite('topbar_pill_coins');
+    const coinTap = S.group(this.node, 'coins', cp.x, cp.y, cp.w, cp.h);
+    S.put(coinTap, 'topbar_pill_shadow_coins');
+    S.put(coinTap, 'topbar_pill_coins');
+    S.put(coinTap, 'topbar_plus');
+    this.coinIcon = S.put(coinTap, 'icon_coin', { name: 'icon' });
+    this.coins = S.label(coinTap, 'coin_count', String(COINS_SHOWN_MAX));
     onTap(coinTap, actions.coins);
-    // 生命：图标 + 数量，回满前后面跟一个小号倒计时
-    const lifeTap = plate(this.node, 'skin/f_dock', lw, PH, 'lives');
+    // 生命胶囊
+    const lp = S.sprite('topbar_pill_energy');
+    const lifeTap = S.group(this.node, 'lives', lp.x, lp.y, lp.w, lp.h);
     this.lifeTap = lifeTap;
-    this.lifeRoom = this.fitWidth ? right - (L + AV + G + cw + G) : lw;
-    this.lifeX0 = L + AV + G + cw + G;
-    at(lifeTap, this.lifeX0 + lw / 2, 0);
-    this.heart = img(lifeTap, 'icon/heart', 58 * k, 58 * k, 'icon');
-    at(this.heart, -lw / 2 + 38 * k, 0);
-    this.lives = text(lifeTap, '5/5', Math.round(36 * k), { align: 'left' });
-    at(this.lives.node, -lw / 2 + 76 * k, 0);
-    this.timer = text(lifeTap, '', Math.round(24 * k), { align: 'left', color: hex('#D8FFF4') });
+    S.put(lifeTap, 'topbar_pill_shadow_energy');
+    S.put(lifeTap, 'topbar_pill_energy');
+    this.heart = S.put(lifeTap, 'icon_heart', { name: 'icon' });
+    this.lives = S.label(lifeTap, 'energy_count', '5/5');
+    this.timer = S.label(lifeTap, 'energy_count', '');
+    this.timer.fontSize = Math.round(this.timer.fontSize * TIMER_FONT);
     onTap(lifeTap, actions.lives);
     // 没有生命系统（economy.json 的 lives.enabled）：生命条不显示
     lifeTap.active = Lives.enabled(App.config.eco);
@@ -209,57 +169,56 @@ class TopBar {
     const s = App.save.data;
     const eco = App.config.eco;
     const t = now();
+    const S = this.sheet;
     if (this.shownCoins !== s.coins) {
+      const base = S.L.texts.coin_count.size;
       this.coins.string = fmtCoins(s.coins);
-      fit(this.coins, this.coinRoom, Math.round(36 * this.k), Math.round(22 * this.k));
+      fit(this.coins, COIN_ROOM, base, Math.round(base * 0.6));
       if (this.shownCoins >= 0) popIn(this.coins.node, 0, 0.2);
       this.shownCoins = s.coins;
     }
     // 集齐收藏的头像框：换成金色
-    const k = this.k;
-    const av0 = this.AV;
-    setImg(this.frame, Album.hasFrame(s) ? 'skin/f_avatar_gold' : 'skin/f_avatar', av0, av0);
+    const fr = S.sprite('avatar_frame');
+    setImg(this.frame, Album.hasFrame(s) ? 'skin/f_avatar_gold' : fr.k, fr.w, fr.h);
     // 头像换成收藏生物（docs/01）
     const av = PlayerData.avatarOf(s);
     if (av !== this.shownAvatar) {
       this.shownAvatar = av;
-      setImg(this.avatar, av ? `card/${av}` : 'icon/avatar', (70 * av0) / 92, (70 * av0) / 92);
+      const cap = S.sprite('avatar_capy');
+      if (av) setImg(this.avatar, `card/${av}`, cap.w * 0.86, cap.w * 0.86);
+      else setImg(this.avatar, cap.k, cap.w, cap.h);
     }
     if (!this.lifeTap.active) return;
     const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    const hs = S.sprite('icon_heart');
     let tail = '';
     if (Lives.isUnlimited(s, t)) {
-      setImg(this.heart, 'icon/heart_inf', 58 * k, 58 * k);
+      setImg(this.heart, 'icon/heart_inf', hs.w, hs.h);
       this.lives.string = '∞';
       tail = mmss(Lives.unlimitedLeft(s, t));
     } else {
-      setImg(this.heart, 'icon/heart', 58 * k, 58 * k);
+      setImg(this.heart, hs.k, hs.w, hs.h);
       const n = Lives.count(s, eco, t);
       const full = n >= eco.lives.max;
       this.lives.string = full ? `${n}/${eco.lives.max}` : String(n);
       if (!full) tail = mmss(Lives.secondsToNext(s, eco, t));
     }
+    // 回满前：数量往左挪，右边写倒计时（小一号）
     this.timer.string = tail;
-    this.lives.updateRenderData(true);
-    const lw = (this.lives.node.getComponent(UITransform) as UITransform).width;
-    if (this.fitWidth) {
-      // 生命条随内容定宽：图标区 76 + 数量 +（倒计时：8 + 倒计时宽）+ 右边留 20，最宽到胶囊左边
-      fit(this.timer, this.lifeRoom - (76 + 8 + 20) * k - lw, Math.round(24 * k), Math.round(18 * k));
-      const tw = tail ? 8 * k + textWidth(this.timer) : 0;
-      const w = Math.min(this.lifeRoom, Math.round(76 * k + lw + tw + 20 * k));
-      resizePlate(this.lifeTap, w, this.PH);
-      at(this.lifeTap, this.lifeX0 + w / 2, 0);
-      at(this.heart, -w / 2 + 38 * k, 0);
-      at(this.lives.node, -w / 2 + 76 * k, 0);
-      at(this.timer.node, -w / 2 + 76 * k + lw + 8 * k, -2 * k);
-      return;
-    }
-    const tx = this.lives.node.position.x + lw + 8 * k;
-    at(this.timer.node, tx, -2 * k);
-    // 倒计时最多写到这一条的右边留 18 的地方
-    fit(this.timer, this.lifeRoom / 2 - 18 * k - tx, Math.round(24 * k), Math.round(18 * k));
+    const tx = S.L.texts.energy_count;
+    const g = S.sprite('topbar_pill_energy');
+    const cx = tx.x - g.x;
+    at(this.lives.node, tail ? cx - LIFE_SPLIT : cx, this.lives.node.position.y);
+    at(this.timer.node, cx + LIFE_SPLIT * 0.9, this.lives.node.position.y);
   }
 }
+
+/** 金币数字最多多宽（金币图标和加号之间） */
+const COIN_ROOM = 128;
+/** 生命倒计时比数量小多少（倍数） */
+const TIMER_FONT = 0.7;
+/** 回满前数量和倒计时各往两边挪多少 */
+const LIFE_SPLIT = 38;
 
 export class Shell {
   root!: Node;

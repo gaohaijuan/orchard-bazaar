@@ -493,6 +493,27 @@ export interface FlowerKind {
   name: string;
 }
 
+/** 按效果图复原的一张图：k 是 ui/ 下的图，x、y 是中心（750×1334 设计稿、原点左上），w、h 是显示尺寸 */
+export interface SheetSprite {
+  k: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** 按效果图复原的一段字：中心、字号、字色、描边色和粗细、投影色和下移 */
+export interface SheetText {
+  x: number;
+  y: number;
+  size: number;
+  color: string;
+  outline: string;
+  ow: number;
+  sc: string;
+  sy: number;
+}
+
 /** 界面数值（动画时长、提示、教学），assets/resources/config/game_ui.json */
 export interface GameUiConfig {
   /** 底座示例玩法的飞块时长（花串串不用，留着给底座的结算演出） */
@@ -523,6 +544,8 @@ export interface GameUiConfig {
   win: Record<string, number | string>;
   /** 应用内评价（docs/01 4.20）：主线第 minLevel 关起、没复活的过关请求一次，距上次请求不满 cooldownDays 天不再请求 */
   review: { minLevel: number; cooldownDays: number };
+  /** 主页第 4 版的版式（docs/ux/home.md）：定稿效果图的切图怎么摆、字怎么写（ui/sheet.ts） */
+  home: { sprites: Record<string, SheetSprite>; texts: Record<string, SheetText> };
   /** 场地布局和手感（game/board.ts） */
   board: {
     maxColW: number;

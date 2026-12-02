@@ -92,7 +92,7 @@ export function keysIn(dir: string): string[] {
  * 首页用不到的大图：局内特效和夸奖字、美术数字、卡面、奖牌、宝箱（约 5 MB）。
  * 不挡首页：首页出来以后在后台读（Boot），进关前等它们读好（gameView.start）。按钮（j_btn_*）和首页装饰用的 j_orb 留在启动里
  */
-const LATER = /^(skin\/j_(?!btn_|orb$)|skin\/f_card_(common|uncommon|rare|epic|legend)$|icon\/(chest|card_back)|result\/|theme\/|board\/(?!logo$)|pot\/)/;
+const LATER = /^(skin\/j_(?!btn_|orb$)|skin\/f_card_(common|uncommon|rare|epic|legend)$|icon\/(chest|card_back)|result\/|theme\/|board\/(?!logo$|home_cart$)|pot\/)/;
 
 /** 包里有、代码里没用到的图：哪批都不读（只占内存） */
 const UNUSED = /^kit\/(hint_ring|bowl_glow)$/;
@@ -104,7 +104,7 @@ function uiFrames(): string[] {
 }
 
 function allFrames(): string[] {
-  return [...keysIn('ui/kit'), ...keysIn('ui/skin'), ...keysIn('ui/icon'), ...keysIn('ui/flower'), ...keysIn('ui/pot'), ...keysIn('ui/board'), ...keysIn('ui/result'), ...keysIn('ui/theme')];
+  return [...keysIn('ui/kit'), ...keysIn('ui/skin'), ...keysIn('ui/icon'), ...keysIn('ui/flower'), ...keysIn('ui/pot'), ...keysIn('ui/board'), ...keysIn('ui/home'), ...keysIn('ui/result'), ...keysIn('ui/theme')];
 }
 
 /**

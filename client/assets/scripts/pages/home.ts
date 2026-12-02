@@ -2,8 +2,9 @@
 // 界面第 3 版（docs/ux/home.md）：logo 下面左右各一列最多三个泡泡入口——左列每日挑战、任务、玩法（特殊挑战 + 计时无尽，点开二选一），
 // 右列商店、收藏、抽奖；没开放的入口不显示，各列从上往下排紧。签到每天第一次回主页能领时自动弹，平时从头像下面的小日历键进。
 // 最下面是「开始」，左边设置键、右边选关键。
-// 主页一直是活的：logo 呼吸，光点往上冒、光柱慢慢摆；「开始」呼吸；有红点的入口隔一会晃一下；进场依次弹出（≤ 0.8 秒）。
-import { Color, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
+// 界面第 4 版（主人 2026-12-02 定稿效果图第 6 稿）：背景、顶栏、入口、果车、底部三键都是效果图的切图，按 game_ui.json 的 home 摆（ui/sheet.ts）。
+// 动效：logo 呼吸、果车轻轻浮动、「开始」呼吸、有红点的入口隔一会晃一下；进场依次弹出（≤ 0.8 秒）。光柱和飘落的水果去掉了（效果图里没有，盖在新背景上发白）。
+import { Node, Sprite, Tween, UITransform } from 'cc';
 import * as Album from '../core/meta/album';
 import * as DailyChallenge from '../core/meta/dailyChallenge';
 import * as Features from '../core/meta/features';
@@ -17,55 +18,32 @@ import { today } from '../services/clock';
 import * as Flow from '../game/flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { Btn, PLATE_TEXT_LIFT, at, box, button, fit, fxImg, hex, img, lazyImg, onTap, opacity, plate, recycleFx, redDot, text } from '../ui/kit';
+import { at, button, fit, hex, img, lazyImg, onTap, opacity, redDot, text } from '../ui/kit';
 import { openPopup, popupCount } from '../ui/popup';
 import { agePopup, settingsPopup } from '../ui/popups';
 import { Screen } from '../ui/screen';
+import { Sheet } from '../ui/sheet';
+import type { SheetSprite } from '../core/config';
 import { Page, enterStagger, ui } from '../ui/shell';
 import { signInPopup } from './signin';
 import { kindTag, levelKind } from '../game/levelKind';
 
-/**
- * 入口（界面第 3 版）：左右各一列贴着屏幕边，泡泡（半透明白格子）里放彩色图标，泡泡下面一枚药丸标签牌。
- * 泡泡约 120、标签离屏幕边至少 24、上下两个入口之间空至少 28（art/briefs/ui-remake-v3.md）
- */
-const ENTRY_TILE = 124;
-const ENTRY_ICON = 104;
-const LABEL_W = 140;
-const LABEL_H = 40;
-const LABEL_FONT = 24;
-/** 标签牌往上压进泡泡多少 */
-const LABEL_TUCK = 8;
-/** 一个入口占的高（泡泡 + 标签牌），两个入口之间再空 ENTRY_GAP */
-const ENTRY_H = ENTRY_TILE + LABEL_H - LABEL_TUCK;
-const ENTRY_GAP = 30;
-/** 入口的标签牌离屏幕边多远 */
-const ENTRY_MARGIN = 24;
-/** 主页中间的果车（board/home_cart）：高宽比、最高多高 */
-const HERO_ASPECT = 788 / 720;
-const HERO_MAX_H = 600;
-/** 头像下面的签到小日历键 */
-const SIGNIN_KEY = 84;
-/** 标题 logo（ui/board/logo）的高宽比 */
-const LOGO_ASPECT = 687 / 900;
-/** 「开始」按钮：上面大字「开始」，下面小字「第 N 关」；按钮底边离屏幕底 START_BOTTOM。左边设置键、右边选关键，三个按钮一共 702 宽、居中对称 */
-const START_W_WITH_SETTINGS = 390;
-const START_H = 156;
-const START_BOTTOM = 50;
-const LEVELS_W = 140;
-const START_GAP = 16;
-/** 顶栏占掉的高 */
-const TOP_H = 144;
+/** 入口的点击区（以泡泡中心为原点，盖住泡泡和下面的标签牌） */
+const ENTRY_HIT_W = 140;
+const ENTRY_HIT_H = 200;
+/** 效果图里各入口叫什么（坐标表 game_ui.json home 里的 id 后缀） */
+const SHEET_ID: Record<string, string> = { daily: 'daily', tasks: 'tasks', play: 'play', shop: 'shop', album: 'collect', wheel: 'wheel' };
+/** 入口标签字最宽（标签牌两端圆头里不写字） */
+const LABEL_ROOM = 112;
+/** 选关键没开放时的锁 */
+const LOCK = 40;
 
 /** 一个入口是什么：features 是按关开放的功能（有一样开放就显示；一开始就有的为空），name 是标签的文案键，open 是点了以后做什么 */
 interface EntryDef {
   id: string;
   features: string[];
-  icon: string;
   name: string;
   open: () => void;
-  /** 图标画得偏小的放大一点 */
-  iconScale?: number;
 }
 
 interface Entry {
@@ -97,7 +75,12 @@ export class HomePage extends Page {
   override readonly topBar = true;
   /** 入口，按 id 找（按关开放的那几个，id 就是功能开放项的名字） */
   private entries = new Map<string, Entry>();
-  private start!: Btn;
+  /** 「开始」键（效果图切图拼的组） */
+  private start!: Node;
+  private startH = 0;
+  private S!: Sheet;
+  /** 两侧入口每一列从上往下几个位置（效果图里泡泡的中心） */
+  private rows: Record<number, SheetSprite[]> = {};
   private levelLabel!: ReturnType<typeof text>;
   private tag: Node | null = null;
   private startW = 0;
@@ -108,101 +91,101 @@ export class HomePage extends Page {
   private heroY = 0;
   /** 每次进主页重新起一轮动画；上一轮还没到点的定时回调看到号变了就不再接着跑 */
   private animGen = 0;
-  /** 动态光照：光柱、地面的光斑、空中的亮点（盖在背景上、展示区和入口下面） */
-  private light!: Node;
-  private particles!: Node;
-  /** 两侧入口第一排的中心高度、两排之间的距离、两列的横坐标 */
-  private row1 = 0;
-  private step = 0;
-  private colX = 0;
 
   build(root: Node): void {
-    // 背景：一整张卡通花田（bg/home，Codex 出图），中间留空给标题和吉祥物
-    const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    lazyImg(root, 'bg/home', (bgH * 1024) / 1536, bgH);
-    this.light = box('light', root, Screen.W, Screen.H);
-    this.particles = box('particles', root, Screen.W, Screen.H);
-    // 「开始」在最下面；顶栏和它之间是入口和光球
-    const btnY = -Screen.H / 2 + Math.max(START_BOTTOM, Screen.safeBottom + 24) + START_H / 2;
-    // 有胶囊时顶栏在胶囊那一行，内容跟着上移（Screen.headTop）
-    const zoneTop = Screen.headTop - TOP_H;
-    // 入口：左列每日挑战、任务、玩法，右列商店、收藏、抽奖（第 3 版）；从 logo 下面往下排
+    // 界面第 4 版（主人 2026-12-02 定稿第 6 稿）：所有东西按效果图的切图和坐标表摆（game_ui.json 的 home，ui/sheet.ts）
+    const S = new Sheet(App.config.ui.home);
+    this.S = S;
+    // 背景：果园集市长图（按最长屏画，短屏上下裁掉），宽铺满、居中
+    const bg = S.sprite('bg_home');
+    const bgW = Math.max(Screen.W, bg.w);
+    lazyImg(root, bg.k, bgW, (bgW * bg.h) / bg.w);
+    // 果车脚下的柔影（不跟果车一起浮动）、果车、logo
+    const sh = S.sprite('cart_shadow');
+    S.put(S.group(root, 'heroShadow', sh.x, sh.y), 'cart_shadow');
+    const cart = S.sprite('home_cart');
+    this.hero = S.group(root, 'hero', cart.x, cart.y);
+    S.put(this.hero, 'home_cart');
+    this.heroY = this.hero.position.y;
+    const logo = S.sprite('logo');
+    this.logo = S.group(root, 'logo', logo.x, logo.y);
+    S.put(this.logo, 'logo');
+    // 入口：左列每日挑战、任务、玩法，右列商店、收藏、抽奖；位置在 refresh 里按开放了几个往上排紧
     const left: EntryDef[] = [
-      { id: 'daily', features: ['daily'], icon: 'icon/entry_daily', name: 'UI_TAB_DAILY', open: () => ui.go('daily') },
-      { id: 'tasks', features: ['tasks'], icon: 'icon/tab_tasks', name: 'UI_TAB_TASKS', open: () => ui.go('tasks') },
-      { id: 'play', features: MODES.map((m) => m.feature), icon: 'icon/entry_play', name: 'H_FEAT_PLAY', open: () => this.playPopup() },
+      { id: 'daily', features: ['daily'], name: 'UI_TAB_DAILY', open: () => ui.go('daily') },
+      { id: 'tasks', features: ['tasks'], name: 'UI_TAB_TASKS', open: () => ui.go('tasks') },
+      { id: 'play', features: MODES.map((m) => m.feature), name: 'H_FEAT_PLAY', open: () => this.playPopup() },
     ];
     const right: EntryDef[] = [
-      { id: 'shop', features: [], icon: 'icon/tab_shop', name: 'UI_TAB_SHOP', open: () => ui.go('shop') },
-      { id: 'album', features: ['album'], icon: 'icon/tab_collect', name: 'H_FEAT_COLLECTION', open: () => ui.go('collect') },
-      { id: 'wheel', features: ['wheel'], icon: 'icon/entry_wheel', name: 'H_FEAT_WHEEL', open: () => ui.go('wheel') },
+      { id: 'shop', features: [], name: 'UI_TAB_SHOP', open: () => ui.go('shop') },
+      { id: 'album', features: ['album'], name: 'H_FEAT_COLLECTION', open: () => ui.go('collect') },
+      { id: 'wheel', features: ['wheel'], name: 'H_FEAT_WHEEL', open: () => ui.go('wheel') },
     ];
-    const x0 = Screen.W / 2 - ENTRY_MARGIN - LABEL_W / 2;
-    this.colX = x0;
-    // 中间（docs/ux/home.md）：顶上游戏 logo「Orchard Bazaar」（宽 400）；两列入口挪到 logo 下面；中间留给背景画面
-    const logoW = Math.min(400, Screen.W - 2 * (ENTRY_MARGIN + LABEL_W) - 20);
-    const logoH = logoW * LOGO_ASPECT;
-    this.logo = img(root, 'board/logo', logoW, logoH, 'logo');
-    at(this.logo, 0, zoneTop - 6 - logoH / 2);
-    const below = zoneTop - 6 - logoH - 16;
-    this.step = ENTRY_H + ENTRY_GAP;
-    this.row1 = below - ENTRY_TILE / 2;
-    // 主角画面（第 3 版）：水豚推着满篮草莓的果车，站在两列入口中间、logo 和「开始」之间；画在入口下面一层
-    const heroTop = below - 10;
-    const heroBottom = btnY + START_H / 2 + 24;
-    // 主人 2026-12-02：果车太小。放大到屏宽约 68%，两侧可以压到入口下面（入口画在它上面）
-    const heroH = Math.min(HERO_MAX_H, heroTop - heroBottom, Screen.W * 0.68 * HERO_ASPECT);
-    this.hero = img(root, 'board/home_cart', heroH / HERO_ASPECT, heroH, 'hero');
-    this.heroY = (heroTop + heroBottom) / 2;
-    at(this.hero, 0, this.heroY);
+    this.rows = { [-1]: left.map((d) => S.sprite(`entry_bubble_${SHEET_ID[d.id]}`)), [1]: right.map((d) => S.sprite(`entry_bubble_${SHEET_ID[d.id]}`)) };
     left.forEach((d) => this.entry(root, d, -1));
     right.forEach((d) => this.entry(root, d, 1));
     this.signInKey(root);
-    // 「开始」：全屏唯一的主按钮，平面绿色大按钮，两行字。
-    // 「设置 · 开始 · 选关」三个对称排，开始窄一点（原来只有微信小游戏这样；2026-11-30 用户说主页底部不对称，App 也改成这样，顶栏不再放设置键）
-    const startW = START_W_WITH_SETTINGS;
-    this.start = button(root, { color: 'green', w: startW, h: START_H, onTap: () => Flow.startLevel(App.save.data.level) });
-    const startX = 0;
-    at(this.start.node, startX, btnY);
-    this.levelsKey(root, startX + startW / 2 + START_GAP + LEVELS_W / 2, btnY);
-    this.settingsKey(root, startX - startW / 2 - START_GAP - LEVELS_W / 2, btnY);
-    const row = this.start.node.getChildByName('row') as Node;
-    const play = text(row, tr('UI_PLAY'), 66);
-    at(play.node, 0, 22);
-    fit(play, startW - 80, 66, 40);
-    this.levelLabel = text(row, '', 30, { color: hex('#E9FFE0') });
-    at(this.levelLabel.node, 0, -38);
-    // 难关、超难关的小牌子在 refresh 里按当前关挂上（宽度跟着字走，右边缘不动，不缩字）
-    this.startW = startW;
+    // 底部：「设置 · 开始 · 选关」
+    const st = S.sprite('btn_start');
+    this.start = S.group(root, 'start', st.x, st.y, st.w, st.h);
+    S.put(this.start, 'btn_start_shadow');
+    S.put(this.start, 'btn_start');
+    S.label(this.start, 'start', tr('UI_PLAY'));
+    this.levelLabel = S.label(this.start, 'level', '');
+    this.startW = st.w;
+    this.startH = st.h;
+    onTap(this.start, () => Flow.startLevel(App.save.data.level), { press: 0.96 });
+    this.settingsKey(root);
+    this.levelsKey(root);
   }
 
-  /** 两侧的一个入口：节点原点在泡泡中心，标签牌挂在泡泡下面；位置在 refresh 里按开放了几个排 */
+  /** 一个红点（带柔影），放在 n 里：at 是效果图里画了红点的那一处（别的入口借它的相对位置） */
+  private dot(n: Node, at: string, rel: string): Node {
+    const S = this.S;
+    const r = S.sprite(rel);
+    const d = S.sprite(at);
+    const g = S.originOf(n);
+    const dot = S.sub(n, 'dot', g.ex + d.x - r.x, g.ey + d.y - r.y);
+    const shadow = at.replace('red_dot_', 'red_dot_shadow_');
+    S.put(dot, shadow, { rel: at });
+    S.put(dot, at, { rel: at });
+    return dot;
+  }
+
+  /** 两侧的一个入口：泡泡（带柔影）+ 图标 + 下面的青绿标签牌；节点原点在泡泡中心 */
   private entry(root: Node, def: EntryDef, col: -1 | 1): void {
-    const n = box(def.id, root, LABEL_W, ENTRY_TILE);
-    img(n, 'skin/f_card_glass', ENTRY_TILE, ENTRY_TILE, 'tile');
-    const size = ENTRY_ICON * (def.iconScale ?? 1);
-    const ic = img(n, def.icon, size, size, 'icon');
-    at(ic, 0, 4);
-    const pl = plate(n, 'kit/entry_label', LABEL_W, LABEL_H, 'plate');
-    at(pl, 0, -ENTRY_TILE / 2 - LABEL_H / 2 + LABEL_TUCK);
-    const label = text(pl, tr(def.name), LABEL_FONT);
-    at(label.node, 0, LABEL_H * PLATE_TEXT_LIFT);
-    const dot = redDot(n, ENTRY_TILE / 2 - 8, ENTRY_TILE / 2 - 8, 30);
+    const S = this.S;
+    const id = SHEET_ID[def.id];
+    const b = S.sprite(`entry_bubble_${id}`);
+    const n = S.group(root, def.id, b.x, b.y, ENTRY_HIT_W, ENTRY_HIT_H);
+    S.put(n, `entry_bubble_shadow_${id}`);
+    S.put(n, `entry_bubble_${id}`);
+    S.put(n, `entry_label_shadow_${id}`);
+    S.put(n, `entry_label_${id}`);
+    S.put(n, `entry_${id}_shadow_${id}`);
+    const ic = S.put(n, `entry_${id}_${id}`, { name: 'icon' });
+    const label = S.label(n, id, tr(def.name));
+    // 只有每日挑战、任务、抽奖画了红点，别的借同一列的相对位置
+    const dotAt = S.L.sprites[`red_dot_${id}`] ? `red_dot_${id}` : 'red_dot_daily';
+    const dot = this.dot(n, dotAt, dotAt === 'red_dot_daily' ? 'entry_bubble_daily' : `entry_bubble_${id}`);
     // 没有底栏了，切页的「嘟嘟」声放在入口上
     onTap(n, () => this.tapEntry(def), { sound: 'tab' });
-    this.entries.set(def.id, { def, labelW: LABEL_W, font: LABEL_FONT, node: n, icon: ic, lock: null, dot, label, col });
+    this.entries.set(def.id, { def, labelW: LABEL_ROOM, font: S.L.texts[id].size, node: n, icon: ic, lock: null, dot, label, col });
   }
 
   /** 签到小日历键：头像正下方，签到没开放时不显示；能领时带红点（docs/ux/home.md 第 3 版） */
   private signInKey(root: Node): void {
-    const def: EntryDef = { id: 'signin', features: ['signin'], icon: 'icon/topbar_signin', name: 'H_FEAT_SIGNIN', open: () => signInPopup(() => ui.refresh()) };
-    const n = box('signin', root, SIGNIN_KEY, SIGNIN_KEY);
-    at(n, -Screen.W / 2 + 20 + 46, Screen.headY - 46 - 14 - SIGNIN_KEY / 2);
-    img(n, 'skin/f_card_glass', SIGNIN_KEY, SIGNIN_KEY, 'tile');
-    const ic = img(n, def.icon, SIGNIN_KEY - 14, SIGNIN_KEY - 14, 'icon');
-    const dot = redDot(n, SIGNIN_KEY / 2 - 6, SIGNIN_KEY / 2 - 6, 26);
+    const S = this.S;
+    const def: EntryDef = { id: 'signin', features: ['signin'], name: 'H_FEAT_SIGNIN', open: () => signInPopup(() => ui.refresh()) };
+    const c = S.sprite('calendar_btn_calendar');
+    const n = S.group(root, 'signin', c.x, c.y, c.w, c.h);
+    S.put(n, 'calendar_btn_shadow_calendar');
+    S.put(n, 'calendar_btn_calendar');
+    S.put(n, 'calendar_icon_shadow_calendar');
+    const ic = S.put(n, 'calendar_icon_calendar', { name: 'icon' });
+    const dot = this.dot(n, 'red_dot_calendar', 'calendar_btn_calendar');
     onTap(n, () => this.tapEntry(def), { sound: 'tab' });
-    this.entries.set(def.id, { def, labelW: SIGNIN_KEY, font: 0, node: n, icon: ic, lock: null, dot, label: null });
+    this.entries.set(def.id, { def, labelW: 0, font: 0, node: n, icon: ic, lock: null, dot, label: null });
   }
 
   /** 「玩法」：特殊挑战、计时无尽二选一；没开放的那项灰着、写「Lv.N」，点了去锁页 */
@@ -243,30 +226,37 @@ export class HomePage extends Page {
     });
   }
 
-  /** 设置键（「开始」左边，和右边的选关键对称）：和选关键一样的蓝色高按钮，齿轮 + 小字 */
-  private settingsKey(root: Node, x: number, y: number): void {
-    const b = button(root, { color: 'blue', w: LEVELS_W, h: START_H, onTap: () => settingsPopup('home') });
-    at(b.node, x, y);
-    const row = b.node.getChildByName('row') as Node;
-    at(img(row, 'kit/ic_gear', 76, 76, 'icon'), 0, 20);
-    at(text(row, tr('UI_SETTINGS'), 26).node, 0, -44);
+  /** 设置键（「开始」左边，和右边的选关键对称）：青绿方键，齿轮 + 小字 */
+  private settingsKey(root: Node): void {
+    const S = this.S;
+    const k = S.sprite('btn_square_settings');
+    const n = S.group(root, 'settings', k.x, k.y, k.w, k.h);
+    S.put(n, 'btn_square_shadow_settings');
+    S.put(n, 'btn_square_settings');
+    S.put(n, 'icon_settings_shadow');
+    S.put(n, 'icon_settings');
+    S.label(n, 'settings', tr('UI_SETTINGS'));
+    onTap(n, () => settingsPopup('home'), { press: 0.96 });
   }
 
-  /** 选关键：和「开始」一样高的蓝色按钮，图标 + 小字；红点、锁、解锁引导和别的入口一样 */
-  private levelsKey(root: Node, x: number, y: number): void {
-    const def: EntryDef = { id: 'levelSelect', features: ['levelSelect'], icon: 'icon/entry_levels', name: 'H_FEAT_LEVELS', open: () => ui.go('map') };
-    const b = button(root, { color: 'blue', w: LEVELS_W, h: START_H });
-    at(b.node, x, y);
-    const row = b.node.getChildByName('row') as Node;
-    const ic = img(row, def.icon, 92, 92, 'icon');
-    at(ic, 0, 20);
-    const label = text(row, tr(def.name), 26);
-    at(label.node, 0, -44);
-    const lock = img(b.node, 'kit/ic_lock', 40, 40, 'lock');
-    at(lock, LEVELS_W / 2 - 26, START_H / 2 - 30);
-    const dot = redDot(b.node, LEVELS_W / 2 - 6, START_H / 2 - 6, 28);
-    onTap(b.node, () => this.tapEntry(def), { press: 0.96, sound: 'tab' });
-    this.entries.set(def.id, { def, labelW: LEVELS_W, font: 26, node: b.node, icon: ic, lock, dot, label });
+  /** 选关键：青绿方键，路牌 + 小字；红点、锁、解锁引导和别的入口一样 */
+  private levelsKey(root: Node): void {
+    const S = this.S;
+    const def: EntryDef = { id: 'levelSelect', features: ['levelSelect'], name: 'H_FEAT_LEVELS', open: () => ui.go('map') };
+    const k = S.sprite('btn_square_levels');
+    const n = S.group(root, 'levelSelect', k.x, k.y, k.w, k.h);
+    S.put(n, 'btn_square_shadow_levels');
+    S.put(n, 'btn_square_levels');
+    S.put(n, 'icon_levels_shadow');
+    const ic = S.put(n, 'icon_levels', { name: 'icon' });
+    const label = S.label(n, 'levels', tr(def.name));
+    const lock = img(n, 'kit/ic_lock', LOCK, LOCK, 'lock');
+    at(lock, k.w / 2 - 26, k.h / 2 - 30);
+    // 红点借每日挑战那颗相对泡泡的位置，换算到方键右上角
+    const dot = this.dot(n, 'red_dot_daily', 'red_dot_daily');
+    at(dot, k.w / 2 - 10, k.h / 2 - 10);
+    onTap(n, () => this.tapEntry(def), { press: 0.96, sound: 'tab' });
+    this.entries.set(def.id, { def, labelW: k.w - 24, font: S.L.texts.levels.size, node: n, icon: ic, lock, dot, label });
   }
 
   private tapEntry(def: EntryDef): void {
@@ -280,11 +270,11 @@ export class HomePage extends Page {
     const nodes = Array.from(this.entries.values())
       .map((e) => e.node)
       .filter((n) => n.active);
-    enterStagger([...nodes.filter((n) => n !== this.entries.get('levelSelect')?.node), this.start.node, (this.entries.get('levelSelect') as Entry).node], 0.06);
-    Tween.stopAllByTarget(this.start.node);
+    enterStagger([...nodes.filter((n) => n !== this.entries.get('levelSelect')?.node), this.start, (this.entries.get('levelSelect') as Entry).node], 0.06);
+    Tween.stopAllByTarget(this.start);
     fx.delay(this.node, 0.6, () => {
-      this.start.node.setScale(1, 1, 1);
-      fx.breathe(this.start.node, 0.03, 1.4);
+      this.start.setScale(1, 1, 1);
+      fx.breathe(this.start, 0.03, 1.4);
     });
     // 标题轻轻呼吸
     Tween.stopAllByTarget(this.logo);
@@ -293,8 +283,6 @@ export class HomePage extends Page {
     Tween.stopAllByTarget(this.hero);
     this.hero.setPosition(this.hero.position.x, this.heroY, 0);
     fx.bob(this.hero, 6, 2.2);
-    this.startLight();
-    this.startParticles();
     // 有红点的入口隔一会晃一下图标，提醒「这里有东西可领」
     for (const e of this.entries.values()) {
       Tween.stopAllByTarget(e.icon);
@@ -333,128 +321,6 @@ export class HomePage extends Page {
   override hide(): void {
     this.animGen++;
     Tween.stopAllByTarget(this.logo);
-    this.light.destroyAllChildren();
-    this.particles.destroyAllChildren();
-    Tween.stopAllByTarget(this.particles);
-  }
-
-  /**
-   * 动态光照：顶上一团呼吸的日光；五束光柱从顶上斜着照下来，各自慢慢摆、忽明忽暗，另有一束宽光慢慢左右扫；
-   * 地面几块光斑左右漂、明暗交替；空中零星的亮点一闪一闪。换主题时改颜色（warm）或整段删掉
-   */
-  private startLight(): void {
-    const L = this.light;
-    L.destroyAllChildren();
-    const warm = new Color(255, 250, 215, 255);
-    const sun = img(L, 'kit/fx_glow', Screen.W * 1.3, 620, 'sun');
-    (sun.getComponent(Sprite) as Sprite).color = warm;
-    at(sun, 0, Screen.top - 60);
-    const sop = opacity(sun);
-    sop.opacity = 120;
-    tween(sop).repeatForever(tween(sop).to(2.4, { opacity: 215 }, { easing: 'sineInOut' }).to(2.4, { opacity: 110 }, { easing: 'sineInOut' })).start();
-    // 光柱：[横向位置, 宽, 基础亮度, 摆动周期, 明暗周期]。顶端固定，往两边散开
-    const beams: [number, number, number, number, number][] = [
-      [-290, 250, 170, 7.5, 4.2],
-      [-140, 190, 205, 6.2, 3.4],
-      [20, 300, 185, 8.4, 5.0],
-      [170, 200, 210, 6.8, 3.8],
-      [310, 260, 165, 7.9, 4.6],
-    ];
-    beams.forEach(([x, w, hi, sway, pulse], i) => {
-      const b = img(L, 'kit/fx_beam', w, Screen.H * 0.86, 'beam');
-      (b.getComponent(UITransform) as UITransform).setAnchorPoint(0.5, 1);
-      (b.getComponent(Sprite) as Sprite).color = warm;
-      at(b, x * 0.55, Screen.top + 30);
-      const base = x * 0.045;
-      b.angle = base - 4.5;
-      tween(b)
-        .delay(i * 0.4)
-        .repeatForever(tween(b).to(sway / 2, { angle: base + 4.5 }, { easing: 'sineInOut' }).to(sway / 2, { angle: base - 4.5 }, { easing: 'sineInOut' }))
-        .start();
-      const op = opacity(b);
-      op.opacity = Math.round(hi * 0.5);
-      tween(op)
-        .delay(i * 0.7)
-        .repeatForever(tween(op).to(pulse / 2, { opacity: hi }, { easing: 'sineInOut' }).to(pulse / 2, { opacity: Math.round(hi * 0.25) }, { easing: 'sineInOut' }))
-        .start();
-    });
-    // 一束更宽的光慢慢从左扫到右再扫回来（一眼能看出光在动）
-    const sweep = img(L, 'kit/fx_beam', 460, Screen.H * 0.95, 'sweep');
-    (sweep.getComponent(UITransform) as UITransform).setAnchorPoint(0.5, 1);
-    (sweep.getComponent(Sprite) as Sprite).color = warm;
-    at(sweep, 0, Screen.top + 30);
-    opacity(sweep).opacity = 120;
-    sweep.angle = -20;
-    tween(sweep).repeatForever(tween(sweep).to(5.5, { angle: 20 }, { easing: 'sineInOut' }).to(5.5, { angle: -20 }, { easing: 'sineInOut' })).start();
-    // 地面的光斑：扁的柔光，左右漂、明暗交替
-    const floorTop = Screen.bottom + 280;
-    for (let i = 0; i < 7; i++) {
-      const w = 240 + Math.random() * 220;
-      const c = img(L, 'kit/fx_glow', w, w * 0.28, 'caustic');
-      (c.getComponent(Sprite) as Sprite).color = warm;
-      const x = (Math.random() - 0.5) * (Screen.W - 80);
-      const y = Screen.bottom + 20 + Math.random() * (floorTop - Screen.bottom - 20);
-      at(c, x, y);
-      const dx = 50 + Math.random() * 50;
-      const dur = 3 + Math.random() * 2.5;
-      tween(c)
-        .repeatForever(tween(c).to(dur, { position: new Vec3(x + dx, y, 0) }, { easing: 'sineInOut' }).to(dur, { position: new Vec3(x - dx, y, 0) }, { easing: 'sineInOut' }))
-        .start();
-      const op = opacity(c);
-      op.opacity = 0;
-      const pd = 1.6 + Math.random() * 1.6;
-      tween(op)
-        .delay(Math.random() * 2)
-        .repeatForever(tween(op).to(pd, { opacity: 185 }, { easing: 'sineInOut' }).to(pd, { opacity: 10 }, { easing: 'sineInOut' }))
-        .start();
-    }
-    // 空中的亮点：随机位置闪一下
-    const glint = () => {
-      if (!this.node.active) return;
-      const g = fxImg(L, 'kit/fx_spark', 26, 26, 'glint');
-      at(g, (Math.random() - 0.5) * (Screen.W - 60), Screen.bottom + 80 + Math.random() * (Screen.H - 320));
-      g.setScale(0.1, 0.1, 1);
-      opacity(g).opacity = 200;
-      const k = 0.6 + Math.random() * 0.8;
-      tween(g)
-        .to(0.35, { scale: new Vec3(k, k, 1), angle: 45 }, { easing: 'quadOut' })
-        .to(0.45, { scale: new Vec3(0.05, 0.05, 1), angle: 90 }, { easing: 'quadIn' })
-        .call(() => recycleFx(g))
-        .start();
-      fx.delay(L, 0.35 + Math.random() * 0.5, glint);
-    };
-    glint();
-  }
-
-  /** 花朵从上往下飘落（用户 2026-11-23 定，替换原来往上冒的小光球）：左右摆着落、边落边转，花种随机 */
-  private startParticles(): void {
-    const kinds = App.config.ui.flowers.kinds.length;
-    const spawn = () => {
-      if (!this.node.active) return;
-      const s = 26 + Math.random() * 18;
-      const b = fxImg(this.particles, `flower/f_${Math.floor(Math.random() * kinds)}`, s, s, 'petal');
-      const x = (Math.random() - 0.5) * (Screen.W - 60);
-      const top = Screen.top + 40;
-      const fall = top - (Screen.bottom - 40);
-      at(b, x, top);
-      opacity(b).opacity = 215;
-      b.angle = Math.random() * 360;
-      // 落下分三段，每段往左右摆一下（缓进缓出），像花瓣一样飘
-      const sway = 30 + Math.random() * 40;
-      const dir = Math.random() < 0.5 ? -1 : 1;
-      const dur = 7 + Math.random() * 3;
-      tween(b)
-        .to(dur / 3, { position: new Vec3(x + dir * sway, top - fall / 3, 0) }, { easing: 'sineInOut' })
-        .to(dur / 3, { position: new Vec3(x - dir * sway, top - (fall * 2) / 3, 0) }, { easing: 'sineInOut' })
-        .to(dur / 3, { position: new Vec3(x + dir * sway * 0.5, top - fall, 0) }, { easing: 'sineInOut' })
-        .call(() => recycleFx(b))
-        .start();
-      tween(b)
-        .by(dur, { angle: (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 180) })
-        .start();
-      fx.delay(this.particles, 0.6 + Math.random() * 0.9, spawn);
-    };
-    spawn();
   }
 
   override refresh(): void {
@@ -464,13 +330,12 @@ export class HomePage extends Page {
     this.levelLabel.string = cleared ? tr('UI_ALL_CLEAR') : tr('UI_LEVEL', lvl);
     // 难关、超难关：开始键右上角压一块同色小牌子（火苗「困难」/ 闪电「超难」，docs/09）；全部通关不挂
     const kind = cleared ? 'normal' : levelKind(lvl);
-    this.start.setColor('green');
     this.tag?.destroy();
     this.tag = null;
     if (kind !== 'normal') {
-      const t = kindTag(this.start.node, kind, 44, 'tag');
+      const t = kindTag(this.start, kind, 44, 'tag');
       const tw = (t.getComponent(UITransform) as UITransform).width;
-      at(t, this.startW / 2 - 22 - tw / 2, START_H / 2 - 6);
+      at(t, this.startW / 2 - 22 - tw / 2, this.startH / 2 - 6);
       this.tag = t;
     }
     const rows = { [-1]: 0, [1]: 0 } as Record<number, number>;
@@ -484,7 +349,10 @@ export class HomePage extends Page {
       } else {
         // 两侧入口和签到键：没开放就不显示，其余在各自那一列往上排紧
         e.node.active = open;
-        if (open && e.col) at(e.node, e.col * this.colX, this.row1 - rows[e.col]++ * this.step);
+        if (open && e.col) {
+          const b = this.rows[e.col][rows[e.col]++];
+          at(e.node, this.S.x(b.x), this.S.y(b.y));
+        }
       }
       if (e.label) {
         // 字号各入口一样、不缩（文字多了别缩字，放不下就精简文字），fit 只防新文案越界
@@ -494,6 +362,14 @@ export class HomePage extends Page {
       }
       e.dot.active = open && this.hasNews(e.def.id);
     }
+  }
+
+  /** 入口用的图标（解锁引导窗里放大显示） */
+  private iconKey(id: string): string {
+    if (id === 'signin') return this.S.sprite('calendar_icon_calendar').k;
+    if (id === 'levelSelect') return this.S.sprite('icon_levels').k;
+    const s = SHEET_ID[id];
+    return this.S.sprite(`entry_${s}_${s}`).k;
   }
 
   /** 这个入口里有没有东西可领、可做（红点） */
@@ -524,9 +400,9 @@ export class HomePage extends Page {
     const [f, ...rest] = features;
     const entry = this.entryOf(f) as Entry;
     const mode = MODES.find((m) => m.feature === f);
-    const e = { node: entry.node, def: mode ? { ...entry.def, icon: mode.icon, name: mode.name, open: mode.start } : entry.def };
+    const e = { node: entry.node, icon: mode ? mode.icon : this.iconKey(entry.def.id), def: mode ? { ...entry.def, name: mode.name, open: mode.start } : entry.def };
     const p = openPopup({ w: 600, h: 560, title: tr('H_UNLOCK_TITLE'), onClose: () => rest.length && this.unlockGuide(rest) });
-    const icon = img(p.body, e.def.icon, 200, 200, 'icon');
+    const icon = img(p.body, e.icon, 200, 200, 'icon');
     at(icon, 0, 90);
     fx.rays(p.body, 320).setSiblingIndex(1);
     fx.sparkle(p.body, 0, 90, App.config.ui.unlockGuide.sparks, 200);
