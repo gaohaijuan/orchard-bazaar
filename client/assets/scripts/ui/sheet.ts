@@ -14,6 +14,8 @@ const TOP_BAND = 300;
 const BOTTOM_BAND = 1100;
 /** 横向：离中线超过这么多的算贴边的东西，宽屏上跟着屏幕边走 */
 const SIDE = 150;
+/** 引擎的描边看着比效果图（按字形外扩）细，按这个倍数补（2026-12-03 和第 6 稿逐段比过） */
+const OUTLINE_K = 1.5;
 /** 能横向拉伸的图（中段拉、两端不动；九宫格边距在 tools/art/slices_skin.json） */
 const STRETCH = /h_(topbar_pill|entry_label)(_sh)?$/;
 
@@ -88,7 +90,7 @@ export class Sheet {
   label(parent: Node, id: string, s: string, o: { color?: Color } = {}): Label {
     const t = this.L.texts[id];
     if (!t) throw new Error(`效果图坐标表里没有文字 ${id}`);
-    const l = text(parent, s, t.size, { color: o.color ?? hex(t.color), outline: hex(t.outline), outlineWidth: Math.max(1, Math.round(t.ow)), shadow: false });
+    const l = text(parent, s, t.size, { color: o.color ?? hex(t.color), outline: hex(t.outline), outlineWidth: Math.max(1, Math.round(t.ow * OUTLINE_K)), shadow: false });
     if (t.sy > 0) {
       l.enableShadow = true;
       l.shadowColor = hex(t.sc);

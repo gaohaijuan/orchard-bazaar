@@ -117,6 +117,16 @@ if (cmd === 'keepalive') {
   console.error('KEEPALIVE_TIMEOUT：60 秒内没等到 gsQA（要调试构建、网址带 ?debug=1）');
   process.exit(1);
 }
+if (cmd === 'size') {
+  // 把页面设成手机尺寸（CSS 像素，2 倍屏），和效果图逐像素比时用：node tools/cocos/cdp.mjs size 375,667（= 750×1334）；size off 还原
+  if (arg === 'off') await send('Emulation.clearDeviceMetricsOverride');
+  else {
+    const [w, h] = arg.split(',').map(Number);
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
+  }
+  console.log(`SIZE_DONE ${arg}`);
+  process.exit(0);
+}
 if (cmd === 'snap') {
   // 原生 CDP 截图：jpeg + optimizeForSpeed，不改分辨率（改了 Cocos 会重排界面）
   const { writeFileSync } = await import('node:fs');
