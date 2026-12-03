@@ -54,7 +54,7 @@
  "hint": {
   "tutorialLevels": 2,
   "tutorialSeconds": 2.5,
-  "seconds": 8.0,
+  "seconds": 8,
   "firstSeconds": 0.6
  },
  "tips": {
@@ -76,7 +76,7 @@
  },
  "win": {
   "_comment": "结算页的时间点（秒，docs/ux/result.md）：花环转进来 → 吉祥物 → 一朵朵花飞上花环 → 收齐一鼓 → 木牌落下 → 星星 → 金币 → 按钮。花之间隔 flowerGap、整串最多拉开 flowerSpan；按钮最晚 buttonsMaxAt 秒出来",
-  "celebrate": 1.0,
+  "celebrate": 1,
   "wreathAt": 0.05,
   "wreathIn": 0.45,
   "mascotAt": 0.3,
@@ -92,7 +92,7 @@
   "buttonsAfter": 0.45,
   "buttonsMaxAt": 2.8,
   "petalEvery": 0.28,
-  "petalFall": 5.0
+  "petalFall": 5
  },
  "badgeCap": 99,
  "board": {
@@ -190,10 +190,10 @@
    },
    "cart_shadow": {
     "k": "home/h_cart_sh",
-    "x": 383.0,
+    "x": 383,
     "y": 1130.5,
-    "w": 482.0,
-    "h": 98.0
+    "w": 482,
+    "h": 98
    },
    "logo": {
     "k": "board/logo",
@@ -211,198 +211,198 @@
    },
    "topbar_pill_shadow_coins": {
     "k": "home/h_topbar_pill_sh",
-    "x": 305.0,
+    "x": 305,
     "y": 84.5,
-    "w": 247.0,
-    "h": 76.0
+    "w": 247,
+    "h": 76
    },
    "topbar_pill_shadow_energy": {
     "k": "home/h_topbar_pill_sh",
-    "x": 601.0,
+    "x": 601,
     "y": 84.5,
-    "w": 216.0,
-    "h": 76.0
+    "w": 216,
+    "h": 76
    },
    "avatar_frame_shadow": {
     "k": "home/h_avatar_frame_sh",
     "x": 77.5,
-    "y": 86.0,
-    "w": 108.0,
-    "h": 110.0
+    "y": 86,
+    "w": 108,
+    "h": 110
    },
    "calendar_btn_shadow_calendar": {
     "k": "home/h_calendar_btn_sh",
-    "x": 77.0,
+    "x": 77,
     "y": 190.5,
-    "w": 94.0,
-    "h": 94.0
+    "w": 94,
+    "h": 94
    },
    "topbar_pill_coins": {
     "k": "home/h_topbar_pill",
-    "x": 304.0,
-    "y": 82.0,
-    "w": 238.0,
-    "h": 67.0
+    "x": 304,
+    "y": 82,
+    "w": 238,
+    "h": 67
    },
    "topbar_pill_energy": {
     "k": "home/h_topbar_pill",
-    "x": 600.0,
-    "y": 82.0,
-    "w": 207.0,
-    "h": 67.0
+    "x": 600,
+    "y": 82,
+    "w": 207,
+    "h": 67
    },
    "avatar_capy": {
     "k": "home/h_avatar_capy",
-    "x": 76.0,
-    "y": 80.0,
-    "w": 81.0,
-    "h": 81.0
+    "x": 76,
+    "y": 80,
+    "w": 81,
+    "h": 81
    },
    "calendar_btn_calendar": {
     "k": "home/h_calendar_btn",
-    "x": 76.0,
-    "y": 188.0,
-    "w": 85.0,
-    "h": 85.0
+    "x": 76,
+    "y": 188,
+    "w": 85,
+    "h": 85
    },
    "avatar_frame": {
     "k": "home/h_avatar_frame",
-    "x": 76.0,
-    "y": 83.0,
-    "w": 96.0,
-    "h": 98.0
+    "x": 76,
+    "y": 83,
+    "w": 96,
+    "h": 98
    },
    "calendar_icon_shadow_calendar": {
     "k": "home/h_calendar_icon_sh",
     "x": 76.75,
-    "y": 187.0,
+    "y": 187,
     "w": 69.5,
-    "h": 70.0
+    "h": 70
    },
    "calendar_icon_calendar": {
     "k": "home/h_calendar_icon",
     "x": 76.25,
-    "y": 185.0,
+    "y": 185,
     "w": 62.5,
-    "h": 63.0
+    "h": 63
    },
    "topbar_plus": {
     "k": "home/h_topbar_plus",
-    "x": 393.0,
-    "y": 80.0,
-    "w": 55.0,
-    "h": 55.0
+    "x": 393,
+    "y": 80,
+    "w": 55,
+    "h": 55
    },
    "icon_coin": {
     "k": "home/h_icon_coin",
-    "x": 194.0,
+    "x": 194,
     "y": 78.5,
-    "w": 74.0,
-    "h": 74.0
+    "w": 74,
+    "h": 74
    },
    "icon_heart": {
     "k": "home/h_icon_heart",
-    "x": 508.0,
-    "y": 79.0,
-    "w": 72.0,
-    "h": 69.0
+    "x": 508,
+    "y": 79,
+    "w": 72,
+    "h": 69
    },
    "red_dot_shadow_calendar": {
     "k": "home/h_red_dot_sh",
-    "x": 112.0,
-    "y": 154.0,
-    "w": 32.0,
-    "h": 33.0
+    "x": 112,
+    "y": 154,
+    "w": 32,
+    "h": 33
    },
    "red_dot_calendar": {
     "k": "home/h_red_dot",
-    "x": 111.0,
-    "y": 152.0,
-    "w": 25.0,
-    "h": 26.0
+    "x": 111,
+    "y": 152,
+    "w": 25,
+    "h": 26
    },
    "entry_bubble_shadow_daily": {
     "k": "home/h_entry_bubble_sh",
     "x": 89.25,
     "y": 474.5,
     "w": 132.5,
-    "h": 133.0
+    "h": 133
    },
    "entry_bubble_shadow_tasks": {
     "k": "home/h_entry_bubble_sh",
     "x": 89.25,
     "y": 653.5,
     "w": 132.5,
-    "h": 132.0
+    "h": 132
    },
    "entry_bubble_shadow_play": {
     "k": "home/h_entry_bubble_sh",
     "x": 89.25,
-    "y": 835.0,
+    "y": 835,
     "w": 132.5,
-    "h": 133.0
+    "h": 133
    },
    "entry_bubble_shadow_shop": {
     "k": "home/h_entry_bubble_sh",
     "x": 663.75,
     "y": 474.5,
     "w": 132.5,
-    "h": 133.0
+    "h": 133
    },
    "entry_bubble_shadow_collect": {
     "k": "home/h_entry_bubble_sh",
     "x": 663.75,
     "y": 653.5,
     "w": 132.5,
-    "h": 132.0
+    "h": 132
    },
    "entry_bubble_shadow_wheel": {
     "k": "home/h_entry_bubble_sh",
     "x": 663.75,
-    "y": 835.0,
+    "y": 835,
     "w": 132.5,
-    "h": 133.0
+    "h": 133
    },
    "entry_bubble_daily": {
     "k": "home/h_entry_bubble",
-    "x": 88.0,
+    "x": 88,
     "y": 470.25,
-    "w": 122.0,
+    "w": 122,
     "h": 122.5
    },
    "entry_bubble_tasks": {
     "k": "home/h_entry_bubble",
-    "x": 88.0,
-    "y": 650.0,
-    "w": 122.0,
-    "h": 122.0
+    "x": 88,
+    "y": 650,
+    "w": 122,
+    "h": 122
    },
    "entry_bubble_play": {
     "k": "home/h_entry_bubble",
-    "x": 88.0,
+    "x": 88,
     "y": 831.25,
-    "w": 122.0,
+    "w": 122,
     "h": 122.5
    },
    "entry_bubble_shop": {
     "k": "home/h_entry_bubble",
-    "x": 662.0,
+    "x": 662,
     "y": 470.25,
-    "w": 122.0,
+    "w": 122,
     "h": 122.5
    },
    "entry_bubble_collect": {
     "k": "home/h_entry_bubble",
-    "x": 662.0,
-    "y": 650.0,
-    "w": 122.0,
-    "h": 122.0
+    "x": 662,
+    "y": 650,
+    "w": 122,
+    "h": 122
    },
    "entry_bubble_wheel": {
     "k": "home/h_entry_bubble",
-    "x": 662.0,
+    "x": 662,
     "y": 831.25,
-    "w": 122.0,
+    "w": 122,
     "h": 122.5
    },
    "entry_label_shadow_daily": {
@@ -449,100 +449,100 @@
    },
    "entry_label_daily": {
     "k": "home/h_entry_label",
-    "x": 88.0,
+    "x": 88,
     "y": 541.5,
-    "w": 132.0,
-    "h": 42.0
+    "w": 132,
+    "h": 42
    },
    "entry_label_tasks": {
     "k": "home/h_entry_label",
-    "x": 88.0,
+    "x": 88,
     "y": 720.5,
-    "w": 132.0,
-    "h": 42.0
+    "w": 132,
+    "h": 42
    },
    "entry_label_play": {
     "k": "home/h_entry_label",
-    "x": 88.0,
-    "y": 902.0,
-    "w": 132.0,
-    "h": 42.0
+    "x": 88,
+    "y": 902,
+    "w": 132,
+    "h": 42
    },
    "entry_label_shop": {
     "k": "home/h_entry_label",
-    "x": 662.0,
+    "x": 662,
     "y": 541.5,
-    "w": 132.0,
-    "h": 42.0
+    "w": 132,
+    "h": 42
    },
    "entry_label_collect": {
     "k": "home/h_entry_label",
-    "x": 662.0,
+    "x": 662,
     "y": 720.5,
-    "w": 132.0,
-    "h": 42.0
+    "w": 132,
+    "h": 42
    },
    "entry_label_wheel": {
     "k": "home/h_entry_label",
-    "x": 662.0,
-    "y": 902.0,
-    "w": 132.0,
-    "h": 42.0
+    "x": 662,
+    "y": 902,
+    "w": 132,
+    "h": 42
    },
    "btn_square_shadow_settings": {
     "k": "home/h_btn_square_sh",
-    "x": 95.0,
-    "y": 1232.0,
-    "w": 162.0,
-    "h": 174.0
+    "x": 95,
+    "y": 1232,
+    "w": 162,
+    "h": 174
    },
    "btn_square_shadow_levels": {
     "k": "home/h_btn_square_sh",
-    "x": 657.0,
-    "y": 1232.0,
-    "w": 162.0,
-    "h": 174.0
+    "x": 657,
+    "y": 1232,
+    "w": 162,
+    "h": 174
    },
    "btn_start_shadow": {
     "k": "home/h_btn_start_sh",
-    "x": 376.0,
-    "y": 1232.0,
-    "w": 414.0,
-    "h": 180.0
+    "x": 376,
+    "y": 1232,
+    "w": 414,
+    "h": 180
    },
    "btn_square_settings": {
     "k": "home/h_btn_square",
-    "x": 94.0,
-    "y": 1226.0,
-    "w": 141.0,
-    "h": 153.0
+    "x": 94,
+    "y": 1226,
+    "w": 141,
+    "h": 153
    },
    "btn_square_levels": {
     "k": "home/h_btn_square",
-    "x": 656.0,
-    "y": 1226.0,
-    "w": 141.0,
-    "h": 153.0
+    "x": 656,
+    "y": 1226,
+    "w": 141,
+    "h": 153
    },
    "btn_start": {
     "k": "home/h_btn_start",
-    "x": 375.0,
-    "y": 1226.0,
-    "w": 391.0,
-    "h": 157.0
+    "x": 375,
+    "y": 1226,
+    "w": 391,
+    "h": 157
    },
    "entry_daily_shadow_daily": {
     "k": "home/h_entry_daily_sh",
     "x": 88.25,
     "y": 470.5,
     "w": 99.5,
-    "h": 104.0
+    "h": 104
    },
    "entry_tasks_shadow_tasks": {
     "k": "home/h_entry_tasks_sh",
     "x": 88.5,
     "y": 649.75,
-    "w": 87.0,
+    "w": 87,
     "h": 103.5
    },
    "entry_play_shadow_play": {
@@ -556,29 +556,29 @@
     "k": "home/h_entry_shop_sh",
     "x": 662.5,
     "y": 470.75,
-    "w": 103.0,
+    "w": 103,
     "h": 102.5
    },
    "entry_collect_shadow_collect": {
     "k": "home/h_entry_collect_sh",
     "x": 662.5,
     "y": 649.5,
-    "w": 100.0,
-    "h": 103.0
+    "w": 100,
+    "h": 103
    },
    "entry_wheel_shadow_wheel": {
     "k": "home/h_entry_wheel_sh",
-    "x": 663.0,
-    "y": 831.0,
-    "w": 87.0,
-    "h": 104.0
+    "x": 663,
+    "y": 831,
+    "w": 87,
+    "h": 104
    },
    "icon_settings_shadow": {
     "k": "home/h_icon_settings_sh",
     "x": 94.5,
-    "y": 1203.0,
-    "w": 71.0,
-    "h": 72.0
+    "y": 1203,
+    "w": 71,
+    "h": 72
    },
    "icon_levels_shadow": {
     "k": "home/h_icon_levels_sh",
@@ -591,29 +591,29 @@
     "k": "home/h_entry_daily",
     "x": 87.5,
     "y": 468.75,
-    "w": 96.0,
+    "w": 96,
     "h": 100.5
    },
    "entry_tasks_tasks": {
     "k": "home/h_entry_tasks",
     "x": 88.25,
-    "y": 648.0,
+    "y": 648,
     "w": 83.5,
-    "h": 100.0
+    "h": 100
    },
    "entry_play_play": {
     "k": "home/h_entry_play",
     "x": 87.5,
-    "y": 829.0,
-    "w": 99.0,
-    "h": 92.0
+    "y": 829,
+    "w": 99,
+    "h": 92
    },
    "entry_shop_shop": {
     "k": "home/h_entry_shop",
-    "x": 662.0,
-    "y": 469.0,
-    "w": 99.0,
-    "h": 99.0
+    "x": 662,
+    "y": 469,
+    "w": 99,
+    "h": 99
    },
    "entry_collect_collect": {
     "k": "home/h_entry_collect",
@@ -625,23 +625,23 @@
    "entry_wheel_wheel": {
     "k": "home/h_entry_wheel",
     "x": 662.25,
-    "y": 829.0,
+    "y": 829,
     "w": 82.5,
-    "h": 100.0
+    "h": 100
    },
    "icon_settings": {
     "k": "home/h_icon_settings",
-    "x": 94.0,
-    "y": 1201.0,
-    "w": 64.0,
-    "h": 65.0
+    "x": 94,
+    "y": 1201,
+    "w": 64,
+    "h": 65
    },
    "icon_levels": {
     "k": "home/h_icon_levels",
     "x": 656.25,
-    "y": 1200.0,
+    "y": 1200,
     "w": 58.5,
-    "h": 67.0
+    "h": 67
    },
    "red_dot_shadow_daily": {
     "k": "home/h_red_dot_sh",
@@ -666,24 +666,24 @@
    },
    "red_dot_daily": {
     "k": "home/h_red_dot",
-    "x": 132.0,
+    "x": 132,
     "y": 426.5,
-    "w": 24.0,
-    "h": 25.0
+    "w": 24,
+    "h": 25
    },
    "red_dot_tasks": {
     "k": "home/h_red_dot",
-    "x": 132.0,
-    "y": 606.0,
-    "w": 24.0,
-    "h": 25.0
+    "x": 132,
+    "y": 606,
+    "w": 24,
+    "h": 25
    },
    "red_dot_wheel": {
     "k": "home/h_red_dot",
-    "x": 706.0,
-    "y": 787.0,
-    "w": 24.0,
-    "h": 25.0
+    "x": 706,
+    "y": 787,
+    "w": 24,
+    "h": 25
    }
   },
   "texts": {
@@ -695,7 +695,7 @@
     "outline": "#174832",
     "ow": 1.4,
     "sc": "#134333",
-    "sy": 1.0
+    "sy": 1
    },
    "tasks": {
     "x": 87.905,
@@ -705,7 +705,7 @@
     "outline": "#174832",
     "ow": 1.4,
     "sc": "#134333",
-    "sy": 1.0
+    "sy": 1
    },
    "play": {
     "x": 87.905,
@@ -715,7 +715,7 @@
     "outline": "#174832",
     "ow": 1.4,
     "sc": "#134333",
-    "sy": 1.0
+    "sy": 1
    },
    "shop": {
     "x": 662.095,
@@ -725,7 +725,7 @@
     "outline": "#174832",
     "ow": 1.4,
     "sc": "#134333",
-    "sy": 1.0
+    "sy": 1
    },
    "collect": {
     "x": 662.095,
@@ -735,7 +735,7 @@
     "outline": "#174832",
     "ow": 1.4,
     "sc": "#134333",
-    "sy": 1.0
+    "sy": 1
    },
    "wheel": {
     "x": 662.095,
@@ -745,41 +745,41 @@
     "outline": "#174832",
     "ow": 1.4,
     "sc": "#134333",
-    "sy": 1.0
+    "sy": 1
    },
    "settings": {
-    "x": 94.0,
-    "y": 1261.0,
+    "x": 94,
+    "y": 1261,
     "size": 30,
     "color": "#fff9dc",
     "outline": "#174838",
-    "ow": 2.0,
+    "ow": 2,
     "sc": "#193f34",
     "sy": 1.8
    },
    "levels": {
-    "x": 656.0,
-    "y": 1261.0,
+    "x": 656,
+    "y": 1261,
     "size": 30,
     "color": "#fff9dc",
     "outline": "#174838",
-    "ow": 2.0,
+    "ow": 2,
     "sc": "#193f34",
     "sy": 1.8
    },
    "start": {
-    "x": 375.0,
-    "y": 1200.0,
+    "x": 375,
+    "y": 1200,
     "size": 64,
     "color": "#fffee8",
     "outline": "#1e5223",
     "ow": 3.8,
     "sc": "#16411f",
-    "sy": 3.0
+    "sy": 3
    },
    "level": {
-    "x": 375.0,
-    "y": 1255.0,
+    "x": 375,
+    "y": 1255,
     "size": 31,
     "color": "#fff8cd",
     "outline": "#225921",
@@ -810,177 +810,231 @@
   }
  },
  "levels": {
-  "_comment": "选关第 4 版（art/raw/ui-v4-levels/选关效果图-第2稿.png；切图 art/raw/ui-v4-levels/切图/layout.json 转来）：sprites / texts 是页头和底部，坐标同 home（s=1 的能横向拉伸）；node 是关卡牌各状态和小件，相对牌子中心、y 向下，按顺序画；chapters 是画了整章长图的章节（按章节号）：长图高、分片（上沿 y、高）、每关中心 [x, y]",
+  "_comment": "选关第 4 版第 3 稿（art/raw/ui-v4-levels/选关效果图-第3稿.png；tools/art/import_levels_v4.mjs 从切图包 layout.json 转来）：sprites / texts 是页头和底部，坐标同 home（s=1 的能横向拉伸）；title 是章名木牌能加宽时两端各固定多宽、角饰离两端多远；node 是三种牌子（苹果 / 盾牌 / 叶翼盾）各状态和小件，相对牌子中心、y 向下；chapters 是画了整章长图的章节：长图高、分片、每关中心和牌身大小",
   "sprites": {
    "btn_back_shadow": {
     "k": "levels/l_btn_back_sh",
-    "x": 64.0,
-    "y": 68.0,
-    "w": 87.0,
-    "h": 87.0
-   },
-   "btn_page_prev_off_shadow": {
-    "k": "levels/l_btn_page_prev_off_sh",
-    "x": 194.0,
-    "y": 1284.0,
-    "w": 83.0,
-    "h": 83.0
-   },
-   "btn_page_next_shadow": {
-    "k": "levels/l_btn_page_next_sh",
-    "x": 558.0,
-    "y": 1284.0,
-    "w": 83.0,
-    "h": 83.0
-   },
-   "pill_replay_shadow": {
-    "k": "levels/l_pill_replay_sh",
-    "x": 375.5,
-    "y": 139.25,
-    "w": 234.0,
-    "h": 45.5,
-    "s": 1
-   },
-   "pill_page_shadow": {
-    "k": "levels/l_pill_page_sh",
-    "x": 375.75,
-    "y": 1282.25,
-    "w": 235.5,
-    "h": 64.5,
-    "s": 1
-   },
-   "title_ribbon_shadow": {
-    "k": "levels/l_title_ribbon_sh",
-    "x": 336.0,
-    "y": 75.0,
-    "w": 406.0,
-    "h": 103.0,
-    "s": 1
-   },
-   "title_ribbon": {
-    "k": "levels/l_title_ribbon",
-    "x": 335.75,
-    "y": 70.0,
-    "w": 396.5,
-    "h": 94.0,
-    "s": 1
+    "x": 65,
+    "y": 69,
+    "w": 101,
+    "h": 101
    },
    "btn_back": {
     "k": "levels/l_btn_back",
-    "x": 63.0,
-    "y": 65.0,
-    "w": 78.0,
-    "h": 78.0
+    "x": 65,
+    "y": 65,
+    "w": 92,
+    "h": 92
+   },
+   "btn_page_prev_off_shadow": {
+    "k": "levels/l_btn_page_prev_off_sh",
+    "x": 190,
+    "y": 1281,
+    "w": 101,
+    "h": 101
    },
    "btn_page_prev_off": {
     "k": "levels/l_btn_page_prev_off",
-    "x": 193.0,
-    "y": 1281.0,
-    "w": 74.0,
-    "h": 74.0
+    "x": 190,
+    "y": 1277,
+    "w": 92,
+    "h": 92
+   },
+   "btn_page_next_shadow": {
+    "k": "levels/l_btn_page_next_sh",
+    "x": 560,
+    "y": 1281,
+    "w": 101,
+    "h": 101
    },
    "btn_page_next": {
     "k": "levels/l_btn_page_next",
-    "x": 557.0,
-    "y": 1281.0,
-    "w": 74.0,
-    "h": 74.0
+    "x": 560,
+    "y": 1277,
+    "w": 92,
+    "h": 92
    },
-   "pill_replay": {
-    "k": "levels/l_pill_replay",
-    "x": 375.0,
-    "y": 137.25,
-    "w": 229.0,
-    "h": 40.5,
-    "s": 1
+   "pill_page_shadow": {
+    "k": "levels/l_pill_page_sh",
+    "x": 375.3,
+    "y": 1282.3,
+    "w": 240.5,
+    "h": 72.5
    },
    "pill_page": {
     "k": "levels/l_pill_page",
-    "x": 375.0,
-    "y": 1280.0,
-    "w": 228.0,
-    "h": 57.0,
-    "s": 1
+    "x": 375,
+    "y": 1278,
+    "w": 232,
+    "h": 64
    },
    "hud_topbar_pill_shadow": {
     "k": "home/h_topbar_pill_sh",
-    "x": 647.5,
-    "y": 65.0,
-    "w": 175.0,
-    "h": 56.0,
+    "x": 635.9,
+    "y": 64.6,
+    "w": 195.1,
+    "h": 60,
     "s": 1
    },
    "hud_topbar_pill": {
     "k": "home/h_topbar_pill",
-    "x": 647.0,
-    "y": 63.0,
-    "w": 168.0,
-    "h": 47.0,
+    "x": 635.1,
+    "y": 62.6,
+    "w": 188,
+    "h": 52.9,
+    "s": 1
+   },
+   "hud_topbar_plus": {
+    "k": "home/h_topbar_plus",
+    "x": 705.4,
+    "y": 61,
+    "w": 43.5,
+    "h": 43.5,
     "s": 1
    },
    "hud_icon_coin": {
     "k": "home/h_icon_coin",
-    "x": 561.25,
-    "y": 62.25,
-    "w": 55.5,
-    "h": 55.5
+    "x": 548.2,
+    "y": 59.8,
+    "w": 58.5,
+    "h": 58.5,
+    "s": 1
    },
-   "hud_topbar_plus": {
-    "k": "home/h_topbar_plus",
-    "x": 709.0,
-    "y": 62.0,
-    "w": 40.0,
-    "h": 40.0
+   "rope_l_shadow": {
+    "k": "levels/l_title_rope_sh",
+    "x": 270,
+    "y": 226.8,
+    "w": 14.5,
+    "h": 40.5
    },
-   "btn_page_prev_shadow": {
-    "k": "levels/l_btn_page_prev_sh",
-    "x": 194.0,
-    "y": 1284.0,
-    "w": 83.0,
-    "h": 83.0
+   "rope_l": {
+    "k": "levels/l_title_rope",
+    "x": 270,
+    "y": 225,
+    "w": 10.7,
+    "h": 36.3
    },
-   "btn_page_prev": {
-    "k": "levels/l_btn_page_prev",
-    "x": 193.0,
-    "y": 1281.0,
-    "w": 74.0,
-    "h": 74.0
+   "rope_r_shadow": {
+    "k": "levels/l_title_rope_sh",
+    "x": 480,
+    "y": 226.8,
+    "w": 14.5,
+    "h": 40.5
+   },
+   "rope_r": {
+    "k": "levels/l_title_rope",
+    "x": 480,
+    "y": 225,
+    "w": 10.7,
+    "h": 36.3
+   },
+   "title_board_shadow": {
+    "k": "levels/l_title_board_sh",
+    "x": 375,
+    "y": 169,
+    "w": 498,
+    "h": 118,
+    "s": 1
+   },
+   "title_board": {
+    "k": "levels/l_title_board",
+    "x": 375,
+    "y": 163,
+    "w": 480,
+    "h": 100,
+    "s": 1
+   },
+   "title_deco_l_shadow": {
+    "k": "levels/l_title_deco_l_sh",
+    "x": 146,
+    "y": 129.7,
+    "w": 76,
+    "h": 62
+   },
+   "title_deco_l": {
+    "k": "levels/l_title_deco_l",
+    "x": 146,
+    "y": 128,
+    "w": 72,
+    "h": 58
+   },
+   "title_deco_r_shadow": {
+    "k": "levels/l_title_deco_r_sh",
+    "x": 605,
+    "y": 130.7,
+    "w": 70,
+    "h": 59
+   },
+   "title_deco_r": {
+    "k": "levels/l_title_deco_r",
+    "x": 605,
+    "y": 129,
+    "w": 66,
+    "h": 55
+   },
+   "title_knot_shadow": {
+    "k": "levels/l_title_knot_sh",
+    "x": 375,
+    "y": 211.5,
+    "w": 171,
+    "h": 38
+   },
+   "title_knot": {
+    "k": "levels/l_title_knot",
+    "x": 375,
+    "y": 210,
+    "w": 168,
+    "h": 35
+   },
+   "title_replay_shadow": {
+    "k": "levels/l_title_replay_sh",
+    "x": 375,
+    "y": 271.3,
+    "w": 309,
+    "h": 68.5
+   },
+   "title_replay": {
+    "k": "levels/l_title_replay",
+    "x": 375,
+    "y": 267,
+    "w": 300,
+    "h": 60
    }
   },
   "texts": {
    "chapter_title": {
-    "x": 335,
-    "y": 60.5,
-    "size": 39,
-    "color": "#fff8dc",
-    "outline": "#15593f",
-    "ow": 2.0,
-    "sc": "#104a36",
-    "sy": 2
+    "x": 375,
+    "y": 159,
+    "size": 48,
+    "color": "#fff3d0",
+    "outline": "#4a2408",
+    "ow": 4.6,
+    "sc": "#4a2408",
+    "sy": 3.1
    },
    "replay_left": {
     "x": 375,
-    "y": 134.8,
-    "size": 22,
-    "color": "#fffbe0",
-    "outline": "#1a5740",
-    "ow": 1.1,
-    "sc": "#20583f",
-    "sy": 1.1
+    "y": 265,
+    "size": 25,
+    "color": "#593014",
+    "outline": "#593014",
+    "ow": 0,
+    "sc": "#593014",
+    "sy": 0
    },
    "page_range": {
     "x": 375,
     "y": 1276,
-    "size": 30,
-    "color": "#fffae3",
-    "outline": "#184734",
-    "ow": 1.6,
-    "sc": "#164c37",
-    "sy": 1.3
+    "size": 33,
+    "color": "#fff5d9",
+    "outline": "#174935",
+    "ow": 2.2,
+    "sc": "#174935",
+    "sy": 1.5
    },
    "coin_balance": {
-    "x": 638.5,
-    "y": 62,
+    "x": 628.7,
+    "y": 60.2,
     "size": 27,
     "color": "#54341d",
     "outline": "#54341d",
@@ -989,420 +1043,655 @@
     "sy": 0.8
    }
   },
+  "title": {
+   "cap": 70,
+   "decoL": 11,
+   "decoR": -10
+  },
   "node": {
-   "states": {
-    "done": [
-     {
-      "k": "levels/l_node_done_sh",
-      "x": 1.5,
-      "y": 0.25,
-      "w": 143.0,
-      "h": 143.5
+   "byKind": {
+    "normal": "apple",
+    "hard": "shield",
+    "boss": "shieldWing"
+   },
+   "types": {
+    "apple": {
+     "w": 122,
+     "h": 112,
+     "states": {
+      "done": "apple_gold",
+      "current": "apple_green",
+      "locked": "apple_gray"
      },
-     {
-      "k": "levels/l_node_done",
-      "x": 0.0,
-      "y": -4.0,
-      "w": 133.0,
-      "h": 134.0
-     }
-    ],
-    "current": [
-     {
-      "k": "levels/l_node_current",
-      "x": 0.0,
-      "y": -4.0,
-      "w": 168.0,
-      "h": 168.0
+     "number": {
+      "done": {
+       "x": 0,
+       "y": -6.5
+      },
+      "current": {
+       "x": 0,
+       "y": 9.6
+      },
+      "locked": {
+       "x": 0,
+       "y": 9.6
+      }
      },
-     {
-      "k": "levels/l_node_current_sh",
-      "x": 1.5,
-      "y": 0.0,
-      "w": 149.0,
-      "h": 149.0
-     }
-    ],
-    "locked": [
-     {
-      "k": "levels/l_node_locked_sh",
-      "x": 1.5,
-      "y": 0.0,
-      "w": 143.0,
-      "h": 143.0
+     "stars": [
+      {
+       "x": -29.2,
+       "y": 30.2,
+       "w": 30,
+       "h": 29,
+       "r": 0
+      },
+      {
+       "x": 0,
+       "y": 31.2,
+       "w": 30,
+       "h": 29,
+       "r": 0
+      },
+      {
+       "x": 29.2,
+       "y": 30.2,
+       "w": 30,
+       "h": 29,
+       "r": 0
+      }
+     ],
+     "lock": {
+      "x": 54.9,
+      "y": 40,
+      "w": 34,
+      "h": 38
      },
-     {
-      "k": "levels/l_node_locked",
-      "x": 0.0,
-      "y": -4.0,
-      "w": 133.0,
-      "h": 133.0
-     }
-    ],
-    "hard": [
-     {
-      "k": "levels/l_node_hard_sh",
-      "x": 1.5,
-      "y": 0.0,
-      "w": 143.0,
-      "h": 143.0
+     "tag": {
+      "x": 0,
+      "y": 70,
+      "w": 106,
+      "h": 38
      },
-     {
-      "k": "levels/l_node_hard",
-      "x": 0.0,
-      "y": -4.0,
-      "w": 133.0,
-      "h": 133.0
+     "glow": {
+      "x": 0,
+      "y": 0,
+      "w": 150,
+      "h": 140
      }
-    ],
-    "boss": [
-     {
-      "k": "levels/l_node_boss_sh",
-      "x": 1.5,
-      "y": 0.0,
-      "w": 143.0,
-      "h": 143.0
+    },
+    "shield": {
+     "w": 138,
+     "h": 132,
+     "states": {
+      "done": "shield_red",
+      "current": "shield_red",
+      "locked": "shield_gray"
      },
-     {
-      "k": "levels/l_node_boss",
-      "x": 0.0,
-      "y": -4.0,
-      "w": 133.0,
-      "h": 133.0
+     "number": {
+      "done": {
+       "x": 0,
+       "y": -17.8
+      },
+      "current": {
+       "x": 0,
+       "y": 1.3
+      },
+      "locked": {
+       "x": 0,
+       "y": 1.3
+      }
+     },
+     "stars": [
+      {
+       "x": -26.5,
+       "y": 19.5,
+       "w": 28,
+       "h": 27,
+       "r": 0
+      },
+      {
+       "x": 0,
+       "y": 20.5,
+       "w": 28,
+       "h": 27,
+       "r": 0
+      },
+      {
+       "x": 26.5,
+       "y": 19.5,
+       "w": 28,
+       "h": 27,
+       "r": 0
+      }
+     ],
+     "lock": {
+      "x": 54,
+      "y": 46,
+      "w": 34,
+      "h": 38
+     },
+     "tag": {
+      "x": 0,
+      "y": 120,
+      "w": 106,
+      "h": 38
+     },
+     "glow": {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 168
+     },
+     "sign": {
+      "x": 0,
+      "y": 108,
+      "w": 116,
+      "h": 36,
+      "k": "sign_hard"
+     },
+     "signCur": {
+      "x": -58,
+      "y": 92,
+      "w": 116,
+      "h": 36,
+      "k": "sign_hard"
+     },
+     "tagCur": {
+      "x": 57,
+      "y": 92,
+      "w": 106,
+      "h": 38
      }
-    ]
+    },
+    "shieldWing": {
+     "w": 217,
+     "h": 125,
+     "states": {
+      "done": "shield_wing_purple",
+      "current": "shield_wing_purple",
+      "locked": "shield_wing_gray"
+     },
+     "number": {
+      "done": {
+       "x": 0,
+       "y": -16.9
+      },
+      "current": {
+       "x": 0,
+       "y": -2.5
+      },
+      "locked": {
+       "x": 0,
+       "y": -2.5
+      }
+     },
+     "stars": [
+      {
+       "x": -25.4,
+       "y": 23.8,
+       "w": 27,
+       "h": 26,
+       "r": 0
+      },
+      {
+       "x": 0,
+       "y": 24.8,
+       "w": 27,
+       "h": 26,
+       "r": 0
+      },
+      {
+       "x": 25.4,
+       "y": 23.8,
+       "w": 27,
+       "h": 26,
+       "r": 0
+      }
+     ],
+     "lock": {
+      "x": 43.5,
+      "y": 37.5,
+      "w": 34,
+      "h": 38
+     },
+     "tag": {
+      "x": 0,
+      "y": 116.5,
+      "w": 106,
+      "h": 38
+     },
+     "glow": {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 161
+     },
+     "sign": {
+      "x": 0,
+      "y": 80.5,
+      "w": 116,
+      "h": 36,
+      "k": "sign_boss"
+     },
+     "signCur": {
+      "x": -58,
+      "y": 88.5,
+      "w": 116,
+      "h": 36,
+      "k": "sign_boss"
+     },
+     "tagCur": {
+      "x": 57,
+      "y": 88.5,
+      "w": 106,
+      "h": 38
+     }
+    }
    },
    "parts": {
-    "check": [
-     {
-      "k": "levels/l_badge_check_sh",
-      "x": 54.5,
-      "y": -36.0,
-      "w": 31.0,
-      "h": 31.0
-     },
-     {
-      "k": "levels/l_badge_check",
-      "x": 54.0,
-      "y": -38.0,
-      "w": 29.0,
-      "h": 29.0
+    "apple_gold": {
+     "k": "levels/l_apple_gold",
+     "w": 122,
+     "h": 111,
+     "sh": {
+      "k": "levels/l_apple_gold_sh",
+      "x": 1,
+      "y": 54.3,
+      "w": 113,
+      "h": 27.5
      }
-    ],
-    "flame": [
-     {
-      "k": "levels/l_badge_flame_sh",
-      "x": -58.5,
-      "y": -17.5,
-      "w": 29.0,
-      "h": 31.0
-     },
-     {
-      "k": "levels/l_badge_flame",
-      "x": -58.75,
-      "y": -18.75,
-      "w": 29.5,
-      "h": 31.5
+    },
+    "apple_green": {
+     "k": "levels/l_apple_green",
+     "w": 122,
+     "h": 112,
+     "sh": {
+      "k": "levels/l_apple_green_sh",
+      "x": 1,
+      "y": 54.8,
+      "w": 113,
+      "h": 27.5
      }
-    ],
-    "flame_gray": [
-     {
-      "k": "levels/l_badge_flame_gray_sh",
-      "x": -56.5,
-      "y": -15.5,
-      "w": 29.0,
-      "h": 31.0
-     },
-     {
-      "k": "levels/l_badge_flame_gray",
-      "x": -56.75,
-      "y": -16.75,
-      "w": 29.5,
-      "h": 31.5
+    },
+    "apple_gray": {
+     "k": "levels/l_apple_gray",
+     "w": 114,
+     "h": 105,
+     "sh": {
+      "k": "levels/l_apple_gray_sh",
+      "x": 1,
+      "y": 51.3,
+      "w": 106,
+      "h": 26.5
      }
-    ],
-    "lock": [
-     {
-      "k": "levels/l_badge_lock_sh",
-      "x": 52.75,
-      "y": -34.0,
-      "w": 35.5,
-      "h": 41.0
-     },
-     {
-      "k": "levels/l_badge_lock",
-      "x": 52.25,
-      "y": -35.0,
-      "w": 34.5,
-      "h": 40.0
+    },
+    "shield_red": {
+     "k": "levels/l_shield_red",
+     "w": 138,
+     "h": 132,
+     "sh": {
+      "k": "levels/l_shield_red_sh",
+      "x": 1,
+      "y": 64.8,
+      "w": 127,
+      "h": 29.5
      }
-    ],
-    "bolt": [
-     {
-      "k": "levels/l_badge_bolt_sh",
-      "x": -58.5,
-      "y": -18.25,
-      "w": 29.0,
-      "h": 35.5
-     },
-     {
-      "k": "levels/l_badge_bolt",
-      "x": -58.75,
-      "y": -19.0,
-      "w": 27.5,
-      "h": 35.0
+    },
+    "shield_gray": {
+     "k": "levels/l_shield_gray",
+     "w": 138,
+     "h": 132,
+     "sh": {
+      "k": "levels/l_shield_gray_sh",
+      "x": 1,
+      "y": 64.8,
+      "w": 127,
+      "h": 29.5
      }
-    ],
-    "bolt_gray": [
-     {
-      "k": "levels/l_badge_bolt_gray_sh",
-      "x": -56.5,
-      "y": -16.25,
-      "w": 29.0,
-      "h": 35.5
-     },
-     {
-      "k": "levels/l_badge_bolt_gray",
-      "x": -56.75,
-      "y": -17.0,
-      "w": 27.5,
-      "h": 35.0
+    },
+    "shield_wing_gray": {
+     "k": "levels/l_shield_wing_gray",
+     "w": 217,
+     "h": 125,
+     "sh": {
+      "k": "levels/l_shield_wing_gray_sh",
+      "x": 1,
+      "y": 61.3,
+      "w": 113,
+      "h": 27.5
      }
-    ],
-    "star_full": [
-     {
-      "k": "levels/l_star_full_sh",
-      "x": 0.5,
-      "y": 1.0,
-      "w": 35.0,
-      "h": 34.0
-     },
-     {
-      "k": "levels/l_star_full",
-      "x": 0.0,
-      "y": 0.0,
-      "w": 34.0,
-      "h": 33.0
+    },
+    "shield_wing_purple": {
+     "k": "levels/l_shield_wing_purple",
+     "w": 217,
+     "h": 125,
+     "sh": {
+      "k": "levels/l_shield_wing_purple_sh",
+      "x": 1,
+      "y": 61.3,
+      "w": 113,
+      "h": 27.5
      }
-    ],
-    "star_empty": [
-     {
-      "k": "levels/l_star_empty_sh",
-      "x": 0.5,
-      "y": 1.0,
-      "w": 35.0,
-      "h": 34.0
-     },
-     {
-      "k": "levels/l_star_empty",
-      "x": 0.0,
-      "y": 0.0,
-      "w": 34.0,
-      "h": 33.0
-     }
-    ],
-    "tag_current": [
-     {
+    },
+    "tag_current": {
+     "k": "levels/l_tag_current",
+     "w": 106,
+     "h": 38,
+     "sh": {
       "k": "levels/l_tag_current_sh",
-      "x": 0.5,
-      "y": 59.0,
-      "w": 104.0,
-      "h": 40.0
-     },
-     {
-      "k": "levels/l_tag_current",
-      "x": 0.0,
-      "y": 58.0,
-      "w": 103.0,
-      "h": 40.0
+      "x": 0,
+      "y": 2.4,
+      "w": 112,
+      "h": 44
      }
-    ]
-   },
-   "starSlots": [
-    {
-     "x": -31,
-     "y": 53,
-     "r": 10
     },
-    {
-     "x": 0,
-     "y": 57,
-     "r": 0
+    "badge_lock": {
+     "k": "levels/l_badge_lock",
+     "w": 34,
+     "h": 38,
+     "sh": {
+      "k": "levels/l_badge_lock_sh",
+      "x": 0,
+      "y": 1.3,
+      "w": 38,
+      "h": 42
+     }
     },
-    {
-     "x": 31,
-     "y": 53,
-     "r": -10
+    "star_full": {
+     "k": "levels/l_star_full",
+     "w": 30,
+     "h": 29,
+     "sh": {
+      "k": "levels/l_star_full_sh",
+      "x": 0,
+      "y": 1.3,
+      "w": 33,
+      "h": 31.5
+     }
+    },
+    "sign_hard": {
+     "k": "levels/l_sign_hard",
+     "w": 116,
+     "h": 36,
+     "sh": {
+      "k": "levels/l_sign_hard_sh",
+      "x": 0,
+      "y": 2.6,
+      "w": 122,
+      "h": 40
+     }
+    },
+    "sign_boss": {
+     "k": "levels/l_sign_boss",
+     "w": 116,
+     "h": 36,
+     "sh": {
+      "k": "levels/l_sign_boss_sh",
+      "x": 0,
+      "y": 3.1,
+      "w": 122,
+      "h": 41
+     }
+    },
+    "star_empty": {
+     "k": "levels/l_star_empty",
+     "w": 30,
+     "h": 29,
+     "sh": {
+      "k": "levels/l_star_empty_sh",
+      "x": 0,
+      "y": 1,
+      "w": 33,
+      "h": 32
+     }
+    },
+    "glow_current": {
+     "k": "levels/l_glow_current",
+     "w": 150,
+     "h": 140,
+     "sh": {
+      "k": "levels/l_glow_current_sh",
+      "x": 1,
+      "y": 54.8,
+      "w": 113,
+      "h": 27.5
+     }
     }
-   ],
-   "numbers": {
-    "done": {
+   },
+   "labels": {
+    "number": {
      "x": 0,
-     "y": 3,
-     "size": 52,
-     "color": "#fff9df",
-     "outline": "#164d3e",
-     "ow": 2.6,
-     "sc": "#234333",
-     "sy": 1.6
-    },
-    "hard": {
-     "x": 0,
-     "y": 3,
-     "size": 52,
-     "color": "#fff9df",
-     "outline": "#8b3424",
-     "ow": 2.6,
-     "sc": "#692b21",
-     "sy": 1.6
+     "y": 0,
+     "size": 53,
+     "color": "#fff5d8",
+     "outline": "#482a18",
+     "ow": 3.2,
+     "sc": "#482a18",
+     "sy": 2
     },
     "current": {
      "x": 0,
-     "y": 4,
-     "size": 54,
-     "color": "#fffbd8",
-     "outline": "#417022",
-     "ow": 2.6,
-     "sc": "#335820",
-     "sy": 1.6
+     "y": -2,
+     "size": 25,
+     "color": "#65340c",
+     "outline": "#fff1a4",
+     "ow": 0.7,
+     "sc": "#fff1a4",
+     "sy": 0
     },
-    "locked": {
-     "x": -1,
-     "y": 4,
-     "size": 52,
-     "color": "#faf3db",
-     "outline": "#6b6250",
-     "ow": 2.5,
-     "sc": "#766951",
-     "sy": 1.6
+    "hard": {
+     "x": 8,
+     "y": -0.5,
+     "size": 24,
+     "color": "#fff5da",
+     "outline": "#653118",
+     "ow": 1.8,
+     "sc": "#653118",
+     "sy": 1
     },
     "boss": {
-     "x": 0,
-     "y": 3,
-     "size": 52,
-     "color": "#fff6df",
-     "outline": "#552a70",
-     "ow": 2.6,
-     "sc": "#46265a",
-     "sy": 1.6
+     "x": 8,
+     "y": -0.5,
+     "size": 24,
+     "color": "#fff5da",
+     "outline": "#43264e",
+     "ow": 1.8,
+     "sc": "#43264e",
+     "sy": 1
     }
    },
-   "currentLabel": {
-    "x": 0,
-    "y": 57,
-    "size": 26,
-    "color": "#4e321b",
-    "outline": "#4e321b",
-    "ow": 0.3,
-    "sc": "#000000",
-    "sy": 0
-   }
+   "band": [
+    306,
+    1215
+   ]
   },
   "chapters": {
    "1": {
-    "h": 3940,
+    "h": 3000,
     "strips": [
      {
       "k": "levels/ch1_bg_0",
       "y": 0,
-      "h": 985
+      "h": 752
      },
      {
       "k": "levels/ch1_bg_1",
-      "y": 985,
-      "h": 985
+      "y": 752,
+      "h": 752
      },
      {
       "k": "levels/ch1_bg_2",
-      "y": 1970,
-      "h": 985
+      "y": 1504,
+      "h": 752
      },
      {
       "k": "levels/ch1_bg_3",
-      "y": 2955,
-      "h": 985
+      "y": 2256,
+      "h": 744
      }
     ],
     "levels": [
      [
-      132,
-      3490
+      320,
+      2790.5
      ],
      [
-      244,
-      3330
+      158,
+      2683.5
      ],
      [
-      596,
-      3170
+      392,
+      2574.5
      ],
      [
-      418,
-      3010
+      579,
+      2467.5
+     ],
+     [
+      323,
+      2358.5
+     ],
+     [
+      155,
+      2250.5
+     ],
+     [
+      371,
+      2141.5
+     ],
+     [
+      522,
+      2012.5
+     ],
+     [
+      377,
+      1842.5
+     ],
+     [
+      164,
+      1729.5
+     ],
+     [
+      335,
+      1575.5
+     ],
+     [
+      563,
+      1463.5
+     ],
+     [
+      276,
+      1385.5
+     ],
+     [
+      120,
+      1132.5
+     ],
+     [
+      264,
+      1030.5
+     ],
+     [
+      404,
+      848
+     ],
+     [
+      561,
+      685
+     ],
+     [
+      363,
+      632.5
      ],
      [
       148,
-      2850
+      587.5
      ],
      [
-      289,
-      2690
+      381,
+      459.5
+     ]
+    ],
+    "sizes": [
+     [
+      122,
+      111
      ],
      [
-      472,
-      2530
+      122,
+      111
      ],
      [
-      467,
-      2370
+      122,
+      111
      ],
      [
-      200,
-      2210
+      122,
+      111
      ],
      [
-      301,
-      2050
+      122,
+      111
      ],
      [
-      553,
-      1890
+      122,
+      111
      ],
      [
-      375,
-      1730
+      122,
+      111
      ],
      [
-      147,
-      1570
+      217,
+      125
      ],
      [
-      400,
-      1410
+      122,
+      111
      ],
      [
-      557,
-      1250
+      122,
+      111
      ],
      [
-      383,
-      1090
+      122,
+      111
      ],
      [
-      566,
-      930
+      122,
+      111
      ],
      [
-      504,
-      770
+      122,
+      111
      ],
      [
-      144,
-      610
+      122,
+      111
      ],
      [
-      187,
-      450
+      120,
+      109
+     ],
+     [
+      138,
+      132
+     ],
+     [
+      122,
+      112
+     ],
+     [
+      114,
+      105
+     ],
+     [
+      217,
+      125
+     ],
+     [
+      112,
+      103
      ]
     ]
    }

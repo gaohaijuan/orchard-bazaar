@@ -524,6 +524,24 @@ export interface SheetText {
   sy: number;
 }
 
+/** 选关的一种关卡牌（相对牌子中心、y 向下；按这一关的牌身大小和 w / h 的比例缩放偏移） */
+export interface LevelNodeType {
+  w: number;
+  h: number;
+  /** 状态 → 牌身（parts 里的名字） */
+  states: Record<'done' | 'current' | 'locked', string>;
+  number: Record<'done' | 'current' | 'locked', { x: number; y: number }>;
+  stars: { x: number; y: number; w: number; h: number; r: number }[];
+  lock: { x: number; y: number; w: number; h: number };
+  /** 「当前」小牌、当前关后面的绿光 */
+  tag: { x: number; y: number; w: number; h: number };
+  glow: { x: number; y: number; w: number; h: number };
+  /** 难关、超难关：「困难 / 超难」小牌（k = parts 里的名字）；当前关时小牌和「当前」左右并排（signCur、tagCur） */
+  sign?: { x: number; y: number; w: number; h: number; k: string };
+  signCur?: { x: number; y: number; w: number; h: number; k: string };
+  tagCur?: { x: number; y: number; w: number; h: number };
+}
+
 /** 界面数值（动画时长、提示、教学），assets/resources/config/game_ui.json */
 export interface GameUiConfig {
   /** 底座示例玩法的飞块时长（花串串不用，留着给底座的结算演出） */
@@ -557,23 +575,25 @@ export interface GameUiConfig {
   review: { minLevel: number; cooldownDays: number };
   /** 主页第 4 版的版式（docs/ux/home.md）：定稿效果图的切图怎么摆、字怎么写（ui/sheet.ts） */
   home: { sprites: Record<string, SheetSprite>; texts: Record<string, SheetText> };
-  /** 选关第 4 版（docs/ux/levels.md、docs/09）：页头和底部（同 home）、关卡牌各状态和小件、画了整章长图的章节 */
+  /** 选关第 4 版第 3 稿（docs/09、art/briefs/ui-v4-levels.md；tools/art/import_levels_v4.mjs 从切图包转来）：页头和底部（同 home）、三种关卡牌、画了整章长图的章节 */
   levels: {
     sprites: Record<string, SheetSprite>;
     texts: Record<string, SheetText>;
+    /** 章名木牌：字放不下要加宽时两端各固定 cap（不拉），左右角饰离木牌两端 decoL / decoR */
+    title: { cap: number; decoL: number; decoR: number };
     node: {
-      /** 牌身（含投影），按顺序画；坐标相对牌子中心、y 向下 */
-      states: Record<'done' | 'current' | 'locked' | 'hard' | 'boss', SheetSprite[]>;
-      /** 勾、锁、火苗、闪电（含灰的）、星、「当前」小牌 */
-      parts: Record<string, SheetSprite[]>;
-      /** 三个星槽：中心和旋转（度，逆时针） */
-      starSlots: { x: number; y: number; r: number }[];
-      /** 关卡数字（按牌身状态）、「当前」两个字 */
-      numbers: Record<string, SheetText>;
-      currentLabel: SheetText;
+      /** 关卡类型 → 牌子：普通 apple、难关 shield、超难关 shieldWing */
+      byKind: Record<'normal' | 'hard' | 'boss', string>;
+      types: Record<string, LevelNodeType>;
+      /** 牌身、星、锁、小牌、绿光：贴图、显示大小，投影相对它的偏移（y 向下） */
+      parts: Record<string, { k: string; w: number; h: number; sh?: { k: string; x: number; y: number; w: number; h: number } }>;
+      /** 关卡数字、「当前」、困难、超难几行字；x / y 是字相对小牌中心的偏移 */
+      labels: Record<'number' | 'current' | 'hard' | 'boss', SheetText>;
+      /** 关卡牌只在效果图这段 y 之间显示（页头下沿到底部上沿） */
+      band: [number, number];
     };
-    /** 章节号（从 1 起）→ 整章长图：高、分片（上沿 y、高）、第 1–20 关中心 [x, y]（750 宽设计坐标、原点左上） */
-    chapters: Record<string, { h: number; strips: { k: string; y: number; h: number }[]; levels: [number, number][] }>;
+    /** 章节号（从 1 起）→ 整章长图：高、分片（上沿 y、高）、第 1–20 关中心 [x, y]、牌身大小 [w, h]（750 宽设计坐标、原点左上） */
+    chapters: Record<string, { h: number; strips: { k: string; y: number; h: number }[]; levels: [number, number][]; sizes?: [number, number][] }>;
   };
   /** 场地布局和手感（game/board.ts） */
   board: {

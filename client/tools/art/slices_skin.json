@@ -227,40 +227,40 @@
   134,
   135
  ],
- "l_title_ribbon": [
+ "l_title_board": [
   0,
   0,
-  264,
-  267
+  140,
+  140
  ],
- "l_title_ribbon_sh": [
+ "l_title_board_sh": [
   0,
   0,
-  273,
-  277
+  158,
+  158
  ],
- "l_pill_replay": [
+ "l_sign_hard": [
   0,
   0,
-  41,
-  41
+  64,
+  32
  ],
- "l_pill_replay_sh": [
+ "l_sign_boss": [
   0,
   0,
-  42,
-  44
+  64,
+  32
  ],
- "l_pill_page": [
+ "l_sign_hard_sh": [
   0,
   0,
-  57,
-  57
+  71,
+  39
  ],
- "l_pill_page_sh": [
+ "l_sign_boss_sh": [
   0,
   0,
-  60,
-  62
+  71,
+  39
  ]
 }
