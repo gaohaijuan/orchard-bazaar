@@ -50,8 +50,8 @@ android {
         applicationId APPLICATION_ID
         minSdkVersion PROP_MIN_SDK_VERSION
         targetSdkVersion PROP_TARGET_SDK_VERSION
-        versionCode 78
-        versionName "0.8.7"
+        versionCode 79
+        versionName "0.8.8"
 
         externalNativeBuild {
             cmake {
