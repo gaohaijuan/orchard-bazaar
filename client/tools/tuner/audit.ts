@@ -50,16 +50,17 @@ const levels = loadLevels();
 const firstSeen = new Map<string, number>();
 for (const lv of levels) for (const m of mechanicsOf(lv)) if (!firstSeen.has(m)) firstSeen.set(m, lv.id);
 
-/** 目标（狗腿子 2026-12-01 定，各档同一套）：教学关 90%；普通关 80–95%；难关 60–75%；墙关 40–60%；第 13 关 60–70%（前 20 关、新手留存）；
+/** 目标（狗腿子 2026-12-01 定、主人 12-03 改，各档同一套）：教学关 90%；普通关 80–95%；难关 60–75%；超难关（逢十）35–45%；第 13 关 60–70%（前 20 关、新手留存）；
  *  第 60、65、85、110、135 关轻收到 75% 左右；高手 90% 以上。随手玩机器人已按红米真玩第 13、53 关粗校（docs/02 第 6 节） */
-const WALLS = new Set([38, 53, 83, 88, 98, 106]);
-const SPECIAL: Record<number, number> = { 13: 0.65, 60: 0.75, 65: 0.75, 85: 0.75, 110: 0.75, 135: 0.75 };
+// 2026-12-03 主人改（docs/02 第 6 节）：逢十的超难关 = 真难关 40%（第 10 关 50%），逢五的难关 67.5%；原来的 6 面墙放回普通关
+const WALLS = new Set<number>([]);
+const SPECIAL: Record<number, number> = { 10: 0.5, 13: 0.65, 65: 0.75, 85: 0.75, 135: 0.75 };
 function describe(lv: FlowerLevel) {
   const mech = mechanicsOf(lv);
   const fresh = mech.filter((m) => firstSeen.get(m) === lv.id);
   const kind = kindOf(cfg, lv.id);
   const role = lv.id === 1 || fresh.length > 0 ? 'learn' : WALLS.has(lv.id) ? 'wall' : lv.id === 13 ? 'early' : kind;
-  const casual = SPECIAL[lv.id] ?? (role === 'learn' ? 0.9 : role === 'wall' ? 0.5 : kind === 'hard' || kind === 'boss' ? 0.675 : 0.875);
+  const casual = SPECIAL[lv.id] ?? (role === 'learn' ? 0.9 : role === 'wall' ? 0.5 : kind === 'boss' ? 0.4 : kind === 'hard' ? 0.675 : 0.875);
   const twoColor = new Set(lv.ropes.flatMap((r) => r.f)).size;
   return {
     role, kind, group: mech.filter((m) => m !== 'waves').join('+') || 'basic', mechanics: mech, fresh,
