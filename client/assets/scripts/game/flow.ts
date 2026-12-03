@@ -29,7 +29,7 @@ import { playMusic, sfx } from '../services/audio';
 import { adNow, now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { COLOR, at, button, img, onTap, resizeSlice, slice, text, textWidth } from '../ui/kit';
+import { COLOR, at, button, hex, img, onTap, resizeSlice, slice, text, textWidth } from '../ui/kit';
 import { closeAllPopups, openPopup, popupCount } from '../ui/popup';
 import { agePopup, confirmLeave, giftPopup, livesPopup, offerAd, prizeItems, revealCards, rewardGranted, rewardPopup, settingsPopup, skillName, spend, watchAd } from '../ui/popups';
 import { ui } from '../ui/shell';
@@ -290,9 +290,10 @@ export function onLevelStart(g: GamePage): void {
     if (extra) for (const key of extra.split(',')) tips.push(key);
     // 阳光盆改编题（docs/01 2.5）这类题面里带的特殊玩法：第一次碰到也弹说明
     for (const m of Rules.mechanics(g.s)) tips.push(`TIP_${m.toUpperCase()}`);
-    // 解锁关的新技能：不弹窗，等第一次能用上时压暗全屏强制教（checkTutorial）
+    // 已解锁、还没教过的技能：不弹窗，等合适的时候压暗全屏强制教（checkTutorial；救场型的等快卡住，docs/01 4.3）。
+    // 解锁关没碰上快卡住的，以后哪关碰上再教；同时有几样没教的，先教先解锁的
     for (const id of Skills.ids(App.config.eco)) {
-      if (Skills.unlockLevel(App.config.eco, id) === lvl && !PlayerData.tipSeen(s, `skill_${id}`)) g.tutor = id;
+      if (!g.tutor && Skills.isUnlocked(App.config.eco, id, lvl) && !PlayerData.tipSeen(s, `skill_${id}`)) g.tutor = id;
     }
   }
   const show = (i: number) => {
@@ -308,7 +309,18 @@ export function onLevelStart(g: GamePage): void {
       show(i + 1);
     });
   };
-  fx.delay(g.node, App.config.ui.tutorial.delay, () => show(0));
+  // 新手保护期：在当前进度关输过再进，先送 1 个最对症的道具（docs/01 4.2b）；续局不送
+  const gift = g.arg.special || g.moved ? null : Skills.retryGift(s, App.config.eco, lvl);
+  if (gift) App.save.write();
+  fx.delay(g.node, App.config.ui.tutorial.delay, () => {
+    if (!gift) return show(0);
+    g.paused = true;
+    giftPopup([gift], 1, () => {
+      g.paused = false;
+      g.refreshSkills();
+      show(0);
+    }, 'RETRY_GIFT_TITLE', 'RETRY_GIFT_LINE');
+  });
 }
 
 /** 一条说明：上面一张图（技能是技能图标，其它是 icon/tip_<键> 没有就用星星），下面一句话，「知道了」 */
@@ -340,6 +352,7 @@ export function checkTutorial(g: GamePage): void {
     return;
   }
   if (hasEffect(g, id)) return;
+  if (!g.tutorReady(id)) return;
   const s = App.save.data;
   PlayerData.markTip(s, `skill_${id}`);
   App.save.write();
@@ -382,9 +395,15 @@ function payFor(g: GamePage, id: string, tutorial: boolean): () => boolean {
   return () => {
     const s = App.save.data;
     const u = g.used[id] ?? 0;
-    if (!Skills.tryUse(s, App.config.eco, id, u, today(), g.freeLevelId, g.usedAll).ok) return false;
+    // 强制教学、新手保护期的免费救场：这一次不扣免费次、不扣库存（docs/01 4.2b、4.3）
+    if (!tutorial && !Skills.tryUse(s, App.config.eco, id, u, today(), g.freeLevelId, g.usedAll).ok) return false;
     g.used[id] = u + 1;
     if (tutorial) g.freebies++;
+    // 在卡住弹窗里先用上了还没教过的技能：算教过了
+    if (g.tutor === id) {
+      PlayerData.markTip(s, `skill_${id}`);
+      g.tutor = '';
+    }
     App.save.write();
     g.refreshSkills();
     sfx(id);
@@ -417,7 +436,7 @@ export function useSkill(g: GamePage, id: string, tutorial = false): boolean {
   // 先查能不能用（不扣）；真的生效那一刻才扣（payFor）：直接收盆、提示、卡住时的撤销要分帧算，算好才扣。
   // 先换天（canUse 不换，tryUse 换）：过了零点两边看的每日免费次一致，不会查着能用、扣时又说没库存
   Daily.roll(s, today());
-  const why = Skills.canUse(s, eco, id, g.used[id] ?? 0, g.freeLevelId, g.usedAll);
+  const why = tutorial ? null : Skills.canUse(s, eco, id, g.used[id] ?? 0, g.freeLevelId, g.usedAll);
   if (why === 'limit') ui.toast(tr('UI_TOOL_LIMIT'));
   else if (why === 'empty') skillByAd(g, id);
   if (why) return false;
@@ -715,7 +734,24 @@ function stuckPopup(g: GamePage, why: string): void {
   // 说明画（board/stuck_guide）：挂满的绳子旁边多出一根新绳
   const guide = img(p.body, 'board/stuck_guide', 400, 200, 'guide');
   at(guide, 0, 176);
+  // 新手保护期：这一局第一次卡住，撤销、加绳这一次免费（贴绿色「免费」小牌，不扣库存、不看广告、不算星级的道具数；docs/01 4.2b）
+  const rescue = isMain(g) && !g.arg.special && Skills.rescueFree(eco, g.arg.level, g.rescueUsed);
   const tryUse = async (id: string): Promise<void> => {
+    if (rescue) {
+      g.paused = false;
+      const lost = Rules.resume(g.s);
+      if (useSkill(g, id, true)) {
+        g.rescueUsed = true;
+        p.close();
+        return;
+      }
+      if (lost) {
+        g.s.status = Status.LOST;
+        g.s.loseReason = LoseReason.STUCK;
+      }
+      g.paused = true;
+      return;
+    }
     // 没库存、也没有免费次：先看广告领（键上贴的就是看广告小牌），领到了再照常用；拉不到广告走下面的正常流程（弹金币购买）
     if (Skills.count(s, id) <= 0 && !g.skillFree(id) && offerAd('rv_tool')) {
       if (!(await watchAd('rv_tool'))) return;
@@ -766,7 +802,16 @@ function stuckPopup(g: GamePage, why: string): void {
     at(b.node, 0, y);
     // 右上角：有库存写数量；有免费次不贴牌；都没有贴看广告小牌（和局内技能键一样，不写「免费」）
     const n = Skills.count(s, id);
-    if (n > 0) {
+    if (rescue) {
+      // 绿色「免费」小牌：白圆角片染苹果绿（kit 里没有绿牌图，docs/09 免费次的绿牌）
+      const tag = slice(b.node, 'kit/round_white', 64, 40, 'badge');
+      const sp = tag.getComponent(Sprite);
+      if (sp) sp.color = hex('#3FA535');
+      const t = text(tag, tr('UI_SKILL_FREE'), 22);
+      const tw = Math.max(64, Math.round(textWidth(t) + 24));
+      resizeSlice(tag, tw, 40);
+      at(tag, 240 - tw / 2 + 6, 52 - 8);
+    } else if (n > 0) {
       const tag = slice(b.node, 'kit/tag_red', 64, 40, 'badge');
       const t = text(tag, `×${Math.min(n, App.config.ui.badgeCap)}`, 24);
       const tw = Math.max(64, Math.round(textWidth(t) + 24));

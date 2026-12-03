@@ -3,7 +3,7 @@
  "total": 160,
  "hardEvery": 0,
  "bossEvery": 0,
- "kinds": {"8":"boss","16":"hard","19":"boss","28":"boss","34":"boss","38":"hard","42":"boss","49":"hard","53":"boss","66":"boss","69":"hard","77":"boss","83":"boss","92":"hard","98":"boss","106":"boss","109":"hard","113":"boss","122":"boss","128":"hard","133":"hard","138":"boss","149":"boss","153":"hard","158":"boss","165":"hard","170":"boss","175":"hard","180":"boss","185":"hard","190":"boss","195":"hard","200":"boss","205":"hard","210":"boss","215":"hard","220":"boss"},
+ "kinds": {"8":"boss","16":"hard","19":"boss","28":"boss","34":"boss","38":"hard","42":"boss","49":"hard","53":"boss","66":"boss","69":"hard","77":"boss","83":"boss","92":"hard","98":"boss","106":"boss","109":"hard","113":"boss","122":"boss","128":"hard","133":"hard","138":"boss","149":"boss","153":"hard","158":"boss","169":"boss","173":"hard","178":"boss","181":"hard","186":"boss","197":"boss","203":"hard","206":"boss","211":"hard","217":"boss"},
  "fixed": [
   {
    "id": 1,

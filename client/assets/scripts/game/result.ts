@@ -95,7 +95,8 @@ export class ResultPage extends Page {
     size(this.content, Screen.W, Screen.H);
     this.bg.setScale(1, 1, 1);
     this.content.setScale(1, 1, 1);
-    // 前几关不主动出广告（ads.json 的 quietUntilLevel，前 10 关关闭）
+    // 前几关不主动出广告（ads.json 的 quietUntilLevel，前 10 关关闭）：只管横幅这类自己跳出来的；
+    // 结算「看广告 ×2」是玩家自己点的，从第 1 关就有（工作室基准第 62 条，docs/01 第 7 节）
     const quiet = Meta.adsQuiet(App.config.ads, d.level);
     if (quiet) App.platform.hideBanner();
     else App.platform.showBanner('bn_result');
@@ -121,7 +122,7 @@ export class ResultPage extends Page {
     // 结算广告：配了 finishAd只在难关有，看广告前先抽好奖励写在按钮上；没配就是底座的每关「领双倍」
     // 先抽（这一关有没有结算广告，难关才有），有了再问广告拉没拉到：offerAd 只在入口本该出现时记 ad_offer（docs/05 第 7 节）
     // 普通关（finishAd.doubleNormal）：看广告金币翻倍；难关、超难关：看广告领抽好的奖（Settle.finishAdMode）
-    const adMode = r.rewarded && !quiet ? Settle.finishAdMode(eco, levelKind(d.level)) : null;
+    const adMode = r.rewarded ? Settle.finishAdMode(eco, levelKind(d.level)) : null;
     const draw = adMode === 'prize' ? Settle.drawFinishAd(eco, levelKind(d.level), Skills.unlockedIds(eco, s.level), new Rng(Date.now() >>> 0)) : null;
     const prize = draw && offerAd('rv_finish') ? draw : null;
     const hasAd = adMode === 'prize' ? prize !== null : adMode === 'double' && r.coins > 0 && offerAd('rv_double_coin');

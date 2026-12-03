@@ -59,6 +59,29 @@ export function syncUnlocks(save: SaveData, eco: EconomyConfig): string[] {
 }
 
 /**
+ * 新手保护期「输过再进送道具」（docs/01 4.2b）：第 protect.until 关（含）以前，在当前进度关输过（卡住后重来、中途离开）再进这一关，
+ * 送 1 个 protect.gift 里第一个已解锁的道具（卡住多半是绳满了，加绳排第一；没解锁的不送，没学过的送了也不会用）。
+ * 同一关只送一次（fails.gifted，换关清零）。送了返回道具 id，没送返回 null
+ */
+export function retryGift(save: SaveData, eco: EconomyConfig, levelId: number): string | null {
+  const p = eco.protect;
+  if (!p || levelId !== save.level || levelId > p.until) return null;
+  const f = save.fails;
+  if (f.level !== levelId || f.count < 1 || f.gifted) return null;
+  const id = p.gift.find((g) => ids(eco).includes(g) && isUnlocked(eco, g, levelId));
+  if (!id) return null;
+  add(save, id, 1);
+  f.gifted = true;
+  return id;
+}
+
+/** 新手保护期：这一局第一次卡住，弹窗里的救场道具这一次免费（docs/01 4.2b）；used = 这一局已经免费救过一次 */
+export function rescueFree(eco: EconomyConfig, levelId: number, used: boolean): boolean {
+  const p = eco.protect;
+  return !!p && levelId > 0 && levelId <= p.until && !used;
+}
+
+/**
  * 今天这个技能还有没有免费次。
  * - 配了 `skills.freeDaily`：每天的免费次**不分种类**，一共这么多次。原来是每种每天各免费一次，一天 4 个，
  *   玩家一天要用的道具基本不用花金币（docs/01）

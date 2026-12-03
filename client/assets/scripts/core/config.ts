@@ -246,6 +246,11 @@ export interface EconomyConfig {
   dupeCoins: Record<Rarity, number>;
   freeCoin: { amount: number; daily: number };
   easeAfterFails: number[];
+  /**
+   * 新手保护期（docs/01 4.2b，工作室基准第 61 条）：第 until 关（含）以前——每局第一次卡住，救场道具免费用一次（rescueFree）；
+   * 在当前进度关输过再进，送 1 个 gift 里第一个已解锁的道具（retryGift，同一关一次）。不给 = 没有
+   */
+  protect?: { until: number; gift: string[] };
   /** 双倍金币（docs/01 4.14）：第 from 关起、kinds 里这几种关首次通关，过关金币 ×2，每天最多 daily 次；不给 = 没有 */
   doubleCoins?: { from: number; kinds: string[]; daily: number };
   /** 存钱罐奖励关（docs/01 4.14）：第 from 关起每 every 关，首次打时一种只有一盆的颜色换成金币和存钱罐，收满通关多得 coins；不给 = 没有 */
@@ -543,7 +548,8 @@ export interface GameUiConfig {
   tips: Record<string, string>;
   /** 第几关开局在场地下面写一行说明（文案键）：不弹窗，收了第一盆就收掉（docs/ux/game.md） */
   captions: Record<string, string>;
-  tutorial: { delay: number };
+  /** delay：进关后几秒开始弹说明；nearStuckMoves：能走的步只剩几步以内算「快卡住」，救场道具（撤销、加绳）这时才强制教（docs/01 4.3） */
+  tutorial: { delay: number; nearStuckMoves?: number };
   unlockGuide: { delay: number; lockSeconds: number; sparks: number };
   /** 结算页的演出时间点（秒）：celebrate、starAt、starGap、coinsAt、coinsRoll、chestAt、chestShake、buttonsAt */
   win: Record<string, number | string>;

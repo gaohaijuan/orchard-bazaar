@@ -73,7 +73,7 @@ describe('生命', () => {
     assert.equal(Meta.settleAbandoned(s, ECO, NOW), true);
     assert.equal(s.lives.count, before - 1);
     assert.equal(s.playing, 0);
-    assert.deepEqual(s.fails, { level: 30, count: 1 });
+    assert.deepEqual(s.fails, { level: 30, count: 1, gifted: false });
     assert.equal(Meta.settleAbandoned(s, ECO, NOW), false);
     assert.equal(s.lives.count, before - 1);
     s.playing = ECO.lives.freeUntilLevel;
@@ -293,6 +293,73 @@ describe('技能', () => {
     assert.equal(Skills.tryUse(s, ECO, id, 0, DAY, s.level, 0).reason, 'empty');
     Skills.add(s, id);
     assert.ok(Skills.tryUse(s, ECO, id, 0, DAY, s.level, 0).ok);
+  });
+
+  it('基准第 61 条：前几关不全部免费、不每关第一次免费；解锁送 1–2 个（docs/01 4.3）', () => {
+    assert.equal(ECO.skills.freeAllUntil ?? 0, 0);
+    assert.equal(ECO.skills.freeLevelUntil ?? 0, 0);
+    assert.ok(ECO.skills.grantOnUnlock >= 1 && ECO.skills.grantOnUnlock <= 2);
+    for (let lvl = 1; lvl <= 20; lvl++) assert.equal(Skills.levelFree(ECO, lvl, 0), false, `第 ${lvl} 关`);
+    // 解锁就发库存（不再因为「免费期」不发）
+    const s = fresh(ECO, 1);
+    s.level = 30;
+    Skills.syncUnlocks(s, ECO);
+    for (const id of Skills.unlockedIds(ECO, 30)) assert.equal(Skills.count(s, id), ECO.skills.grantOnUnlock, id);
+  });
+});
+
+describe('新手保护期（docs/01 4.2b，基准第 61 条）', () => {
+  const P = ECO.protect!;
+  it('保护期 10 关，和不扣命的关数一样长', () => {
+    assert.equal(P.until, 10);
+    assert.equal(ECO.lives.freeUntilLevel, P.until);
+  });
+
+  it('输过再进送 1 个最对症的已解锁道具；同一关只送一次，换关重来；没输过、旧关、保护期外不送', () => {
+    const rope = Skills.unlockLevel(ECO, 'rope');
+    const s = fresh(ECO, rope);
+    s.level = rope;
+    assert.equal(Skills.retryGift(s, ECO, rope), null, '没输过不送');
+    Meta.failLevel(s, ECO, rope);
+    const before = Skills.count(s, 'rope');
+    assert.equal(Skills.retryGift(s, ECO, rope), 'rope', '加绳最对症、已解锁，排第一');
+    assert.equal(Skills.count(s, 'rope'), before + 1);
+    Meta.failLevel(s, ECO, rope);
+    assert.equal(Skills.retryGift(s, ECO, rope), null, '同一关只送一次');
+    assert.equal(Skills.retryGift(s, ECO, rope - 1), null, '不是当前进度关不送');
+    s.level = rope + 1;
+    Meta.failLevel(s, ECO, rope + 1);
+    assert.equal(s.fails.gifted, false, '换关清零');
+    assert.equal(Skills.retryGift(s, ECO, rope + 1), 'rope');
+    // 加绳还没解锁：送已解锁里排最前的（撤销）
+    const undo = Skills.unlockLevel(ECO, 'undo');
+    const t = fresh(ECO, undo);
+    t.level = undo;
+    Meta.failLevel(t, ECO, undo);
+    assert.equal(Skills.retryGift(t, ECO, undo), undo < rope ? 'undo' : 'rope');
+    // 保护期外
+    const u = fresh(ECO, P.until + 1);
+    u.level = P.until + 1;
+    Meta.failLevel(u, ECO, P.until + 1);
+    assert.equal(Skills.retryGift(u, ECO, P.until + 1), null);
+  });
+
+  it('每局第一次卡住救场免费，只免一次，保护期外不免', () => {
+    assert.equal(Skills.rescueFree(ECO, 1, false), true);
+    assert.equal(Skills.rescueFree(ECO, P.until, false), true);
+    assert.equal(Skills.rescueFree(ECO, P.until, true), false);
+    assert.equal(Skills.rescueFree(ECO, P.until + 1, false), false);
+    assert.equal(Skills.rescueFree(ECO, 0, false), false);
+  });
+
+  it('连输易化：同一关连输 2、4 次各易化一档（全游戏）', () => {
+    assert.deepEqual(ECO.easeAfterFails, [2, 4]);
+    const s = fresh(ECO, 50);
+    s.level = 50;
+    assert.equal(Meta.failLevel(s, ECO, 50), 0);
+    assert.equal(Meta.failLevel(s, ECO, 50), 1);
+    Meta.failLevel(s, ECO, 50);
+    assert.equal(Meta.failLevel(s, ECO, 50), 2);
   });
 });
 

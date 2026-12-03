@@ -112,8 +112,13 @@ export class GamePage extends Page {
   freebies = 0;
   /** 技能以外算「用了道具」的：复活 */
   extras = 0;
-  /** 这一关要强制教的新技能（解锁关第一次能用上时压暗全屏只让点它）；"" = 没有 */
+  /** 这一关要强制教的新技能（救场型的等快卡住、其它的第一次能用上时，压暗全屏只让点它，docs/01 4.3）；"" = 没有 */
   tutor = '';
+  /** 新手保护期：这一局已经免费救过一次场（卡住弹窗里免费用了撤销或加绳，docs/01 4.2b） */
+  rescueUsed = false;
+  /** 快卡住的判断按局面版本缓存（每帧都会问） */
+  private nearStuckVer = -1;
+  private nearStuckVal = false;
   demoStep = 0;
   /** 第 1 关分步教学（docs/ux/game.md）：还要带着走的几步（参考解里到收第一盆为止）；空 = 自由操作 */
   private guide: Move[] = [];
@@ -237,6 +242,21 @@ export class GamePage extends Page {
   /** 这一局收了几盆（每日任务用） */
   get cleared(): number {
     return this.s ? this.s.done : 0;
+  }
+
+  /**
+   * 救场型道具（撤销、加绳）的强制教学等这一局快卡住才开始（docs/01 4.3，工作室基准第 61 条）：
+   * 能走的步只剩 tutorial.nearStuckMoves 步以内；加绳还要没加过，撤销还要能撤。提示、收盆照旧（返回 true）
+   */
+  tutorReady(id: string): boolean {
+    if (id !== 'undo' && id !== 'rope') return true;
+    if (this.board.busy || this.board.holding) return false;
+    if (this.nearStuckVer !== this.ver) {
+      this.nearStuckVer = this.ver;
+      const limit = App.config.ui.tutorial.nearStuckMoves ?? 2;
+      this.nearStuckVal = this.s.status === Status.PLAYING && Rules.legalMoves(this.s).length <= limit;
+    }
+    return this.nearStuckVal;
   }
 
   skillFree(id: string): boolean {
@@ -377,6 +397,7 @@ export class GamePage extends Page {
     this.paused = false;
     this.used = {};
     this.freebies = 0;
+    this.rescueUsed = false;
     this.extras = 0;
     this.undoStack = [];
     this.dead = false;

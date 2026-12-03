@@ -26,6 +26,7 @@ export function failLevel(save: SaveData, eco: EconomyConfig, levelId: number): 
   if (fails.level !== levelId) {
     fails.level = levelId;
     fails.count = 0;
+    fails.gifted = false;
   }
   fails.count += 1;
   save.streak.now = 0;
@@ -67,7 +68,7 @@ export function takeFreeCoin(save: SaveData, eco: EconomyConfig, day: number): b
   return true;
 }
 
-/** 这一关能不能主动出广告（横幅、结算的看广告按钮）：ads.json 的 quietUntilLevel 以前不出 */
+/** 这一关能不能主动出广告（横幅、插屏这类自己跳出来的）：ads.json 的 quietUntilLevel 以前不出。玩家自己点的激励广告不受它管（docs/01 第 7 节） */
 export function adsQuiet(ads: AdsConfig, levelId: number): boolean {
   return levelId <= (ads.quietUntilLevel ?? 0);
 }

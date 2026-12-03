@@ -89,8 +89,10 @@ DAILY_START,开始挑战,Play,開始挑戰,スタート,도전,Spielen,Jouer,Jug
 DAILY_STREAK,连胜 %d/%d 天,Streak %d/%d,連勝 %d/%d 天,連続 %d/%d日,연속 %d/%d일,Serie %d/%d,Série %d/%d,Racha %d/%d,Sequência %d/%d,Serie %d/%d,Серия %d/%d,Seri %d/%d
 DAILY_TITLE,每日挑战,Daily Puzzle,每日挑戰,デイリーパズル,데일리 퍼즐,Tagesrätsel,Défi du jour,Reto diario,Desafio diário,Sfida di oggi,Задача дня,Günün oyunu
 DAILY_TOMORROW,明天再来,Back tomorrow,明天再來,また明日,내일 또 와요,Bis morgen,À demain,Vuelve mañana,Volte amanhã,A domani,До завтра,Yarın gel
-GIFT_LINE,从下一关起，道具要用库存或金币了,"From the next level, boosters use your stock or coins",從下一關起，道具要用庫存或金幣了,次のレベルからアイテムは手持ちかコインで使います,다음 레벨부터 아이템은 보유분이나 코인으로 써요,Ab dem nächsten Level kosten Booster Vorrat oder Münzen,"Dès le prochain niveau, les bonus utilisent ton stock ou des pièces","Desde el próximo nivel, los potenciadores usan tu reserva o monedas","A partir da próxima fase, os bônus usam seu estoque ou moedas",Dal prossimo livello i bonus usano la scorta o le monete,Со следующего уровня бустеры тратят запас или монеты,Sonraki bölümden itibaren güçlendiriciler stoktan veya altından gider
+GIFT_LINE,送你几个道具，快卡住的时候用上它,A few boosters on us. Save them for when you get stuck!,,,,,,,,,,
 GIFT_TITLE,道具礼包,Booster Pack,道具禮包,アイテムパック,아이템 선물,Booster-Paket,Pack de bonus,Paquete de potenciadores,Pacote de bônus,Pacchetto bonus,Набор бустеров,Güçlendirici Paketi
+RETRY_GIFT_TITLE,送你一个道具,A Little Help,,,,,,,,,,
+RETRY_GIFT_LINE,再试一次！快卡住的时候用上它,Try again! Use it when you are about to get stuck,,,,,,,,,,
 GOT_IT,知道了,Got it,知道了,OK,알겠어요,Alles klar,Compris,Entendido,Entendi,Ok,Понятно,Anladım
 H_CONGRATS,恭喜获得,Rewards,恭喜獲得,ゲット！,획득!,Belohnung,Récompenses,Premios,Prêmios,Premi,Награды,Ödüller
 HOME_NEXT_SCENE,下一个场景：%s,Next scene: %s,下一個場景：%s,次のシーン：%s,다음 장면: %s,Nächste Szene: %s,Prochaine scène : %s,Próxima escena: %s,Próxima cena: %s,Prossima scena: %s,Следующая сцена: %s,Sonraki sahne: %s

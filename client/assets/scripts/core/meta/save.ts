@@ -78,7 +78,8 @@ export interface SaveData {
   daily: DailySave;
   ads: { interstitialAt: number; interstitialLevel: number; rewardedAt: number };
   seenTips: Record<string, boolean>;
-  fails: { level: number; count: number };
+  /** gifted：新手保护期「输过再进送道具」这一关送过了（docs/01 4.2b） */
+  fails: { level: number; count: number; gifted?: boolean };
   /** 正在打、已经走过步的关（0 = 没有）。正常结束（过关、退出、失败）时清掉；启动时还在 = 上次走过步后直接关了 App，补扣 1 条命（docs/01 4.2） */
   playing: number;
   /** 玩家分档（docs/01 2.4） */
