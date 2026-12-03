@@ -3720,7 +3720,8 @@
    "swap": true,
    "ties": 3,
    "tieMixed": 2,
-   "waveTies": 1
+   "waveTies": 1,
+   "reroll": 7
   },
   {
    "id": 201,
