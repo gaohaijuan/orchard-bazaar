@@ -435,9 +435,12 @@ export interface BeamConfig {
 export interface LevelsConfig {
   /** 关卡总数（有题面文件的关）。关卡不循环，超过就是全部通关（Meta.allCleared） */
   total: number;
-  /** 每几关一个难关、每几关一个超难关（0 = 没有） */
+  /** 每几关一个难关、每几关一个超难关（0 = 没有）；有 kinds 就不看这两个 */
   hardEvery: number;
   bossEvery: number;
+  /** 逐关写明哪几关是难关 / 超难关（关号 → 'hard' | 'boss'，没写的是普通关）。果园集市 2026-12-03 起用它：
+   *  难关位置不按固定间隔，免得玩家摸出规律（docs/02 第 6 节） */
+  kinds?: Record<string, 'hard' | 'boss'>;
   /** 逐关写死的参数（教学和出新东西的关） */
   fixed: LevelParams[];
   /**

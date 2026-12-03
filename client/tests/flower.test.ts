@@ -564,6 +564,17 @@ describe('题面文件', () => {
     assert.equal(variantFor(cfg, 1, 5), 1, '没有分档的关都用默认题');
   });
 
+  it('关卡类型：写了 kinds 就逐关查表（没写的是普通关），不看固定间隔；没写 kinds 才按 hardEvery / bossEvery', () => {
+    const t = { ...cfg, hardEvery: 5, bossEvery: 10, kinds: { '7': 'boss', '12': 'hard' } } as typeof cfg;
+    assert.equal(kindOf(t, 7), 'boss');
+    assert.equal(kindOf(t, 12), 'hard');
+    assert.equal(kindOf(t, 10), 'normal', '有 kinds 时逢十不再是超难关');
+    const m = { ...cfg, hardEvery: 5, bossEvery: 10, kinds: undefined } as typeof cfg;
+    assert.equal(kindOf(m, 10), 'boss');
+    assert.equal(kindOf(m, 15), 'hard');
+    assert.equal(kindOf(m, 7), 'normal');
+  });
+
   it('单局时长不超过这种关的上限（docs/02 第 5 节）', () => {
     for (const l of files) assert.ok(estimateSeconds(cfg, l) <= paceLimit(cfg, l.kind), `第 ${l.id} 关约 ${Math.round(estimateSeconds(cfg, l))} 秒`);
   });

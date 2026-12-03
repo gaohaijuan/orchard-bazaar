@@ -10,6 +10,7 @@ import { ANY_LOCK, FlowerLevel, LevelKind, Move, PARK, RopeDef } from './types';
 
 /** 第 id 关是哪一种 */
 export function kindOf(cfg: LevelsConfig, id: number): LevelKind {
+  if (cfg.kinds) return cfg.kinds[String(id)] ?? 'normal';
   if (cfg.bossEvery > 0 && id % cfg.bossEvery === 0) return 'boss';
   if (cfg.hardEvery > 0 && id % cfg.hardEvery === 0) return 'hard';
   return 'normal';
