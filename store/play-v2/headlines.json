@@ -1,0 +1,138 @@
+{
+  "_comment": "Google Play 第二版竖图标题：5 张 × 12 种语言。| 换行，[] 里是高亮词。按当地休闲游戏的说法写，不直译。画面原图 art/raw/brand-1204/play/out/shot_*.png，合成脚本 tools/store/play_v2.mjs",
+  "order": [
+    "A",
+    "B",
+    "E",
+    "C",
+    "D"
+  ],
+  "style": {
+    "A": {
+      "outline": "#6B3410",
+      "hl": "#FFD84A"
+    },
+    "B": {
+      "outline": "#4A230C",
+      "hl": "#FF5A4E"
+    },
+    "E": {
+      "outline": "#3A1559",
+      "hl": "#FFD84A"
+    },
+    "C": {
+      "outline": "#14205A",
+      "hl": "#FFD84A"
+    },
+    "D": {
+      "outline": "#6B3410",
+      "hl": "#9BE34A"
+    }
+  },
+  "fonts": {
+    "en": "Lilita One",
+    "de": "Lilita One",
+    "fr": "Lilita One",
+    "es": "Lilita One",
+    "pt": "Lilita One",
+    "it": "Lilita One",
+    "ru": "Rounded Mplus 1c",
+    "tr": "Rounded Mplus 1c",
+    "ja": "Rounded Mplus 1c",
+    "zh_CN": "LXGW 975 Yuan SC",
+    "zh_TW": "Resource Han Rounded KR",
+    "ko": "Jua"
+  },
+  "text": {
+    "en": {
+      "A": "[Sort] Fruits,|Fill Baskets!",
+      "B": "[Harvest] Your|Fruit Bazaar!",
+      "E": "Crack [Tricky]|Fruit Puzzles!",
+      "C": "[Juicy]|Fruit Combos!",
+      "D": "Sort, Harvest,|[Relax!]"
+    },
+    "zh_CN": {
+      "A": "[分类]水果|装满篮子！",
+      "B": "果园集市|[大丰收]！",
+      "E": "[烧脑]|水果谜题！",
+      "C": "[爽快连击]|停不下来！",
+      "D": "分一分，收一收|[轻松一下]！"
+    },
+    "zh_TW": {
+      "A": "[分類]水果|裝滿籃子！",
+      "B": "果園集市|[大豐收]！",
+      "E": "[燒腦]|水果謎題！",
+      "C": "[爽快連擊]|停不下來！",
+      "D": "分一分，收一收|[放輕鬆]！"
+    },
+    "ja": {
+      "A": "フルーツを|[色で仕分け]！",
+      "B": "マルシェで|[大収穫]！",
+      "E": "[頭を使う]|フルーツパズル！",
+      "C": "[ジューシー]な|連続コンボ！",
+      "D": "仕分けて、収穫して|[ほっと一息]！"
+    },
+    "ko": {
+      "A": "과일 [분류],|바구니 가득!",
+      "B": "장터에서|[대수확]!",
+      "E": "[머리 쓰는]|과일 퍼즐!",
+      "C": "[상큼한]|과일 콤보!",
+      "D": "분류하고, 수확하고|[힐링!]"
+    },
+    "de": {
+      "A": "Obst [sortieren],|Körbe füllen!",
+      "B": "[Ernte] auf dem|Obstmarkt!",
+      "E": "[Knifflige]|Obst-Rätsel!",
+      "C": "[Saftige]|Obst-Combos!",
+      "D": "Sortieren, ernten,|[entspannen!]"
+    },
+    "fr": {
+      "A": "[Trie] les fruits,|remplis les paniers !",
+      "B": "Grande [récolte]|au marché !",
+      "E": "Casse-têtes|fruités et [malins] !",
+      "C": "Des combos|bien [juteux] !",
+      "D": "Trie, récolte,|[détends-toi !]"
+    },
+    "es": {
+      "A": "¡[Ordena] frutas|y llena cestas!",
+      "B": "¡Gran [cosecha]|en el mercado!",
+      "E": "¡Puzles de frutas|[ingeniosos]!",
+      "C": "¡Combos de fruta|[jugosos]!",
+      "D": "¡Ordena, cosecha|y [relájate]!"
+    },
+    "pt": {
+      "A": "[Separe] as frutas,|encha as cestas!",
+      "B": "[Colheita] farta|na feira!",
+      "E": "Quebra-cabeças|[desafiadores]!",
+      "C": "Combos de frutas|[suculentos]!",
+      "D": "Separe, colha|e [relaxe]!"
+    },
+    "it": {
+      "A": "[Ordina] la frutta,|riempi i cesti!",
+      "B": "Grande [raccolto]|al mercato!",
+      "E": "Rompicapi di|frutta [ingegnosi]!",
+      "C": "Combo di frutta|[succose]!",
+      "D": "Ordina, raccogli,|[rilassati!]"
+    },
+    "ru": {
+      "A": "[Сортируй] фрукты,|наполняй корзины!",
+      "B": "Богатый [урожай]|на рынке!",
+      "E": "[Хитрые] фруктовые|головоломки!",
+      "C": "[Сочные]|фруктовые комбо!",
+      "D": "Сортируй, собирай,|[отдыхай!]"
+    },
+    "tr": {
+      "A": "Meyveleri [ayır],|sepetleri doldur!",
+      "B": "Pazarda|bol [hasat]!",
+      "E": "[Zorlu]|meyve bulmacaları!",
+      "C": "[Sulu]|meyve komboları!",
+      "D": "Ayır, topla,|[rahatla!]"
+    }
+  },
+  "box": {
+    "D": {
+      "h": 270,
+      "cy": 172
+    }
+  }
+}

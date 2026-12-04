@@ -8,6 +8,7 @@
 - 类别：App Store「游戏 → 解谜」，副类别「休闲」；Google Play「解谜」
 - 内购：没有；广告：有（AdMob）
 - 上架图：`store/images/`（`./store/gen.sh` 出图 → `python3 tools/store/export.py` 导出），每种语言 5 张，Google Play 置顶大图各语言共用一张
+- Google Play 第 2 版（0.8.15 起）上架图：`store/play-v2/<语言>/1–5.jpg`（1080×1920）和 `store/play-v2/feature.png`（1024×500）。整幅插画由 Codex 画（`art/approved/store/play-v2/`，提示词 `art/prompts/play_v2/`），标题按语言叠字：`node tools/store/play_v2.mjs [语言…]`，文案和字体在 `store/play-v2/headlines.json`。第 2 版版本说明见 `store/release-notes-0.8.15.md`
 
 app-ads.txt 已放在开发者网站根目录 tengda-games-studio.pages.dev，发布商 pub-9619339310682073。
 
