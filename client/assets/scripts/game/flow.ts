@@ -24,7 +24,7 @@ import * as Endless from '../core/flower/endless';
 import { estimateSeconds } from '../core/flower/level';
 import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
-import { clearRun, clearRunLater, pendingRun } from '../services/run';
+import { clearRunLater, pendingRun } from '../services/run';
 import { playMusic, sfx } from '../services/audio';
 import { adNow, now, today } from '../services/clock';
 import * as fx from '../ui/fx';
@@ -191,7 +191,9 @@ export function offerResume(): boolean {
     onTap: () => {
       p.close();
       Meta.settleAbandoned(s, eco, now());
-      clearRun();
+      // 先让主档写成离开结算，写成了再清续局现场（issue #7）：主档写失败时现场留着，马上重启还能接着打、不会被当成中途离开再扣一次；
+      // 存档层会提示「保存失败」并在后台每隔几秒重写，写成了才清
+      clearRunLater();
       App.save.write();
       ui.refresh();
     },

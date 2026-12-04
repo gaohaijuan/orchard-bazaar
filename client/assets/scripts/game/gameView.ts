@@ -22,7 +22,7 @@ import type { FlowerLevel, Move, RopeDef } from '../core/flower/types';
 import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
-import { clearRun, pendingRun, readRun, RunSave, RUN_UNDO, writeRun } from '../services/run';
+import { clearRun, clearRunLater, pendingRun, readRun, RunSave, RUN_UNDO, writeRun } from '../services/run';
 import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { language, tr } from '../ui/i18n';
@@ -325,8 +325,12 @@ export class GamePage extends Page {
       // 接着打被关掉的那一局：用存下的档；不是续局却还挂着一局没打完（例如直接跳关）：那一局按中途离开结算（docs/01 4.2）
       if (!this.arg.resume && save.data.playing && pendingRun()) {
         Meta.settleAbandoned(save.data, config.eco, now());
-        clearRun();
-        save.write();
+        clearRunLater();
+        // 主档没写成：不开新的一局（新局的现场会盖掉旧现场），回主页；存档层已提示并在后台重写，写成了再清旧现场（issue #7）
+        if (!save.write()) {
+          ui.go('home');
+          return;
+        }
       }
       // 上一局只用了道具、没走步的现场（fresh）：不是接着打就作废，免得下次启动又问一遍
       if (!this.arg.resume && !side && !save.data.playing && readRun()) clearRun();
