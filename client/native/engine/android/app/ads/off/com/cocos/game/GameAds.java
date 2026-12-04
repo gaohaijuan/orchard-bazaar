@@ -29,8 +29,13 @@ final class GameAds {
         if (!age.isEmpty()) setAge(age);
     }
 
-    static void showRewarded() {
-        GameBridge.send("game.rewarded", "{\"result\":\"unavailable\"}");
+    static void showRewarded(String arg) {
+        String id = "";
+        try {
+            id = new JSONObject(arg == null ? "{}" : arg).optString("id", "");
+        } catch (Exception ignored) {
+        }
+        GameBridge.send("game.rewarded", "{\"result\":\"unavailable\",\"id\":" + JSONObject.quote(id) + "}");
     }
 
     static void showInterstitial() {
