@@ -75,6 +75,15 @@ Le verger fait peau neuve !
 • Guardado más fiable.
 </es-ES>
 
+<es-419>
+¡El huerto tiene una nueva imagen!
+• Nuevo ícono, menús y mapa de niveles renovados.
+• Los niveles difíciles ahora aparecen a un ritmo más equilibrado.
+• Duplica tus monedas al completar un nivel viendo un video corto.
+• Recibe tu recompensa incluso si el video es largo.
+• Tus avances se guardan de forma más confiable.
+</es-419>
+
 <pt-BR>
 O pomar está de cara nova!
 • Ícone, menus e mapa de fases renovados.
