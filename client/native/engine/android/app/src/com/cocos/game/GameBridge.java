@@ -63,7 +63,7 @@ public final class GameBridge {
             String age = parse(arg).optString("age", "");
             ui(() -> GameAds.setAge(age));
         });
-        bridge.addScriptEventListener("game.rewarded", arg -> ui(GameAds::showRewarded));
+        bridge.addScriptEventListener("game.rewarded", arg -> ui(() -> GameAds.showRewarded(arg)));
         bridge.addScriptEventListener("game.interstitial", arg -> ui(GameAds::showInterstitial));
         bridge.addScriptEventListener("game.banner", arg -> ui(() -> GameAds.setBannerVisible(parse(arg).optBoolean("show", false))));
         bridge.addScriptEventListener("game.privacy", arg -> ui(GameAds::openPrivacyOptions));

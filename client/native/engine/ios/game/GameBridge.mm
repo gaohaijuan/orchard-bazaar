@@ -68,6 +68,8 @@ static UIViewController *GameRootViewController(void) {
 @property(nonatomic, strong) GADInterstitialAd *interstitial;
 @property(nonatomic, strong) GADBannerView *banner;
 @property(nonatomic, assign) BOOL earned;
+// 这一次激励视频请求的编号（脚本发来，结果原样带回去；脚本按编号认，旧请求迟到的回调不会算到下一次头上）
+@property(nonatomic, copy) NSString *rewardedReq;
 // 加载失败后隔多久再试（秒）：15 秒起逐次加倍，最长 5 分钟；加载成功就重置。
 // 上架前和刚上架时填充很低、断网时也会失败，不重试的话这一局入口一直是灰的
 @property(nonatomic, assign) NSTimeInterval rewardedRetry;
@@ -200,9 +202,10 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
                       }];
 }
 
-- (void)showRewarded {
+- (void)showRewarded:(NSString *)reqId {
+    self.rewardedReq = reqId ?: @"";
     if (!self.rewarded) {
-        GameSend(@"game.rewarded", @{@"result" : @"unavailable"});
+        GameSend(@"game.rewarded", @{@"result" : @"unavailable", @"id" : self.rewardedReq});
         [self loadRewarded];
         return;
     }
@@ -257,9 +260,14 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
 
 #pragma mark GADFullScreenContentDelegate
 
+- (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+    // 激励视频真的播出来了：脚本从这一刻起不再按超时算，一直等到关掉时的结果（长广告、玩家迟迟不关也不丢奖励）
+    if (ad == self.rewarded) GameSend(@"game.rewardedShown", @{@"id" : self.rewardedReq ?: @""});
+}
+
 - (void)adDidDismissFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
     if (ad == self.rewarded) {
-        GameSend(@"game.rewarded", @{@"result" : self.earned ? @"done" : @"skipped"});
+        GameSend(@"game.rewarded", @{@"result" : self.earned ? @"done" : @"skipped", @"id" : self.rewardedReq ?: @""});
         self.rewarded = nil;
         GameSend(@"game.ads", @{@"ready" : @NO});
         [self loadRewarded];
@@ -272,7 +280,7 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
 
 - (void)ad:(id<GADFullScreenPresentingAd>)ad didFailToPresentFullScreenContentWithError:(NSError *)error {
     if (ad == self.rewarded) {
-        GameSend(@"game.rewarded", @{@"result" : @"unavailable"});
+        GameSend(@"game.rewarded", @{@"result" : @"unavailable", @"id" : self.rewardedReq ?: @""});
         self.rewarded = nil;
         GameSend(@"game.ads", @{@"ready" : @NO});
         [self loadRewarded];
@@ -414,10 +422,12 @@ static void GameTrack(NSDictionary *ev) {
 
     [bridge addScriptEventListener:@"game.rewarded"
                           listener:^(NSString *arg) {
+                              id reqId = GameParse(arg)[@"id"];
+                              NSString *req = [reqId isKindOfClass:[NSString class]] ? reqId : @"";
 #if GAME_ADMOB
-                              [[GameAds shared] showRewarded];
+                              [[GameAds shared] showRewarded:req];
 #else
-                              GameSend(@"game.rewarded", @{@"result" : @"unavailable"});
+                              GameSend(@"game.rewarded", @{@"result" : @"unavailable", @"id" : req});
 #endif
                           }];
 

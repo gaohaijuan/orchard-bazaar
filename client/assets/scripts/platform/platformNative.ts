@@ -22,7 +22,7 @@
 //   game.cloudLoad {}                      game.cloudLoad {ok: 读到了没有, data: 云端那份（还没有是空串）}（iOS iCloud 键值存储、Android Play 游戏存档）
 //   game.cloudSave {data}                  game.cloudSave {ok}
 //                                          game.cloudChange {}（iCloud 说别的设备改了云端那份）
-import { native, sys } from 'cc';
+import { Game, game, native, sys } from 'cc';
 import { AdResult, AGE_BANDS, AgeBand, Capability, PlatformBase, VibrateKind } from './platformBase';
 import { adUnits, legalUrl, loadPlatformConfig, PlatformConfig } from './platformConfig';
 
@@ -34,6 +34,7 @@ const EV = {
   ads: 'game.ads',
   adfail: 'game.adfail',
   rewarded: 'game.rewarded',
+  rewardedShown: 'game.rewardedShown',
   interstitial: 'game.interstitial',
   banner: 'game.banner',
   vibrate: 'game.vibrate',
@@ -49,8 +50,16 @@ const EV = {
   cloudChange: 'game.cloudChange',
 } as const;
 
-/** 等原生回复最多几秒：看一条激励视频连加载带播放不会超过这么久，超时按没看完算 */
-const AD_TIMEOUT = 120;
+/**
+ * 激励视频分两段等（issue #5）：
+ * - 播出来之前最多等 AD_SHOW_TIMEOUT 秒（广告是预加载好的，正常一秒内就播），等不到按「没有广告」算；
+ * - 原生回了「已展示」以后不再按秒数算，一直等到广告关掉时的结果——长广告、玩家迟迟不关也不丢奖励。
+ *   万一结果回调丢了：游戏回到前台后再等 AD_RESUME_GRACE 秒还没有结果就解锁界面（按没看完算），最长兜底 AD_MAX_WAIT 秒。
+ * 每次请求带编号，原生原样带回；编号对不上的（上一次迟到的回调）不认。
+ */
+const AD_SHOW_TIMEOUT = 30;
+const AD_RESUME_GRACE = 10;
+const AD_MAX_WAIT = 15 * 60;
 /**
  * 插屏等多久：原生没加载好时马上回「没播」；播出来以后丢了关闭回调，转场最多等这么久就照常往下走
  * （原来和激励视频一样等 120 秒，结算后卡两分钟）。插屏真的还在播也没关系：它盖在游戏上面，关掉时游戏已经到下一页
@@ -84,6 +93,9 @@ export class PlatformNative extends PlatformBase {
   /** 原生报来的统计状态（game.analytics） */
   private analytics = { eligible: false, on: false, id: '' };
   private waiting = new Map<string, (arg: string) => void>();
+  /** 正在等的那一次激励视频：编号、是否已经播出来、结算函数 */
+  private rewardWait: { id: string; shown: boolean; finish: (r: AdResult) => void } | null = null;
+  private rewardSeq = 0;
 
   constructor() {
     super();
@@ -146,7 +158,18 @@ export class PlatformNative extends PlatformBase {
       this.analytics = { eligible: r.eligible === true, on: r.on === true, id: typeof r.id === 'string' ? r.id : '' };
     });
     bridge.addNativeEventListener(EV.cloudChange, () => this.onCloudChange());
-    for (const ev of [EV.rewarded, EV.interstitial, EV.share, EV.privacy, EV.cloudLoad, EV.cloudSave]) {
+    bridge.addNativeEventListener(EV.rewarded, (arg: string) => {
+      const w = this.rewardWait;
+      const r = parse(arg);
+      // 编号对不上：上一次请求迟到的回调（那一次已经按超时结算过），不算到这一次头上
+      if (!w || String(r.id ?? '') !== w.id) return;
+      w.finish(r.result === 'done' || r.result === 'skipped' ? r.result : 'unavailable');
+    });
+    bridge.addNativeEventListener(EV.rewardedShown, (arg: string) => {
+      const w = this.rewardWait;
+      if (w && String(parse(arg).id ?? '') === w.id) w.shown = true;
+    });
+    for (const ev of [EV.interstitial, EV.share, EV.privacy, EV.cloudLoad, EV.cloudSave]) {
       bridge.addNativeEventListener(ev, (arg: string) => {
         const done = this.waiting.get(ev);
         this.waiting.delete(ev);
@@ -191,11 +214,30 @@ export class PlatformNative extends PlatformBase {
     return this.ready;
   }
 
-  override async showRewarded(placement: string): Promise<AdResult> {
-    if (!this.ready) return 'unavailable';
-    const r = await this.ask(EV.rewarded, { placement }, AD_TIMEOUT);
-    const result = r.result;
-    return result === 'done' || result === 'skipped' ? result : 'unavailable';
+  override showRewarded(placement: string): Promise<AdResult> {
+    // 同时只播一个；上一个还没结算就不再发
+    if (!this.ready || this.rewardWait) return Promise.resolve('unavailable');
+    const id = `${Date.now().toString(36)}-${++this.rewardSeq}`;
+    return new Promise<AdResult>((resolve) => {
+      const timers: ReturnType<typeof setTimeout>[] = [];
+      const onShow = () => {
+        // 回到前台（广告关掉了）：结果通常紧跟着就到；过一会儿还没有就当回调丢了，解锁界面
+        if (this.rewardWait?.id === id && this.rewardWait.shown) timers.push(setTimeout(() => finish('unavailable'), AD_RESUME_GRACE * 1000));
+      };
+      const finish = (r: AdResult) => {
+        if (this.rewardWait?.id !== id) return;
+        this.rewardWait = null;
+        timers.forEach(clearTimeout);
+        game.off(Game.EVENT_SHOW, onShow);
+        resolve(r);
+      };
+      this.rewardWait = { id, shown: false, finish };
+      game.on(Game.EVENT_SHOW, onShow);
+      // 播出来之前的超时；已经播出来了就不算
+      timers.push(setTimeout(() => { if (this.rewardWait?.id === id && !this.rewardWait.shown) finish('unavailable'); }, AD_SHOW_TIMEOUT * 1000));
+      timers.push(setTimeout(() => finish('unavailable'), AD_MAX_WAIT * 1000));
+      native.jsbBridgeWrapper.dispatchEventToNative(EV.rewarded, JSON.stringify({ placement, id }));
+    });
   }
 
   override async showInterstitial(placement: string): Promise<boolean> {

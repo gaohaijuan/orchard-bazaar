@@ -49,6 +49,12 @@ final class GameAds {
     private static InterstitialAd interstitial;
     private static AdView banner;
     private static boolean earned;
+    /** 这一次激励视频请求的编号（脚本发来，结果原样带回去；脚本按编号认，旧请求迟到的回调不会算到下一次头上） */
+    private static String rewardedReq = "";
+
+    private static String rewardedResult(String result) {
+        return "{\"result\":\"" + result + "\",\"id\":" + JSONObject.quote(rewardedReq) + "}";
+    }
     /** 加载失败后隔多久再试（秒）：15 秒起逐次加倍，最长 5 分钟；加载成功就重置。
      * 上架前和刚上架时填充很低、断网时也会失败，不重试的话这一局入口一直是灰的 */
     private static final int RETRY_FIRST = 15;
@@ -330,8 +336,14 @@ final class GameAds {
                 rewardedRetry = RETRY_FIRST;
                 rewarded.setFullScreenContentCallback(new FullScreenContentCallback() {
                     @Override
+                    public void onAdShowedFullScreenContent() {
+                        // 广告真的播出来了：脚本从这一刻起不再按超时算，一直等到关掉时的结果（长广告、玩家迟迟不关也不丢奖励）
+                        send("game.rewardedShown", "{\"id\":" + JSONObject.quote(rewardedReq) + "}");
+                    }
+
+                    @Override
                     public void onAdDismissedFullScreenContent() {
-                        send("game.rewarded", earned ? "{\"result\":\"done\"}" : "{\"result\":\"skipped\"}");
+                        send("game.rewarded", rewardedResult(earned ? "done" : "skipped"));
                         rewarded = null;
                         send("game.ads", "{\"ready\":false}");
                         loadRewarded();
@@ -339,7 +351,7 @@ final class GameAds {
 
                     @Override
                     public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
-                        send("game.rewarded", "{\"result\":\"unavailable\"}");
+                        send("game.rewarded", rewardedResult("unavailable"));
                         rewarded = null;
                         send("game.ads", "{\"ready\":false}");
                         loadRewarded();
@@ -401,9 +413,14 @@ final class GameAds {
         });
     }
 
-    static void showRewarded() {
+    static void showRewarded(String arg) {
+        try {
+            rewardedReq = new JSONObject(arg == null ? "{}" : arg).optString("id", "");
+        } catch (Exception e) {
+            rewardedReq = "";
+        }
         if (rewarded == null || !allowed()) {
-            send("game.rewarded", "{\"result\":\"unavailable\"}");
+            send("game.rewarded", rewardedResult("unavailable"));
             loadRewarded();
             return;
         }
