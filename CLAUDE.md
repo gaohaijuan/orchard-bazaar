@@ -6,7 +6,7 @@
 > - 游戏名：**果园集市 / 果園集市 / Orchard Bazaar**（日文「果樹園マルシェ」、韩文「과수원 장터」，其余语言用英文名；商店标题拟用「Orchard Bazaar: Fruit Sort」）。2026-11-29 用户交给 AI 定，查过 Google Play 和 App Store（美、中、台、日、韩、英、德）没有同名应用，包名 `com.tengdagames.orchardbazaar` 未被占用；正式商标查询在上架前按 `docs/06` 做
 > - 代号：`starringcharge`（`game.json` 的 `codeName`，本项目原来的代号，和 Flower Sort 的 `flowersort` 分开，存档不串）
 > - **发布身份是本项目自己的**：用公司「郑州腾达游戏科技有限公司 / Tengda Games」的 Google Play 组织账号和 AdMob 账号（用户 2026-11-29 定用新账号、不和 Flower Sort 共用；公司账号现状见用户层技能 game-studio-pipeline 的 `references/00-company-accounts.md`）。包名按公司约定 `com.tengdagames.<英文名小写>`，到测试阶段建 Play 应用时再定（现在是占位）；AdMob 应用和广告位、Firebase、Play 游戏服务、上传密钥、商店文案都不沿用 Flower Sort 的（`dabudian.top.flowersort` 等）
-> - **开发流程照用户层技能 game-studio-pipeline**：简单活派 Windows Codex（gpt-6.2-astra，xhigh），复杂活自己做；每修一个问题升一个版本号，修完就提交、打包；测试与上架按它的 10 号分册走；本文件的规矩优先
+> - **开发流程**：不再按用户层技能 game-studio-pipeline（工作室标准手册）走（用户 2026-12-04 定）；代码走标准 GitHub 流程——一件事一个分支、一个 PR、CI 绿了 squash 合并，issue 记问题（`docs/05` 第 5 节，仓库 `gaohaijuan/orchard-bazaar`）；Logo、图标、上架图等宣传美术自由发挥（`docs/03`）
 > - 一句话玩法：把挂在绳上的水果按颜色挪到对应的篮子下面，一根绳挂满自己颜色的水果就收成一篮，收够目标篮数过关（规则层仍叫花和盆，见 `docs/01` 第 1–3 节）
 > - 玩法资料：项目规则见 `docs/01-玩法与外围系统.md`，发行关卡花序见 `docs/campaign-flower-order.md`。
 

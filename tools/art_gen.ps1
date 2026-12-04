@@ -4,13 +4,15 @@
 #   -Name   提示词文件名(不带后缀):art\prompts\<Name>.prompt.txt,英文,按 03 第 1 节六块写
 #   -Ref    参考图,可多张,逗号分隔(风格锚图、它派生自的定稿图);只附自己游戏的图
 #   -Force  已有 art\raw\<Name>.png 也重画
+#   -Free   宣传美术用(Logo、应用图标、商店图):允许 Codex 自己画几版、对照提示词挑最好的一张(慢一些);不加时只画一张、不自查(游戏内素材用)
 # 结果:art\raw\<Name>.png(原图,不进仓库)和 art\raw\<Name>.log。一次只画一张;要几张就开几个终端各跑一条(同时最多 2 条)。
 param(
   [Parameter(Mandatory = $true)][string]$Name,
   [string[]]$Ref = @(),
   [string]$PromptDir = 'art\prompts',
   [string]$OutDir = 'art\raw',
-  [switch]$Force
+  [switch]$Force,
+  [switch]$Free
 )
 $ErrorActionPreference = 'Stop'
 $root = (Get-Location).Path
@@ -26,7 +28,11 @@ if ((Test-Path $outPng) -and (-not $Force)) { Write-Output "ART_GEN SKIP exists:
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $prompt = [System.IO.File]::ReadAllText($promptFile, $utf8).Trim()
 # 固定结尾:只画一张、不自查不后处理(否则 Codex 会为“纯白是不是 #FFFFFF”这类事反复重画)
-$prompt = $prompt + "`n`nGenerate exactly one image (no drafts, no variations). Use your image generation tool. Do not inspect, verify, re-generate or post-process the image afterwards. Reply with only the saved file path."
+if ($Free) {
+  $prompt = $prompt + "`n`nUse your image generation tool. Work like a senior art director: you may generate up to 3 attempts, look at each one critically against the brief (exact spelling of any text, polish, composition, readability), and refine the prompt between attempts. Do not post-process the pixels. Reply with only the saved file path of the single best image."
+} else {
+  $prompt = $prompt + "`n`nGenerate exactly one image (no drafts, no variations). Use your image generation tool. Do not inspect, verify, re-generate or post-process the image afterwards. Reply with only the saved file path."
+}
 
 # 提示词写进临时文件,从标准输入喂给 codex;用 cmd 做重定向(PowerShell 5 会把 codex 写到 stderr 的进度当成错误中断)
 $tmpPrompt = Join-Path $outDirFull "$Name.prompt.tmp"
