@@ -303,10 +303,13 @@ export function onLevelStart(g: GamePage): void {
     // 说明都看完了：难关、超难关出开局横幅
     if (key === undefined) return g.showIntro();
     if (PlayerData.tipSeen(s, key)) return show(i + 1);
-    PlayerData.markTip(s, key);
-    App.save.write();
     g.paused = true;
-    tipPopup(key, () => {
+    // 点了「知道了」才记看过（issue #22）：没确认就退出，重进还会弹
+    tipPopup(key, (confirmed) => {
+      if (confirmed) {
+        PlayerData.markTip(s, key);
+        App.save.write();
+      }
       g.paused = false;
       show(i + 1);
     });
@@ -326,10 +329,11 @@ export function onLevelStart(g: GamePage): void {
 }
 
 /** 一条说明：上面一张图（技能是技能图标，其它是 icon/tip_<键> 没有就用星星），下面一句话，「知道了」 */
-function tipPopup(key: string, done: () => void): void {
+function tipPopup(key: string, done: (confirmed: boolean) => void): void {
   const isSkill = key.startsWith('skill_');
   const id = key.slice(6);
-  const p = openPopup({ w: 600, h: 580, title: tr('MECH_TITLE'), onClose: done });
+  let confirmed = false;
+  const p = openPopup({ w: 600, h: 580, title: tr('MECH_TITLE'), onClose: () => done(confirmed) });
   // 新玩法用场上的贴图拼一小块场地（game/tipArt.ts），道具用道具图标
   const art = isSkill ? null : tipArt(p.body, key);
   if (art) at(art, 0, 112);
@@ -341,7 +345,10 @@ function tipPopup(key: string, done: () => void): void {
   const msg = isSkill ? tr('UI_SKILL_TRY', skillName(id)) : tr(key);
   const l = text(p.body, msg, 32, { width: 520 });
   at(l.node, 0, -72);
-  const ok = button(p.body, { color: 'green', w: 340, h: 96, label: tr('GOT_IT'), onTap: () => p.close() });
+  const ok = button(p.body, { color: 'green', w: 340, h: 96, label: tr('GOT_IT'), onTap: () => {
+    confirmed = true;
+    p.close();
+  } });
   at(ok.node, 0, -202);
 }
 
@@ -355,9 +362,7 @@ export function checkTutorial(g: GamePage): void {
   }
   if (hasEffect(g, id)) return;
   if (!g.tutorReady(id)) return;
-  const s = App.save.data;
-  PlayerData.markTip(s, `skill_${id}`);
-  App.save.write();
+  // 这里不记学完（issue #22）：要等道具真的生效（payFor，需要选目标的等命中）才记；中途退出下次再教
   g.startTutorial(id, () => {
     // 强制教学这一次不算进星级的道具数（docs/01）：不管当场扣还是算好才扣，都在扣的那一刻记成免费
     useSkill(g, id, true);
@@ -401,10 +406,10 @@ function payFor(g: GamePage, id: string, tutorial: boolean): () => boolean {
     if (!tutorial && !Skills.tryUse(s, App.config.eco, id, u, today(), g.freeLevelId, g.usedAll).ok) return false;
     g.used[id] = u + 1;
     if (tutorial) g.freebies++;
-    // 在卡住弹窗里先用上了还没教过的技能：算教过了
-    if (g.tutor === id) {
+    // 强制教学、卡住弹窗里免费救场、或者先自己用上了还没教的技能：真的生效了才算学完（issue #22）
+    if (tutorial || g.tutor === id) {
       PlayerData.markTip(s, `skill_${id}`);
-      g.tutor = '';
+      if (g.tutor === id) g.tutor = '';
     }
     App.save.write();
     g.refreshSkills();

@@ -793,21 +793,29 @@ export class GamePage extends Page {
 
   /**
    * 第 1 关分步教学（docs/ux/game.md）：第一次打第 1 关时，按参考解带着走到收第一盆为止，每一步只让拿指定的那段、只能放到指定的绳，
-   * 之后自由操作。教完记 seenTips.guide_1，重玩、续局不再教
+   * 之后自由操作。教完（收第一盆）才记 seenTips.guide_1，重玩不再教。
+   * 续局（issue #23）：从开局按参考解重放，找到和现场一样的那一步，接着教剩下的；对不上（撤销到别处等）就不教
    */
   private guideSteps(): Move[] {
     const a = this.arg;
-    if (a.level !== 1 || a.daily || a.demo || a.special || a.endless || this.moved || App.flags.autoplay) return [];
+    if (a.level !== 1 || a.daily || a.demo || a.special || a.endless || App.flags.autoplay) return [];
     if (PlayerData.tipSeen(App.save.data, 'guide_1')) return [];
-    const st = this.s.clone();
-    const out: Move[] = [];
-    for (const m of this.lv.ref) {
-      out.push(m);
-      const ev = Rules.move(st, m[0], m[1], m[2]);
-      if (ev.length === 0) return [];
-      if (ev.some((e) => e.type === 'collect')) return out;
+    // 没走过步：现在的局面就是开局；续局：开局时多给的白绳（连输易化）不知道几根，0–3 根挨个试
+    const starts = this.moved ? [0, 1, 2, 3].map((e) => GameState.fromLevel(this.lv, e)) : [this.s.clone()];
+    const cur = Rules.key(this.s);
+    for (const st of starts) {
+      let from = Rules.key(st) === cur ? 0 : -1;
+      const out: Move[] = [];
+      for (const m of this.lv.ref) {
+        out.push(m);
+        const ev = Rules.move(st, m[0], m[1], m[2]);
+        if (ev.length === 0) break;
+        if (ev.some((e) => e.type === 'collect')) break;
+        if (from < 0 && Rules.key(st) === cur) from = out.length;
+      }
+      if (from >= 0) return out.slice(from);
     }
-    return out;
+    return [];
   }
 
   /** 教学中只能走指定的那一步（拿对了、放错了绳：花弹回去） */
